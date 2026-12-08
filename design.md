@@ -1,13 +1,13 @@
 # Design System & UI/UX Direction (`design.md`)
 
-**Brand & Production Target:** `https://unitkit.site/developer/` (UnitKit Local Toolbox)  
+**Brand & Production Target:** `https://unikit.site/developer/` (UniKit Local Toolbox)  
 **Cross-References:** [prd.md](./prd.md) · [architecture.md](./architecture.md) · [rules.md](./rules.md) · [tasks.md](./tasks.md) · [memory.md](./memory.md)
 
 ---
 
 ## 1. Aesthetic Philosophy & Visual Audit Summary
 
-UnitKit uses a high-craft **Neo-Tactile Editorial Paper & Ink** aesthetic designed to make browser-based developer utilities feel crisp, fast, legible, and tactile:
+UniKit uses a high-craft **Neo-Tactile Editorial Paper & Ink** aesthetic designed to make browser-based developer utilities feel crisp, fast, legible, and tactile:
 
 - **Warm Paper & Crisp Surface Layering:** Instead of harsh `#FFFFFF` / `#000000` sterility, the light theme rests on warm archival paper (`#f7f5f0`), an offset warm-stone sidebar (`#f2efe8`), crisp ivory card surfaces (`#fdfcf9`), and pure white input fields (`#fff`) paired with warm charcoal ink (`#2a2723`). Dark mode inverts into warm obsidian (`#161513` / `#121110` / `#1e1d1b` / `#e6e2da`) while keeping identical structural borders, category hues (desaturated slightly for dark contrast), and tactile offsets.
 - **Hairline Borders + Tactile Depth:** Standard containers use `1px` (`var(--bw)`) warm-tinted alpha borders (`var(--edge)`) with soft layered elevation shadows (`--sh-sm` through `--sh-xl`), while interactive primary actions, error notices, and toast banners adopt crisp **2px–4px solid offset shadows** (`.tactile-primary`, `.field:focus`, `ErrorNotice`, `Toaster`) for unambiguous interactive feedback.
@@ -240,7 +240,7 @@ html[data-theme="dark"] {
 - **Desktop & Tablet Sidebar (`>= 768px`, hidden below `768px` via `max-md:hidden`):**
   - Expanded width: `248px` (`--sidebar-width`), background `var(--paper-2)`, right border `1px solid var(--edge)`.
   - Collapsed rail width: `64px` (`w-[64px] items-center`), collapses logo to `BrandMark` (`28×28`), search trigger to `40×40` tactile icon button, category items to `40×40` icon buttons with `Tooltip`.
-  - Top bar (`56px` height, `border-b border-[var(--edge)]`): `Wordmark` (`24×24` **UnitKit** modular `U` + keystone cube `BrandMark` + bold uppercase `UNITKIT` `17px`) + `Collapse sidebar` icon button (`PanelLeftClose` / `PanelLeftOpen`).
+  - Top bar (`56px` height, `border-b border-[var(--edge)]`): `Wordmark` (`24×24` **UniKit** modular `U` + keystone cube `BrandMark` + bold uppercase `UNIKIT` `17px`) + `Collapse sidebar` icon button (`PanelLeftClose` / `PanelLeftOpen`).
   - Search Trigger (`px-3 pt-3 pb-2`): `.field h-10 w-full rounded-md px-2.5` button with `Search` icon, `"Search everything"`, and `<Kbd combo="mod+k" />` (`Ctrl` `K` on Windows/Linux, `⌘` `K` on macOS).
   - Primary Nav: `Home` (`/`), `Recent` (`/recent/`), `Favorites` (`/favorites/` with live numeric badge & up to 5 inline starred links underneath when expanded).
   - Category Nav (`Tools` label `12px font-semibold text-[var(--ink-3)]`): 12 category rows (`Images 99`, `PDF 62`, `Data 38`, `Developer 134`, `Text 69`, `Design 45`, promo `Career 1` injected after `design`, `Files 17`, `Utilities 91`, `Business 32`, `Social 33`, `Security 36`, `Media 41`). Each category row has a `20×20` colored `rounded-[4px]` icon tile (`bg-[var(--cat)] border-[1.5px] border-[var(--edge)] text-[#111]`), label, count (`font-mono text-[11px]`), and expand/collapse chevron button revealing the category's featured tools + `"All {N} →"` link. Active category row uses solid `bg-[var(--cat)] text-[#111] shadow-[var(--sh-sm)]` with `#fffdf8` icon tile.
@@ -316,16 +316,16 @@ Every `/tools/[id]/` route renders inside `ToolShell`:
 
 ---
 
-## 5. UnitKit Brand Identity, Logo & Asset Specifications
+## 5. UniKit Brand Identity, Logo & Asset Specifications
 
 All UI surfaces use the `--paper`, `--surface`, `--ink`, `--cat`, and tactile elevation tokens defined above; brand identity lives cleanly in `BrandMark`, `src/config/site.ts`, and `public/` assets:
 
-| Brand Asset / Lever | File / Token | UnitKit Value | Usage & Design Notes |
+| Brand Asset / Lever | File / Token | UniKit Value | Usage & Design Notes |
 | :--- | :--- | :--- | :--- |
-| **Brand Name & Domain** | `siteConfig.ts`, `metadataBase` | `"UnitKit"` (`UNITKIT` wordmark), `"UnitKit.site"` (`https://unitkit.site`) | Sidebar, mobile top bar, mobile drawer, `<title>`, OpenGraph, canonical URLs, JSON-LD, `sitemap.xml`, `robots.txt` |
+| **Brand Name & Domain** | `siteConfig.ts`, `metadataBase` | `"UniKit"` (`UNIKIT` wordmark), `"UniKit.site"` (`https://unikit.site`) | Sidebar, mobile top bar, mobile drawer, `<title>`, OpenGraph, canonical URLs, JSON-LD, `sitemap.xml`, `robots.txt` |
 | **SVG Logo Mark (`U` + Keystone Block)** | `BrandMark`, `public/logo.svg`, `public/favicon.svg`, `public/icon.svg` | Rounded `#111111` squircle badge (`rx="5"` on `24×24`), cream geometric **`U`** channel (`#fdfcf9`), centered yellow keystone unit (`#ffd84d`), cobalt (`#4d6fff`) left precision rail, and acid-mint (`#b8f34a`) keystone datum square | Crisp legibility at `16px` favicon, `20px–28px` navbars, and `512px` PWA icon |
 | **Raster Icons & Touch** | `public/favicon.ico`, `public/apple-touch-icon.png`, `public/icon-192.png`, `public/icon-512.png` | Multi-size `.ico` (`16/32/48`), `180×180` iOS icon, `192×192` & `512×512` PWA manifest PNGs | Linked in `RootLayout` metadata and `manifest.webmanifest` / `manifest.json` |
-| **OpenGraph Social Card** | `public/og.png` (`1200×630`) | Grid-paper canvas (`#f7f5f0`), large UnitKit geometric badge + bold `UNITKIT` lockup, headline (`"Everything you need. Nothing leaves your device."`), yellow pill `[ UnitKit.site ]` with solid `#111111` offset shadow, monospace spec line | Referenced by `og:image` and `twitter:image` across all routes |
+| **OpenGraph Social Card** | `public/og.png` (`1200×630`) | Grid-paper canvas (`#f7f5f0`), large UniKit geometric badge + bold `UNIKIT` lockup, headline (`"Everything you need. Nothing leaves your device."`), yellow pill `[ UniKit.site ]` with solid `#111111` offset shadow, monospace spec line | Referenced by `og:image` and `twitter:image` across all routes |
 | **Paper & Surface Palette** | `--paper`, `--paper-2`, `--surface`, `--surface-2`, `--field` | `#f7f5f0`, `#f2efe8`, `#fdfcf9`, `#efebe3`, `#ffffff` | Archival paper canvas & warm obsidian dark theme |
 | **Primary Accent & Highlight** | `--accent`, `--focus`, `--yellow`, `--lavender` | `#3554f5`, `#f6dc84`, `#d2c9f0` | Focus rings, Command Palette highlight, developer hub category tint |
-| **Footer & Attribution** | `Sidebar`, `MobileBottomNav`, `PrivacyPage`, `ContactPage` | `© 2026 UnitKit · UnitKit.site` | Pinned desktop sidebar footer, mobile Browse sheet footer, legal/privacy & contact routes |
+| **Footer & Attribution** | `Sidebar`, `MobileBottomNav`, `PrivacyPage`, `ContactPage` | `© 2026 UniKit · UniKit.site` | Pinned desktop sidebar footer, mobile Browse sheet footer, legal/privacy & contact routes |

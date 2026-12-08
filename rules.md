@@ -26,7 +26,7 @@
    - Components & Types: `PascalCase` (`ToolCard.tsx`, `DualPaneLayout.tsx`, `ToolMetadata`).
    - Hooks: `useCamelCase` (`useThemeChoice.ts`, `useToolStatus.ts`, `useHotkey.ts`).
    - Pure tool logic modules & utilities: `kebab-case.ts` matching `impl` IDs (`src/lib/tools/regex-tester.ts`, `src/lib/tools/network-tools.ts`).
-   - Tool route slugs: strictly lowercase `kebab-case` matching UnitKit URLs (`/tools/<id>/`).
+   - Tool route slugs: strictly lowercase `kebab-case` matching UniKit URLs (`/tools/<id>/`).
 
 ---
 

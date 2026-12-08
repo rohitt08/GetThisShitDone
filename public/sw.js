@@ -1,12 +1,18 @@
-const CACHE_NAME = "unitkit-local-v1";
+const CACHE_NAME = "unikit-local-v2";
 const PRECACHE_URLS = [
   "/",
+  "/images/",
+  "/pdf/",
+  "/data/",
   "/developer/",
+  "/text/",
+  "/career/",
   "/settings/",
   "/favorites/",
   "/recent/",
   "/privacy/",
   "/contact/",
+  "/pdf.worker.min.mjs",
   "/manifest.webmanifest",
   "/manifest.json",
   "/favicon.svg",

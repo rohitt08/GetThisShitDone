@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { siteConfig } from "@/config/site";
 
-const STORAGE_KEY = "unitkit-support-popup";
+const STORAGE_KEY = "unikit-support-popup";
 
 export function SupportPopup() {
   const [visible, setVisible] = useState(false);
@@ -43,7 +43,7 @@ export function SupportPopup() {
 
   return (
     <aside
-      aria-label="Support UnitKit"
+      aria-label="Support UniKit"
       className="card anim-pop fixed right-5 bottom-12 z-[150] w-[min(90vw,320px)] p-4 shadow-[4px_4px_0_var(--yellow)] max-md:right-3 max-md:bottom-20"
     >
       <div className="flex items-start justify-between gap-2">

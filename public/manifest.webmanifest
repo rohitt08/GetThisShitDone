@@ -1,6 +1,6 @@
 {
-  "name": "UnitKit — the local toolbox",
-  "short_name": "UnitKit",
+  "name": "UniKit — the local toolbox",
+  "short_name": "UniKit",
   "description": "Tools for files, images, documents, data and code. Nothing leaves your device.",
   "start_url": "/",
   "scope": "/",

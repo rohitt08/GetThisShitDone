@@ -6,7 +6,7 @@ import { siteConfig } from "@/config/site";
 export const metadata: Metadata = {
   title: `Privacy Center — ${siteConfig.name}`,
   description:
-    "How UnitKit processes files, text and keys locally in your browser with zero uploads.",
+    "How UniKit processes files, text and keys locally in your browser with zero uploads.",
   alternates: {
     canonical: `${siteConfig.baseUrl}/privacy/`,
   },
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     title: `Privacy Center — ${siteConfig.name}`,
     description:
-      "How UnitKit processes files, text and keys locally in your browser with zero uploads.",
+      "How UniKit processes files, text and keys locally in your browser with zero uploads.",
     url: `${siteConfig.baseUrl}/privacy/`,
     images: ["/og.png"],
   },
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `Privacy Center — ${siteConfig.name}`,
     description:
-      "How UnitKit processes files, text and keys locally in your browser with zero uploads.",
+      "How UniKit processes files, text and keys locally in your browser with zero uploads.",
     images: ["/og.png"],
   },
 };

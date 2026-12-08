@@ -1,13 +1,13 @@
 # System Architecture & Technical Blueprint (`architecture.md`)
 
-**Brand & Production Target:** `https://unitkit.site/developer/` (UnitKit Local Toolbox)  
+**Brand & Production Target:** `https://unikit.site/developer/` (UniKit Local Toolbox)  
 **Cross-References:** [prd.md](./prd.md) · [rules.md](./rules.md) · [design.md](./design.md) · [tasks.md](./tasks.md) · [memory.md](./memory.md)
 
 ---
 
 ## 1. Tech Stack & Client-Side Dependencies
 
-To power UnitKit’s zero-backend, instant-loading, offline-capable browser architecture cleanly while preserving strict modularity across 134 developer tools (powered by 51 engine modules):
+To power UniKit’s zero-backend, instant-loading, offline-capable browser architecture cleanly while preserving strict modularity across 134 developer tools (powered by 51 engine modules):
 
 | Layer | Technology / Package | Exact Version Target | Responsibility & Parity Rationale |
 | :--- | :--- | :--- | :--- |
@@ -34,17 +34,17 @@ To power UnitKit’s zero-backend, instant-loading, offline-capable browser arch
 Designed so adding a tool takes one pure module (or preset entry), one UI binding (if new `impl`), and one declarative `ToolMetadata` entry:
 
 ```text
-unitkit/
+unikit/
 ├── public/
-│   ├── favicon.svg                      # Crisp UnitKit modular U + keystone emblem SVG
+│   ├── favicon.svg                      # Crisp UniKit modular U + keystone emblem SVG
 │   ├── favicon.ico                      # Multi-resolution 16/32/48px favicon
 │   ├── apple-touch-icon.png             # 180x180 iOS touch icon
 │   ├── icon-192.png                     # 192x192 PWA manifest icon
 │   ├── icon-512.png                     # 512x512 PWA manifest icon
 │   ├── icon.svg                         # Vector icon alias
-│   ├── logo.svg                         # UnitKit emblem SVG
-│   ├── og.png                           # 1200x630 OpenGraph preview card (`UnitKit.site`)
-│   ├── robots.txt                       # Disallows /settings/, /favorites/, /recent/; points to https://unitkit.site/sitemap.xml
+│   ├── logo.svg                         # UniKit emblem SVG
+│   ├── og.png                           # 1200x630 OpenGraph preview card (`UniKit.site`)
+│   ├── robots.txt                       # Disallows /settings/, /favorites/, /recent/; points to https://unikit.site/sitemap.xml
 │   ├── manifest.webmanifest             # PWA web app manifest
 │   ├── manifest.json                    # PWA manifest alias
 │   └── sw.js                            # Offline precache + runtime cache-first Service Worker
@@ -441,7 +441,7 @@ Exact 12 categories in `CATEGORIES` order (determining `01 / 12` .. `12 / 12` in
 
 ### 4.2 Web Worker Offloading (`src/workers/createWorkerClient.ts`)
 
-Matches UnitKit’s abortable RPC wrapper so pathological regexes, multi-megabyte JSON formatting/schema inference, large line diffs, SQL formatting, and SHA file hashing never freeze the main UI thread:
+Matches UniKit’s abortable RPC wrapper so pathological regexes, multi-megabyte JSON formatting/schema inference, large line diffs, SQL formatting, and SHA file hashing never freeze the main UI thread:
 
 - **Worker Message Contract:**
   - Main → Worker: `{ type: "call", id: number, method: string, payload: unknown }` and `{ type: "cancel", id: number }`.
@@ -489,8 +489,8 @@ Matches UnitKit’s abortable RPC wrapper so pathological regexes, multi-megabyt
 - **`public/manifest.webmanifest`** (and **`public/manifest.json`**):
   ```json
   {
-    "name": "UnitKit — the local toolbox",
-    "short_name": "UnitKit",
+    "name": "UniKit — the local toolbox",
+    "short_name": "UniKit",
     "description": "Tools for files, images, documents, data and code. Nothing leaves your device.",
     "start_url": "/",
     "scope": "/",
@@ -532,7 +532,7 @@ Every one of the `51` tool engines composes `ToolShell` plus one of **6 layout t
   - `src/app/developer/page.tsx`: Static hub rendering `<CategoryView categoryId="developer" />`.
   - `src/app/tools/[id]/page.tsx`: Exports `generateStaticParams()` mapping every `tool.id` in `allTools()`, plus per-tool `generateMetadata()` producing canonical URLs, `<title>`, `<meta name="description">`, and OpenGraph tags (`og:image: "/og.png"`).
 - **SEO & Structured Data on `/developer/`:**
-  - Canonical: `https://unitkit.site/developer/` (configurable via `siteConfig.baseUrl`)
+  - Canonical: `https://unikit.site/developer/` (configurable via `siteConfig.baseUrl`)
   - `<link rel="icon" href="/favicon.svg" />`, `/favicon.ico`, `/apple-touch-icon.png`
   - JSON-LD `CollectionPage` + `BreadcrumbList` (`Home` → `Developer`)
 - **I18n & RTL Extension Hook (`src/lib/i18n/locales.ts`):**

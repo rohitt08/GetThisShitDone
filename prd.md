@@ -1,6 +1,6 @@
 # Product Requirements Document (`prd.md`)
 
-**Production Brand & Target:** `https://unitkit.site/developer/` (UnitKit Local Toolbox)  
+**Production Brand & Target:** `https://unikit.site/developer/` (UniKit Local Toolbox)  
 **Cross-References:** [architecture.md](./architecture.md) · [rules.md](./rules.md) · [design.md](./design.md) · [tasks.md](./tasks.md) · [memory.md](./memory.md)
 
 ---
@@ -8,14 +8,14 @@
 ## 1. Product Vision & 1:1 Parity Baseline
 
 ### 1.1 Vision & Core Value Proposition
-Build the **UnitKit** (`UnitKit.site`) web application (including its complete App Shell, global command palette, persistence, Home dropzone, Settings, Favorites, Recent, Privacy, and Contact routes, plus all **`134` linked developer tool routes** at `/tools/<id>/`):
+Build the **UniKit** (`UniKit.site`) web application (including its complete App Shell, global command palette, persistence, Home dropzone, Settings, Favorites, Recent, Privacy, and Contact routes, plus all **`134` linked developer tool routes** at `/tools/<id>/`):
 - **Instant & Zero-Signup:** Every route renders immediately in the browser with zero onboarding walls, logins, cookies, or telemetry popups blocking work.
 - **Privacy-First Zero-Upload Execution:** `133` of `134` tools execute 100% client-side via pure TypeScript algorithms, Web Workers, Web Crypto, Canvas 2D, and sandboxed iframes. The single intentionally networked tool (`http-client`) explicitly discloses that requests travel directly from the user’s browser via `fetch()` with no proxy or credentials attached.
 - **Offline-Capable PWA:** Installable via `/manifest.webmanifest` (`/icon.svg`) and backed by a real `/sw.js` precache + runtime cache-first Service Worker so previously loaded tool routes keep working offline.
 - **Rebrand-Ready Modular Foundation:** Structured behind a single declarative registry (`ToolMetadata` + `impl` + `preset`), tokenized CSS custom properties (`design.md`), and pure decoupled `/lib/tools/*` modules (`rules.md`) so customization, pipeline chaining, and rebranding happen cleanly after 1:1 parity QA passes.
 
 ### 1.2 Parity Scope (`134` Developer Hub Tools + `414` Remaining Platform Tools = `548` Total)
-- **Developer Hub Total (`/developer/`):** `134` unique tools accessible directly on `https://unitkit.site/developer/` (`91` primary `category: "developer"` + `43` cross-listed via `alsoIn: ["developer"]` across `text` `13`, `design` `7`, `security` `7`, `data` `6`, `images` `5`, `utilities` `2`, `pdf` `1`, `files` `1`, and `social` `1`). Inside tool cards and active tool workspaces, each tool retains its primary `[data-cat]` tint token. See **Section 3 (`#001`–`#134`)**.
+- **Developer Hub Total (`/developer/`):** `134` unique tools accessible directly on `https://unikit.site/developer/` (`91` primary `category: "developer"` + `43` cross-listed via `alsoIn: ["developer"]` across `text` `13`, `design` `7`, `security` `7`, `data` `6`, `images` `5`, `utilities` `2`, `pdf` `1`, `files` `1`, and `social` `1`). Inside tool cards and active tool workspaces, each tool retains its primary `[data-cat]` tint token. See **Section 3 (`#001`–`#134`)**.
 - **Developer Engine Architecture:** All `134` `/developer/` routes resolve to `/tools/<id>/` and mount one of **`51` specialized engine components (`impl`)** configured with optional `preset` objects.
 - **Complete Site-Wide Parity Extension (Section 6):** Following user request to include 100% of remaining categories visible across the site navigation shell (`Images`, `PDF`, `Data`, `Text`, `Design`, `Career`, `Files`, `Utilities`, `Business`, `Social`, `Security`, `Media`), **Section 6 (`#135`–`#548`)** documents all remaining **`414` unique platform tools** plus `/career/`, powered across all `162` lazy-loaded engine entries in the platform registry (`548 / 548` total tools).
 
@@ -25,7 +25,7 @@ Build the **UnitKit** (`UnitKit.site`) web application (including its complete A
 
 | Feature Area | Exact Parity Requirements & Interactive Behavior |
 | :--- | :--- |
-| **Desktop & Tablet Sidebar (`>= 768px`)** | Persistent `248px` left rail (`--paper-2`), collapsible via icon toggle (`PanelLeftClose`/`PanelLeftOpen`) to `64px` icon rail (`kv["preferences"].sidebarCollapsed`). Houses `UNITKIT` `Wordmark`, `"Search everything"` button with `<Kbd combo="mod+k" />`, Primary Nav (`Home /`, `Recent /recent/`, `Favorites /favorites/` with count badge & up to `5` starred shortcuts), `Tools` list (`12` categories + `Career 1` injected after `Design 45`), expandable per-category featured quick-links + `"All {N} →"`, and pinned footer (`Buy me a coffee`, `Contact`, `Privacy`, `Settings`, `© 2026 UnitKit · UnitKit.site`). |
+| **Desktop & Tablet Sidebar (`>= 768px`)** | Persistent `248px` left rail (`--paper-2`), collapsible via icon toggle (`PanelLeftClose`/`PanelLeftOpen`) to `64px` icon rail (`kv["preferences"].sidebarCollapsed`). Houses `UNIKIT` `Wordmark`, `"Search everything"` button with `<Kbd combo="mod+k" />`, Primary Nav (`Home /`, `Recent /recent/`, `Favorites /favorites/` with count badge & up to `5` starred shortcuts), `Tools` list (`12` categories + `Career 1` injected after `Design 45`), expandable per-category featured quick-links + `"All {N} →"`, and pinned footer (`Buy me a coffee`, `Contact`, `Privacy`, `Settings`, `© 2026 UniKit · UniKit.site`). |
 | **Mobile Shell (`< 768px`)** | `MobileTopBar` (`56px`, Wordmark, `o Local` StatusPill, `LanguagePicker`, Coffee button, Mail button) on non-tool pages; horizontally scrollable `MobileCategoryStrip` above hub hero; `MobileBottomNav` (`64px` + safe area) with 5 tabs (`Home`, `Browse` opening 2-col category `BottomSheet`, centered yellow `Search` square opening Command Palette, `Recent`, `Settings`). Tool routes hide `MobileTopBar`/`MobileBottomNav` and use `ToolShell` header back-arrow instead. |
 | **Global Command Palette (`Cmd+K` / `Ctrl+K`)** | Native `<dialog>.showModal()` (`720px` max width). Opens anywhere (`allowInInputs: true`). Empty query shows grouped lists: `Favorites` (with Star header), `Recent` (up to 5), `Recent files` (up to 4), `Categories` (`12` items), all remaining `Tools`, and `Navigation` (`Home`, `Recent`, `Favorites`, `Settings`, `Privacy Center`, `Keyboard shortcuts`). Non-empty query filters using exact `searchTools()` token weights (`100` exact name → `10*subseq + priority/1000`). Supports `ArrowDown`/`ArrowUp`/`Enter`/`Ctrl+Home`/`Ctrl+End`/`Esc`. Active item highlights in `--yellow` (`#f6dc84`). |
 | **Keyboard Shortcuts Modal (`Shift+?`)** | Opens `<dialog>` (`560px` max width) listing global shortcuts: `⌘K` / `Ctrl+K` (Command palette), `Shift+?` (Shortcuts help), `/` (Focus hub search), `⌘O` / `Ctrl+O` (Open file on Home/Dropzone), `Esc` (Close dialog/sheet), plus workspace hints. |
@@ -822,7 +822,7 @@ All `11` tools mount the shared `case-converter` engine (`impl: "case-converter"
 
 129. **`#026` · Keyboard Inspector** — `/tools/keyboard-tester/` | Cat: `developer` (`alsoIn: []`) | `impl: "keyboard-tester"` (`preset: null`) | Accepts: `[]`
      - **Inputs:** Live `keydown` / `keyup` DOM keyboard events anywhere inside focused workspace (without hijacking `Cmd/Ctrl+K` or standard tab focus traps).
-     - **Processing & Edge Cases:** Displays giant live readout of `event.key`, `event.code`, deprecated `keyCode`/`which`, `location` (`Standard` / `Left` / `Right` / `Numpad`), active modifier pills (`Shift`, `Ctrl`, `Alt`, `Meta`), `repeat`, and interactive visual ANSI QWERTY keycap map + scrollable recent keypress history table + UnitKit app shortcut reference list.
+     - **Processing & Edge Cases:** Displays giant live readout of `event.key`, `event.code`, deprecated `keyCode`/`which`, `location` (`Standard` / `Left` / `Right` / `Numpad`), active modifier pills (`Shift`, `Ctrl`, `Alt`, `Meta`), `repeat`, and interactive visual ANSI QWERTY keycap map + scrollable recent keypress history table + UniKit app shortcut reference list.
      - **Options / Toggles:** History clear button, prevent-default capture toggle (optional so Space/Arrows inspect smoothly without scrolling page), Copy key event JSON.
      - **Outputs:** Hero `key`/`code` telemetry panel + highlighted visual keymap + keypress history log.
 
@@ -887,7 +887,7 @@ All `11` tools mount the shared `case-converter` engine (`impl: "case-converter"
 
 ## 5. Post-Clone Improvisation & Extension Roadmap
 
-Once the developer toolbox passes parity QA checks, the architecture directly supports Phase 5 extensions without refactoring core tools (`UnitKit` custom rebrand active at `https://unitkit.site`):
+Once the developer toolbox passes parity QA checks, the architecture directly supports Phase 5 extensions without refactoring core tools (`UniKit` custom rebrand active at `https://unikit.site`):
 
 1. **Brand Reskinning in Minutes:** Swap brand tokens (`--paper`, `--accent`, `--lavender`, `--r-*`, `--font-*`) in `globals.css` and `BrandMark` in `src/config/site.ts` (`design.md` Section 5).
 2. **Multi-Tool Pipeline Chaining (Workspaces / Flows):** Compose pure `/lib/tools/*.ts` transformers linearly (e.g., `JSON Path Extract → Sort Keys → Convert to TypeScript` or `Base64 Decode → Hex Viewer → Hash Check`) using `setHandoff` / pipeline runner hooks without changing individual tool logic.

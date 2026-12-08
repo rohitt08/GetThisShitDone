@@ -58,4 +58,4 @@ Disallow: /settings/
 Disallow: /favorites/
 Disallow: /recent/
 
-Sitemap: https://unitkit.site/sitemap.xml
+Sitemap: https://unikit.site/sitemap.xml

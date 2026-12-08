@@ -1,5 +1,5 @@
 {
-  "name": "unitkit",
+  "name": "unikit",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -15,9 +15,12 @@
     "diff": "^7.0.0",
     "dompurify": "^3.2.4",
     "js-yaml": "^4.1.0",
+    "jsqr": "^1.4.0",
     "jszip": "^3.10.1",
     "lucide-react": "^0.511.0",
     "next": "^15.3.0",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
     "qrcode": "^1.5.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",

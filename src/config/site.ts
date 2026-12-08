@@ -1,13 +1,13 @@
 export const siteConfig = {
-  name: "UnitKit",
-  wordmark: "UNITKIT",
-  domain: "UnitKit.site",
+  name: "UniKit",
+  wordmark: "UNIKIT",
+  domain: "UniKit.site",
   tagline: "the local toolbox",
   description:
     "Tools for files, images, documents, data and code. Nothing leaves your device.",
-  copyright: "© 2026 UnitKit · UnitKit.site",
-  baseUrl: "https://unitkit.site",
-  coffeeUrl: "https://buymeacoffee.com/unitkit",
+  copyright: "© 2026 UniKit · UniKit.site",
+  baseUrl: "https://unikit.site",
+  coffeeUrl: "https://buymeacoffee.com/unikit",
   totalPlatformTools: 548,
   routes: {
     home: "/",

@@ -9,5 +9,7 @@ blob-report/
 playwright/.cache/
 next-env.d.ts
 *.tsbuildinfo
-.env*.local
+.wrangler/
+.env*
+!.env.example
 debug.log

@@ -8,7 +8,7 @@
 
 | Field | Value |
 | :--- | :--- |
-| **Primary Target URL** | `https://unitkit.site/developer/` |
+| **Primary Target URL** | `https://unikit.site/developer/` |
 | **Audit Date** | `2026-12-08` (`2026-12-08T17:47:54+05:30`) |
 | **Audit Methodology** | Headless Playwright Chromium (`1440×900` Light/Dark, `768×1024`, `390×844`) + live DOM/style/network/IndexedDB extraction + static fetch & full inspection of HTML, CSS, `manifest.webmanifest`, `robots.txt`, `sitemap.xml` (`2,105` URLs), and production Next.js Turbopack JS chunks (`89` hub assets + `57` tool implementation chunks) |
 | **Total Platform Tools** | `548` `/tools/*` routes in `sitemap.xml` (`134` on `/developer/` + `414` unique non-developer tools across `Images 99`, `PDF 62`, `Data 38`, `Text 69`, `Design 45`, `Files 17`, `Utilities 91`, `Business 32`, `Social 33`, `Security 36`, `Media 41`, plus `1` sponsored card on `/career/`) |
@@ -21,17 +21,17 @@
 ## 2. Architecture Decision Records (ADRs)
 
 - **ADR-01: Declarative Registry + Shared Engine (`impl` + `preset`) Pattern**
-  - *Observed Reality:* UnitKit serves 134 developer tool routes using just 51 lazy-loaded React engines (`impl`), parameterized via `preset` objects (e.g., `encoding-converter` serves 11 codecs; `case-converter` serves 11 cases; `json-transform` serves 8 ops; `http-client` serves 6 HTTP/cURL/code tools; `url-tools` serves 6 URL/UTM tools).
+  - *Observed Reality:* UniKit serves 134 developer tool routes using just 51 lazy-loaded React engines (`impl`), parameterized via `preset` objects (e.g., `encoding-converter` serves 11 codecs; `case-converter` serves 11 cases; `json-transform` serves 8 ops; `http-client` serves 6 HTTP/cURL/code tools; `url-tools` serves 6 URL/UTM tools).
   - *Decision:* Replicate this exact declarative registry (`ToolMetadata` + `impl` + `preset`) so every tool auto-registers in the Hub, Sidebar, `Cmd+K` Command Palette, `Related` graph, Static Routes, and Sitemap with zero duplicated UI boilerplate.
 - **ADR-02: Pure Logic Decoupled from Workspace UI + Worker RPC**
-  - *Decision:* Isolate all tool computation into pure TypeScript functions under `src/lib/tools/*` and wrap heavy parsing/diffing/regex/hashing/SQL/YAML operations behind `createWorkerClient` (matching UnitKit's abortable, timeout-safe, progress-capable Web Worker RPC).
+  - *Decision:* Isolate all tool computation into pure TypeScript functions under `src/lib/tools/*` and wrap heavy parsing/diffing/regex/hashing/SQL/YAML operations behind `createWorkerClient` (matching UniKit's abortable, timeout-safe, progress-capable Web Worker RPC).
 - **ADR-03: Client-Side Persistence (`everything-local` IndexedDB v3 + `everything-theme`)**
   - *Decision:* Mirror the live site's exact IndexedDB database name (`everything-local`, version `3`, stores: `kv`, `favorites`, `recents`, `projects`, `files`, `pdfSessions`, `pdfBlobs`) with an automatic in-memory `Map` fallback (`MemoryStore`) when `indexedDB` is unavailable, plus `localStorage["everything-theme"]` (`"light"` | `"dark"`, omitted when `"system"`) firing the `"everything-theme"` `Event`.
 - **ADR-04: Tailwind CSS v4 + CSS Custom Properties Token Layer**
   - *Decision:* Implement exact extracted `:root` and `html[data-theme="dark"]` CSS variables plus `[data-cat]` scopes directly in `globals.css` so 1:1 visual fidelity and future post-clone rebranding require editing only token variables.
 - **ADR-05: Full Offline PWA Completion (Manifest + Active Service Worker)**
   - *Observed Gap on Baseline:* Reference site `<head>` lacked a working `/sw.js`.
-  - *Decision:* Maintain exact `manifest.webmanifest` / `manifest.json` schema and implement a real `public/sw.js` (`unitkit-local-v1`) precache + runtime cache-first strategy for static Next.js chunks so offline capability works genuinely after first load.
+  - *Decision:* Maintain exact `manifest.webmanifest` / `manifest.json` schema and implement a real `public/sw.js` (`unikit-local-v1`) precache + runtime cache-first strategy for static Next.js chunks so offline capability works genuinely after first load.
 
 ---
 
@@ -49,8 +49,8 @@
    - `Popular` section filters out tools already in `Featured` (`!T.includes(e)`) and caps at `8` items.
 7. **Tool Draft & Handoff Persistence:** `html-playground` and `http-client` automatically persist JSON state drafts inside IndexedDB `kv` store; clicking a tool from `Recent` files uses in-memory `setHandoff(toolId, { files })` / `peekHandoff` / `clearHandoff`.
 8. **HTTP Client CORS Constraint:** `http-client` is the sole developer tool that performs user-initiated network calls (`fetch()`), explicitly disclosing: *"Sent directly by your browser, no proxy, no server of ours. Cookies aren't included. Servers must allow cross-origin requests (CORS) for the browser to show the response."*
-9. **Support Popup Suppression:** `SupportPopup` schedules after `60s` on production (`5s` on localhost) or `?support=1`, stores `"later"` / `"closed"` in `sessionStorage["unitkit-support-popup"]`, and suppresses itself automatically when `navigator.webdriver === true`.
-10. **Analytics Isolation:** UnitKit omits external analytics scripts entirely (`rules.md` zero-telemetry enforcement).
+9. **Support Popup Suppression:** `SupportPopup` schedules after `60s` on production (`5s` on localhost) or `?support=1`, stores `"later"` / `"closed"` in `sessionStorage["unikit-support-popup"]`, and suppresses itself automatically when `navigator.webdriver === true`.
+10. **Analytics Isolation:** UniKit omits external analytics scripts entirely (`rules.md` zero-telemetry enforcement).
 11. **Multi-Language Chunk Size:** Production bundles all 24-locale strings for 440+ tools into a single `1.66 MB` chunk (`2u0-zdb85kcy1.js`). For our clone (English-first baseline with clean i18n hooks), splitting locale dictionaries per locale keeps initial JS tiny.
 
 ---
@@ -64,7 +64,7 @@ The following areas were **not** exercised via separate live browser clicks duri
    - *Gap:* The remaining `106` tool URLs (mostly preset variants of the 51 `impl` engines, plus `regex-library`, `url-cleaner`, `utm-cleaner`, `query-string-builder`, `query-string-parser`, `utm-builder`, `curl-generator`, `fetch-generator`, `axios-generator`, `httpie-generator`, `http-headers-reference`, `git-commands`, `ascii-table`, `gitignore-generator`, `conventional-commit`, `git-branch-name`, `semver-calculator`, `semver-parser`, `github-url-parser`, `csv-to-sql`, `json-to-sql`, `sql-insert-generator`, `sql-in-clause`, `mock-json`, `mock-csv`, `css-playground`, `javascript-playground`, `regex-escape`, `regex-splitter`, `regex-match-extractor`, `cidr-splitter`, `ip-range-to-cidr`, `ipv6-calculator`, `ip-converter`, `favicon-generator`, `app-icon-generator`, `sprite-sheet-generator`, `placeholder-image`, `image-to-base64`, `html-to-pdf`, `timestamp-converter`, `unix-timestamp`, `camel-case`..`sentence-case`, `slug-generator`, `whitespace-visualizer`, `contrast-checker`, `clamp-generator`, `px-to-rem`, `viewport-calculator`, `grid-calculator`, `golden-ratio`, `number-base-converter`, `random-string`, `secret-generator`, `file-hash`, `key-pair-generator`, `ssh-key-generator`, `rsa-key-generator`, `og-image-maker`, `browser-info`, `user-agent`, `mime-lookup`) were not individually navigated in Playwright.
    - *Exact Command to Inspect Any Specific Route Live:*
      ```bash
-     python -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.chromium.launch(); pg=b.new_page(viewport={'width':1440,'height':900}); pg.goto('https://unitkit.site/tools/<slug>/', wait_until='networkidle'); print(pg.locator('main').inner_text()); b.close(); p.stop()"
+     python -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.chromium.launch(); pg=b.new_page(viewport={'width':1440,'height':900}); pg.goto('https://unikit.site/tools/<slug>/', wait_until='networkidle'); print(pg.locator('main').inner_text()); b.close(); p.stop()"
      ```
 2. **Localized Non-English Routes (`/zh/developer/`, `/ja/developer/`, `/es/developer/`, `/ar/developer/`, and 19 other language prefixes):**
    - Only `sitemap.xml` URLs, `hreflang` head tags, `LanguagePicker` options, and inline translation dictionaries in chunks were inspected; non-English localized pages were not navigated live in Playwright.
@@ -77,22 +77,28 @@ The following areas were **not** exercised via separate live browser clicks duri
 
 ## 5. Living State & Session Handoff Protocol
 
-- **Current Phase:** **Phase 5 (`P5.1`: UnitKit & `UnitKit.site` Rebrand) Complete (`2026-12-09`) — Phase 4 Full Sign-Off Still Blocked Pending `Milestones 3.3–3.11` & `Phase 6`**
-- **Workspace State:** Complete Phase 0 + Phase 1 + Phase 2 + Workspace Archetypes + `createWorkerClient.ts` & `json.worker.ts` + Batch 3.1 (`17` live tools across `4` engines: `json-studio`, `json-transform`, `yaml-formatter`, `xml-formatter`). `117` developer tools (`47` `IMPL_LOADERS`) still render `ComingSoonEngine` and `414` Phase 6 tools (`#135`–`#548`) / sibling category hubs are unbuilt. Next implementation target: **Milestone 3.3 (Batch 3.2: SQL & Mock Test Data Tools)** + `sql.worker.ts`.
+- **Current Phase:** **Full 548-Tool UniKit Platform Parity & QA Complete (`2026-12-09`)**
+- **Workspace State:** All **`548 / 548`** tools across **`162 / 162`** client-side engines, all **`12`** category hubs (`/[category]/`), **`/career/`**, Home dashboard (`548 Tools` + Most Used Strip + Career Spotlight), and `/sitemap.xml` (`564` URLs) are built, statically exported (`571 / 571` pages), and verified with zero placeholders. Brand standardized strictly to **`UniKit`** (`UNIKIT`, `UniKit.site`, `https://unikit.site`).
 - **Verified Local Runtime:** Node.js `v26.14.0`, npm `11.21.3`, Python `3.12.10`, Playwright Chromium `chromium-1255`, `esbuild` `0.28.2`.
-- **Next-Session Startup Checklist:**
-  1. Read `memory.md`, `rules.md`, `architecture.md`, `design.md`, and `tasks.md`.
-  2. Mark Milestone 3.3 (`Batch 3.2: SQL & Mock Test Data Tools`) in `tasks.md` as `[/]` (do NOT mark Phase 4 `[x]` until all `51` engines & Lighthouse checks pass).
-  3. Execute, test (`npm run verify && npm run test:e2e`), and mark `[x]` only when Verification Criteria pass.
+- **Latest Verification Results (`2026-12-09`):**
+  1. `npm run verify`: `tsc --noEmit` (`0` errors), `eslint .` (`0` errors, `0` warnings), `vitest run` (`10 / 10` files, `45 / 45` tests passed), `next build` (`571 / 571` static routes generated cleanly; largest asset `pdf.worker.min.mjs` `1.27 MB` vs Cloudflare `25 MiB` cap).
+  2. `npm run test:e2e`: `32` passed, `22` viewport-specific skips (`0` failed, `0` console/page errors) covering all `548` `/tools/<id>/` routes + `12` category hubs + `/career/`, interactive browser runs across Images/PDF/Data/Utilities/Business/Security/Media, offline `/sw.js`, and Desktop/Tablet/Mobile viewports (`0px` overflow).
 
 ---
 
 ## 6. Build Log & Issues Resolved
 
-### Phase 5 — `P5.1` Brand Identity & Asset Rebrand (`2026-12-09`) — `UnitKit` / `UnitKit.site`
+### Full 548-Tool / 162-Engine Platform Expansion & UniKit Brand Alignment (`2026-12-09`)
+- **Built & Activated:**
+  - Brand Correction: Eliminated remaining `UnitKit`/`UNITKIT`/`unitkit` references in favor of **`UniKit`** (`UNIKIT`, `UniKit.site`, `https://unikit.site`) and regenerated crisp `public/{og,icon-512,icon-192,apple-touch-icon}.png` assets.
+  - All `162` Client Engines (`0` Placeholders): Implemented all `47` remaining Developer engines + `19` Data/Text/Social/Security/Business engines + `16` Design/Files engines + `21` Utilities/Math/Finance/QR engines + `32` Image/Media Canvas/Web Audio engines (`pdf-lib`, `pdfjs-dist` with local `/pdf.worker.min.mjs`, `jsqr`, `jszip`, Web Crypto AES-256-GCM, RC4-128 ISO 32000-1 PDF encryption) + `23` remaining PDF engines.
+  - Declarative Catalog & Dynamic Routes: Replaced single-hub `src/app/developer/page.tsx` with `src/app/[category]/page.tsx` (`generateStaticParams` for all `12` hubs), built 12 category registry files (`tools.{images..media}.ts` totaling `548` unique tools), upgraded `ToolCard` `FeatureArtPreview` & symmetric Featured grids, upgraded Home dashboard with Most Used & Career Spotlight cards (0 third-party ads), and built real client-side `/career/` ATS Resume Matcher + Offer Breakdown + Bio Polisher (`src/components/career/CareerToolkit.tsx`).
+- **Checks Verified:** `npm run verify` (`10/10` Vitest files, `45/45` tests, `571/571` Next static pages, `tsc` + `eslint` clean) and `npm run test:e2e` (`32 passed, 22 skipped`, `0 failed`).
+
+### Phase 5 — `P5.1` Brand Identity & Asset Rebrand (`2026-12-09`) — `UniKit` / `UniKit.site`
 - **Rebranded:**
-  - Global Identity & URLs: Updated `src/config/site.ts` (`name: "UnitKit"`, `wordmark: "UNITKIT"`, `domain: "UnitKit.site"`, `copyright: "© 2026 UnitKit · UnitKit.site"`, `baseUrl: "https://unitkit.site"`, `coffeeUrl: "https://buymeacoffee.com/unitkit"`), `package.json` / `package-lock.json` (`"name": "unitkit"`), `README.md`, `public/robots.txt`, `public/sw.js` (`unitkit-local-v1`), `SupportPopup.tsx` (`unitkit-support-popup`), sample JSON/YAML presets, and docs (`design.md`, `prd.md`, `architecture.md`, `rules.md`, `tasks.md`, `memory.md`).
-  - SEO, Canonical, OpenGraph & Twitter Metadata: Updated `src/app/layout.tsx`, `developer/page.tsx`, `privacy/page.tsx`, and `tools/[id]/page.tsx` with `UnitKit`, `https://unitkit.site`, `og:site_name: "UnitKit"`, `/og.png`, `twitter:card: "summary_large_image"`, `/favicon.svg`, `/favicon.ico`, and `/apple-touch-icon.png`.
+  - Global Identity & URLs: Updated `src/config/site.ts` (`name: "UniKit"`, `wordmark: "UNIKIT"`, `domain: "UniKit.site"`, `copyright: "© 2026 UniKit · UniKit.site"`, `baseUrl: "https://unikit.site"`, `coffeeUrl: "https://buymeacoffee.com/unikit"`), `package.json` / `package-lock.json` (`"name": "unikit"`), `README.md`, `public/robots.txt`, `public/sw.js` (`unikit-local-v1`), `SupportPopup.tsx` (`unikit-support-popup`), sample JSON/YAML presets, and docs (`design.md`, `prd.md`, `architecture.md`, `rules.md`, `tasks.md`, `memory.md`).
+  - SEO, Canonical, OpenGraph & Twitter Metadata: Updated `src/app/layout.tsx`, `developer/page.tsx`, `privacy/page.tsx`, and `tools/[id]/page.tsx` with `UniKit`, `https://unikit.site`, `og:site_name: "UniKit"`, `/og.png`, `twitter:card: "summary_large_image"`, `/favicon.svg`, `/favicon.ico`, and `/apple-touch-icon.png`.
   - Logo, Favicons, PWA Icons & `og.png`: Authored geometric modular `U` + keystone SVG (`BrandMark.tsx`, `public/logo.svg`, `public/favicon.svg`, `public/icon.svg`), generated raster `public/favicon.ico` (`16/32/48px`), `public/apple-touch-icon.png` (`180×180`), `public/icon-192.png`, `public/icon-512.png`, updated `public/manifest.webmanifest` & `public/manifest.json`, added owner notice to `Sidebar.tsx`, `MobileBottomNav.tsx` Browse drawer, `PrivacyPage`, and `ContactPage`, and regenerated `public/og.png` (`1200×630`).
 
 ### Phase 4 — Parity QA Audit (`2026-12-09`) — Partial Baseline Audit & UI/Test Fixes

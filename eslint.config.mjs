@@ -55,6 +55,7 @@ const config = [
       "next-env.d.ts",
       "playwright-report/**",
       "test-results/**",
+      "public/pdf.worker.min.mjs",
     ],
   },
   js.configs.recommended,
