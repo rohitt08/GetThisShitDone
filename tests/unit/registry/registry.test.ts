@@ -1,0 +1,101 @@
+import { describe, expect, it } from "vitest";
+import {
+  allTools,
+  featuredInCategory,
+  getTool,
+  implOf,
+  popularTools,
+  relatedTools,
+  toolsForKind,
+  toolsInCategory,
+  topAcceptKindsInCategory,
+} from "@/lib/registry";
+import { CATEGORIES } from "@/lib/registry/categories";
+import { IMPL_LOADERS } from "@/lib/registry/loaders";
+import { searchTools } from "@/lib/registry/search";
+
+describe("Phase 2 declarative registry & search/graph engine", () => {
+  it("registers all 134 unique developer tools (91 primary + 43 cross-listed) across 51 engines", () => {
+    const devTools = toolsInCategory("developer");
+    expect(devTools).toHaveLength(134);
+
+    const primaryCount = devTools.filter((t) => t.category === "developer").length;
+    const crossListedCount = devTools.filter((t) => t.category !== "developer").length;
+    expect(primaryCount).toBe(91);
+    expect(crossListedCount).toBe(43);
+
+    const uniqueIds = new Set(allTools().map((t) => t.id));
+    expect(uniqueIds.size).toBe(134);
+
+    const uniqueImpls = new Set(allTools().map((t) => implOf(t)));
+    expect(uniqueImpls.size).toBe(51);
+    for (const impl of uniqueImpls) {
+      expect(typeof IMPL_LOADERS[impl]).toBe("function");
+    }
+
+    expect(CATEGORIES).toHaveLength(12);
+  });
+
+  it("matches exact featured, popular, and top-6 Works with counts on developer", () => {
+    const featuredIds = featuredInCategory("developer").map((t) => t.id);
+    expect(featuredIds).toEqual(["regex-tester", "diff-checker", "jwt-decoder"]);
+
+    const popular = popularTools("developer");
+    expect(popular).toHaveLength(8);
+    expect(popular.map((t) => t.id)).toEqual([
+      "color-tools",
+      "json-formatter",
+      "uuid-generator",
+      "mock-data-generator",
+      "url-cleaner",
+      "timestamp-converter",
+      "base64",
+      "contrast-checker",
+    ]);
+
+    const topKinds = topAcceptKindsInCategory("developer", 6);
+    expect(topKinds).toEqual([
+      { kind: "text", count: 33 },
+      { kind: "json", count: 17 },
+      { kind: "html", count: 5 },
+      { kind: "image", count: 5 },
+      { kind: "sql", count: 3 },
+      { kind: "csv", count: 2 },
+    ]);
+  });
+
+  it("ranks searchTools queries accurately for base64, yaml json, and jwt", () => {
+    const tools = allTools();
+
+    const base64Results = searchTools("base64", tools);
+    expect(base64Results.slice(0, 3).map((t) => t.id)).toEqual([
+      "base64",
+      "base64-decode",
+      "image-to-base64",
+    ]);
+
+    const yamlJsonResults = searchTools("yaml json", tools);
+    expect(yamlJsonResults[0]?.id).toBe("yaml-json");
+
+    const jwtResults = searchTools("jwt", tools);
+    expect(jwtResults.slice(0, 2).map((t) => t.id)).toEqual([
+      "jwt-decoder",
+      "jwt-generator",
+    ]);
+  });
+
+  it("computes relatedTools and toolsForKind rankings cleanly", () => {
+    const regexTool = getTool("regex-tester")!;
+    const related = relatedTools(regexTool, 6);
+    expect(related).toHaveLength(6);
+    expect(related.some((t) => t.id === regexTool.id)).toBe(false);
+    expect(related[0]?.id).toBe("regex-library");
+
+    const jsonDropTargets = toolsForKind("json");
+    expect(jsonDropTargets[0]?.id).toBe("json-studio");
+    expect(jsonDropTargets.some((t) => t.id === "json-formatter")).toBe(true);
+
+    const multiTargets = toolsForKind("image", { multiple: true });
+    expect(multiTargets.some((t) => t.id === "sprite-sheet-generator")).toBe(true);
+  });
+});
