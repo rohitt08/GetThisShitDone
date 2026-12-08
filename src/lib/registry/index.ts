@@ -1,26 +1,80 @@
-import { CROSSLISTED_DEVELOPER_TOOLS } from "./tools.crosslisted";
+import { IMAGES_TOOLS } from "./tools.images";
+import { PDF_TOOLS } from "./tools.pdf";
+import { DATA_TOOLS } from "./tools.data";
 import { DEVELOPER_TOOLS } from "./tools.developer";
+import { TEXT_TOOLS } from "./tools.text";
+import { DESIGN_TOOLS } from "./tools.design";
+import { FILES_TOOLS } from "./tools.files";
+import { UTILITIES_TOOLS } from "./tools.utilities";
+import { BUSINESS_TOOLS } from "./tools.business";
+import { SOCIAL_TOOLS } from "./tools.social";
+import { SECURITY_TOOLS } from "./tools.security";
+import { MEDIA_TOOLS } from "./tools.media";
 import type { CategoryId, FileKind, ToolImplId, ToolMetadata } from "./types";
 
 export const POPULAR: readonly string[] = [
+  "photo-editor",
+  "pdf-editor",
+  "screenshot-studio",
+  "image-compress",
+  "pdf-studio",
+  "pdf-merge",
+  "pdf-compress",
+  "password-generator",
+  "invoice-generator",
+  "image-convert",
+  "social-image-maker",
+  "csv-studio",
   "color-tools",
+  "pdf-unlock",
+  "qr-generator",
+  "receipt-generator",
+  "file-inspector",
+  "markdown-editor",
+  "gradient-generator",
+  "regex-tester",
+  "images-to-pdf",
+  "unit-converter",
+  "diff-checker",
+  "pdf-split",
+  "image-resize",
+  "text-cleaner",
+  "zip-tool",
+  "jwt-decoder",
+  "compound-interest",
   "json-formatter",
+  "word-counter",
+  "audio-trimmer",
   "uuid-generator",
+  "pdf-to-images",
+  "video-trim",
   "mock-data-generator",
+  "remove-metadata",
   "url-cleaner",
   "timestamp-converter",
   "base64",
   "contrast-checker",
-  "json-studio",
-  "sql-formatter",
-  "yaml-formatter",
   "hash-generator",
+  "pdf-redact",
+  "case-converter"
 ];
 
 const ALL_TOOLS: readonly ToolMetadata[] = [
+  ...IMAGES_TOOLS,
+  ...PDF_TOOLS,
+  ...DATA_TOOLS,
   ...DEVELOPER_TOOLS,
-  ...CROSSLISTED_DEVELOPER_TOOLS,
+  ...TEXT_TOOLS,
+  ...DESIGN_TOOLS,
+  ...FILES_TOOLS,
+  ...UTILITIES_TOOLS,
+  ...BUSINESS_TOOLS,
+  ...SOCIAL_TOOLS,
+  ...SECURITY_TOOLS,
+  ...MEDIA_TOOLS,
 ];
+
+export const TOOL_COUNT = ALL_TOOLS.length;
 
 const TOOL_BY_ID = new Map<string, ToolMetadata>(
   ALL_TOOLS.map((tool) => [tool.id, tool])

@@ -168,7 +168,15 @@ export function CategoryView({ categoryId }: CategoryViewProps) {
               <span aria-hidden="true" className="h-px flex-1 bg-[var(--edge)]" />
             </div>
 
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-[1.3fr_1fr_1fr]">
+            <div
+              className={`grid grid-cols-1 gap-5 ${
+                featured.length === 2
+                  ? "md:grid-cols-2"
+                  : featured.length >= 4
+                    ? "md:grid-cols-2 lg:grid-cols-4"
+                    : "md:grid-cols-[1.3fr_1fr_1fr]"
+              }`}
+            >
               {featured.map((tool) => (
                 <ToolCard
                   key={tool.id}

@@ -138,7 +138,7 @@ export const CATEGORIES: readonly CategoryMetadata[] = [
     count: 32,
     quickLinks: [
       { id: "invoice-generator", name: "Invoice Generator" },
-      { id: "margin-calculator", name: "Margin Calculator" },
+      { id: "profit-margin", name: "Profit Margin" },
     ],
   },
   {
