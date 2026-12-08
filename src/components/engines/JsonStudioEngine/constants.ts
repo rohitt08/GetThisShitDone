@@ -13,14 +13,14 @@ export const STUDIO_VIEW_TABS: readonly SegmentOption<StudioView>[] = [
 
 export const STUDIO_SAMPLE_JSON = JSON.stringify(
   {
-    service: "unitkit-api",
+    service: "unikit-api",
     version: 3,
     active: true,
     createdAt: "2026-12-08T12:00:00Z",
     owner: {
       id: "550e8400-e29b-41d4-a716-446655440000",
       email: "dev@example.com",
-      homepage: "https://unitkit.site",
+      homepage: "https://unikit.site",
     },
     endpoints: [
       { method: "GET", path: "/v1/tools", rateLimit: 120, public: true },

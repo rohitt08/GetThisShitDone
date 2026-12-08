@@ -44,7 +44,7 @@ export function RawPane({
           value={inputValue}
           onChange={(e) => onInputChange(e.target.value)}
           aria-invalid={hasError ? true : undefined}
-          placeholder='{"service": "unitkit", "local": true}'
+          placeholder='{"service": "unikit", "local": true}'
           spellCheck={false}
           className="min-h-[340px] flex-1 rounded-none border-0 shadow-none focus:shadow-none"
         />

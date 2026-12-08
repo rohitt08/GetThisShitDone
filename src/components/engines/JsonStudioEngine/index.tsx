@@ -171,7 +171,7 @@ export default function JsonStudioEngine({
         value={input}
         onChange={(e) => setInput(e.target.value)}
         aria-invalid={error ? true : undefined}
-        placeholder='{"service": "unitkit", "local": true}'
+        placeholder='{"service": "unikit", "local": true}'
         spellCheck={false}
         className="min-h-[340px] flex-1 rounded-none border-0 shadow-none focus:shadow-none"
       />

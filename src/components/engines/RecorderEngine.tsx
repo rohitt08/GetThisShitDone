@@ -1,0 +1,154 @@
+"use client";
+
+import { Camera, Download, Mic, Monitor, Square, Video } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { SegmentedControl, ToolActionBar, ToolErrorBanner, ToolPage, useSyncToolStatus } from "@/components/tool";
+import { WorkbenchPane } from "@/components/tool/WorkbenchPane";
+import { Button } from "@/components/ui/Button";
+import type { ToolEngineProps, ToolErrorDetail } from "@/lib/registry/types";
+
+type RecMode = "screen" | "webcam" | "voice" | "photo";
+
+export default function RecorderEngine({ preset }: ToolEngineProps) {
+  const initMode: RecMode =
+    typeof preset?.mode === "string" && ["screen", "webcam", "voice", "photo"].includes(preset.mode)
+      ? (preset.mode as RecMode)
+      : "voice";
+
+  const [mode, setMode] = useState<RecMode>(initMode);
+  const [recording, setRecording] = useState(false);
+  const [outUrl, setOutUrl] = useState("");
+  const [error, setError] = useState<ToolErrorDetail | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  const stopTracks = () => {
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    setRecording(false);
+  };
+
+  useEffect(() => stopTracks, []);
+
+  const startCapture = async () => {
+    setError(null);
+    setOutUrl("");
+    try {
+      const stream =
+        mode === "screen"
+          ? await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true })
+          : mode === "voice"
+            ? await navigator.mediaDevices.getUserMedia({ audio: true })
+            : await navigator.mediaDevices.getUserMedia({ video: true, audio: mode === "webcam" });
+
+      streamRef.current = stream;
+      if (videoRef.current && mode !== "voice") {
+        videoRef.current.srcObject = stream;
+        void videoRef.current.play();
+      }
+
+      if (mode === "photo") {
+        setRecording(true);
+        return;
+      }
+
+      const chunks: BlobPart[] = [];
+      const rec = new MediaRecorder(stream);
+      rec.ondataavailable = (ev) => {
+        if (ev.data.size > 0) chunks.push(ev.data);
+      };
+      rec.onstop = () => {
+        const mime = mode === "voice" ? "audio/webm" : "video/webm";
+        const blob = new Blob(chunks, { type: mime });
+        setOutUrl(URL.createObjectURL(blob));
+        stopTracks();
+      };
+      mediaRecorderRef.current = rec;
+      rec.start();
+      setRecording(true);
+    } catch (err) {
+      setError({
+        title: "Device access unavailable",
+        reason: err instanceof Error ? err.message : "Permission denied or media device missing.",
+        action: "Grant browser camera/mic/screen permission to record locally.",
+      });
+    }
+  };
+
+  const stopCapture = () => {
+    if (mode === "photo" && videoRef.current) {
+      const v = videoRef.current;
+      const canvas = document.createElement("canvas");
+      canvas.width = v.videoWidth || 640;
+      canvas.height = v.videoHeight || 480;
+      canvas.getContext("2d")!.drawImage(v, 0, 0);
+      canvas.toBlob((b) => {
+        if (b) setOutUrl(URL.createObjectURL(b));
+        stopTracks();
+      }, "image/png");
+      return;
+    }
+    mediaRecorderRef.current?.stop();
+  };
+
+  useSyncToolStatus(recording ? `Recording ${mode} locally…` : `Mode: ${mode}`, error, recording);
+
+  return (
+    <ToolPage wide>
+      <ToolActionBar>
+        <SegmentedControl
+          ariaLabel="Capture source"
+          options={[
+            { value: "voice", label: "Voice Mic" },
+            { value: "screen", label: "Screen Record" },
+            { value: "webcam", label: "Webcam Video" },
+            { value: "photo", label: "Webcam Photo" },
+          ]}
+          value={mode}
+          onChange={(m) => { stopTracks(); setMode(m); }}
+        />
+        <div className="flex items-center gap-2">
+          {!recording ? (
+            <Button size="sm" variant="primary" onClick={() => void startCapture()}>
+              {mode === "screen" ? <Monitor className="h-3.5 w-3.5" /> : mode === "voice" ? <Mic className="h-3.5 w-3.5" /> : mode === "photo" ? <Camera className="h-3.5 w-3.5" /> : <Video className="h-3.5 w-3.5" />}
+              {mode === "photo" ? "Open Camera" : "Start Recording"}
+            </Button>
+          ) : (
+            <Button size="sm" variant="danger" onClick={stopCapture}>
+              <Square className="h-3.5 w-3.5" />
+              {mode === "photo" ? "Snap Photo" : "Stop & Save"}
+            </Button>
+          )}
+          {outUrl ? (
+            <a href={outUrl} download={mode === "photo" ? "snapshot.png" : `${mode}-recording.webm`} className="press inline-flex h-8 items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--mint)] px-3 text-[12.5px] font-bold text-[var(--on-cat)] no-underline">
+              <Download className="h-3.5 w-3.5" /> Download
+            </a>
+          ) : null}
+        </div>
+      </ToolActionBar>
+
+      <ToolErrorBanner error={error} />
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <WorkbenchPane title="Live Capture Monitor">
+          <video ref={videoRef} muted playsInline className="min-h-[240px] w-full bg-[#161513]" />
+        </WorkbenchPane>
+        <WorkbenchPane title="Captured Output">
+          <div className="flex min-h-[240px] items-center justify-center p-4">
+            {!outUrl ? (
+              <p className="text-[13px] text-[var(--ink-3)]">Captured media appears here — nothing ever leaves your device.</p>
+            ) : mode === "voice" ? (
+              <audio controls src={outUrl} className="w-full"><track kind="captions" /></audio>
+            ) : mode === "photo" ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img src={outUrl} alt="Captured snapshot" className="max-h-64 rounded border border-[var(--edge)]" />
+            ) : (
+              <video controls src={outUrl} className="max-h-64 w-full"><track kind="captions" /></video>
+            )}
+          </div>
+        </WorkbenchPane>
+      </div>
+    </ToolPage>
+  );
+}

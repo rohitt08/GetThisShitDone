@@ -1,0 +1,151 @@
+"use client";
+
+import { useState } from "react";
+import { Download, FilePlus2, ShieldAlert } from "lucide-react";
+import { PDFDocument } from "pdf-lib";
+import { Button, Dropzone, Input, InspectorMetricGrid, ToolActionBar, ToolErrorBanner, ToolPage, WorkbenchPane, type ToolError } from "@/components/tool";
+import { bytesToObjectUrl, canvasToBytes, createSamplePdfBytes, openPdfJsDoc, renderPdfPageToCanvas } from "@/lib/tools/pdf-shared";
+
+export default function PdfRedactEngine() {
+  const [termsInput, setTermsInput] = useState("Confidential, UNIKIT-2026-001, $1,250.00");
+  const [srcBytes, setSrcBytes] = useState<Uint8Array | null>(null);
+  const [fileName, setFileName] = useState("");
+  const [redactedCount, setRedactedCount] = useState(0);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [outUrl, setOutUrl] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<ToolError | null>(null);
+
+  const runRedaction = async (bytes: Uint8Array, name: string) => {
+    const terms = termsInput
+      .split(",")
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
+    if (terms.length === 0) {
+      setError({ title: "No redaction terms", reason: "Enter comma-separated words or IDs to black out.", action: "Example: Confidential, SSN" });
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    setFileName(name);
+    try {
+      const jsDoc = await openPdfJsDoc(bytes);
+      const outDoc = await PDFDocument.create();
+      outDoc.setProducer("UniKit Permanent PDF Redactor");
+      let hits = 0;
+      let firstPreview: string | null = null;
+      const scale = 2;
+
+      try {
+        for (let p = 1; p <= jsDoc.numPages; p += 1) {
+          const page = await jsDoc.getPage(p);
+          const viewport = page.getViewport({ scale });
+          const { canvas } = await renderPdfPageToCanvas(jsDoc, p, scale);
+          const ctx = canvas.getContext("2d")!;
+          const tc = await page.getTextContent();
+
+          for (const item of tc.items) {
+            const raw = (item.str ?? "").toLowerCase();
+            if (!raw) continue;
+            const matched = terms.some((t) => raw.includes(t));
+            if (!matched || !item.transform) continue;
+            hits += 1;
+            const tx = item.transform[4] ?? 0;
+            const ty = item.transform[5] ?? 0;
+            const itemH = Math.max(10, Math.abs(item.transform[3] ?? 12));
+            const itemW = Math.max(20, item.width ?? raw.length * itemH * 0.55);
+            const canvasX = tx * scale;
+            const canvasY = viewport.height - (ty + itemH) * scale;
+            ctx.fillStyle = "#000000";
+            ctx.fillRect(canvasX - 3, canvasY - 2, itemW * scale + 6, itemH * scale + 6);
+          }
+
+          if (p === 1) firstPreview = canvas.toDataURL("image/png");
+          const png = await canvasToBytes(canvas, "image/png");
+          const embedded = await outDoc.embedPng(png);
+          outDoc.addPage([viewport.width / scale, viewport.height / scale]).drawImage(embedded, {
+            x: 0,
+            y: 0,
+            width: viewport.width / scale,
+            height: viewport.height / scale,
+          });
+        }
+      } finally {
+        await jsDoc.destroy();
+      }
+
+      const saved = await outDoc.save();
+      setRedactedCount(hits);
+      setPreviewUrl(firstPreview);
+      setOutUrl((prev) => { if (prev) URL.revokeObjectURL(prev); return bytesToObjectUrl(saved, "application/pdf"); });
+    } catch (err) {
+      setError({ title: "Redaction failed", reason: err instanceof Error ? err.message : "Could not redact PDF.", action: "Drop a readable text PDF." });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSample = async () => {
+    const bytes = await createSamplePdfBytes("Confidential Salary Memo", 2);
+    setSrcBytes(bytes);
+    await runRedaction(bytes, "confidential-memo.pdf");
+  };
+
+  return (
+    <ToolPage>
+      <ToolActionBar statusText={outUrl ? `${redactedCount} span(s) permanently burned out` : "Drop PDF"}>
+        <div className="flex flex-wrap items-center gap-2">
+          <Input aria-label="Comma-separated terms to redact" value={termsInput} onChange={(e) => setTermsInput(e.target.value)} placeholder="Terms to permanently redact..." className="h-8 w-72 text-[12px]" />
+          <Button size="sm" variant="secondary" onClick={() => void handleSample()} disabled={busy}>
+            <FilePlus2 className="h-3.5 w-3.5" aria-hidden="true" />
+            Sample PDF
+          </Button>
+          {srcBytes ? (
+            <Button size="sm" variant="primary" onClick={() => void runRedaction(srcBytes, fileName)} disabled={busy}>
+              <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
+              Re-Run Redact
+            </Button>
+          ) : null}
+        </div>
+        {outUrl ? (
+          <a href={outUrl} download={`redacted-${fileName || "document.pdf"}`} className="press inline-flex h-8 items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--cat)] px-3 text-[12.5px] font-bold text-[var(--on-cat)] no-underline">
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            Download Redacted PDF
+          </a>
+        ) : null}
+      </ToolActionBar>
+
+      <ToolErrorBanner error={error} />
+      <Dropzone
+        onFiles={async (f) => {
+          if (!f[0]) return;
+          const bytes = new Uint8Array(await f[0].arrayBuffer());
+          setSrcBytes(bytes);
+          await runRedaction(bytes, f[0].name);
+        }}
+        accept="application/pdf,.pdf"
+        title={fileName || "Drop a PDF to search and permanently burn out matching phrases (rasterizes text layer cleanly)"}
+        badges={["Destructive Raster Erase", "True Redaction"]}
+      />
+
+      {outUrl ? (
+        <div className="space-y-4">
+          <InspectorMetricGrid
+            metrics={[
+              { label: "Matched Text Spans", value: redactedCount },
+              { label: "Underlying Text Layer", value: "Removed (Rasterized)", monospace: false },
+            ]}
+          />
+          {previewUrl ? (
+            <WorkbenchPane title="Page 1 Redacted Preview">
+              <div className="flex justify-center bg-[var(--surface-2)] p-4">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={previewUrl} alt="Redacted PDF Page 1" className="max-h-[480px] border border-[var(--edge)] bg-white" />
+              </div>
+            </WorkbenchPane>
+          ) : null}
+        </div>
+      ) : null}
+    </ToolPage>
+  );
+}

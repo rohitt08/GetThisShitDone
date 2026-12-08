@@ -13,7 +13,7 @@ export const OP_LABELS: Record<JsonTransformOp, string> = {
 
 export const TRANSFORM_SAMPLES: Record<JsonTransformOp, string> = {
   minify: JSON.stringify(
-    { name: "unitkit", version: 2, features: ["local", "offline", "fast"], meta: { tools: 134 } },
+    { name: "unikit", version: 2, features: ["local", "offline", "fast"], meta: { tools: 548 } },
     null,
     2
   ),
@@ -32,8 +32,8 @@ export const TRANSFORM_SAMPLES: Record<JsonTransformOp, string> = {
     null,
     2
   ),
-  escape: '<h1>Hello "UnitKit"</h1>\n<p>Line 2\tIndented</p>',
-  unescape: '"<h1>Hello \\"UnitKit\\"</h1>\\n<p>Line 2\\tIndented</p>"',
+  escape: '<h1>Hello "UniKit"</h1>\n<p>Line 2\tIndented</p>',
+  unescape: '"<h1>Hello \\"UniKit\\"</h1>\\n<p>Line 2\\tIndented</p>"',
   path: JSON.stringify(
     {
       store: {

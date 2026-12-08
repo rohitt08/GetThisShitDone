@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight, KeyRound, Star } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Calculator, FileArchive, FileText, KeyRound, Lock, Palette, QrCode, ShieldCheck, SlidersHorizontal, Star } from "lucide-react";
 import Link from "next/link";
 import { FILE_KIND_LABEL, getCategory } from "@/lib/registry/categories";
 import type { ToolMetadata } from "@/lib/registry/types";
@@ -16,7 +16,9 @@ export interface ToolCardProps {
 }
 
 function FeatureArtPreview({ tool }: { tool: ToolMetadata }) {
-  if (tool.id === "regex-tester" || tool.visual === "regex") {
+  const v = tool.visual ?? "";
+
+  if (tool.id === "regex-tester" || v === "regex") {
     return (
       <div className="flex w-full max-w-[260px] flex-col gap-2 rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface)] p-3 font-mono text-[11.5px] shadow-[var(--sh-sm)]">
         <div className="flex items-center gap-1.5 border-b border-[var(--line-soft)] pb-1.5">
@@ -35,7 +37,7 @@ function FeatureArtPreview({ tool }: { tool: ToolMetadata }) {
     );
   }
 
-  if (tool.id === "diff-checker" || tool.visual === "diff") {
+  if (tool.id === "diff-checker" || v === "diff") {
     return (
       <div className="flex w-full max-w-[250px] flex-col overflow-hidden rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface)] font-mono text-[11px] shadow-[var(--sh-sm)]">
         <div className="flex items-center gap-2 bg-[var(--danger-soft)] px-2.5 py-1.5 text-[var(--danger)]">
@@ -50,7 +52,7 @@ function FeatureArtPreview({ tool }: { tool: ToolMetadata }) {
     );
   }
 
-  if (tool.id === "jwt-decoder" || tool.visual === "jwt") {
+  if (tool.id === "jwt-decoder" || v === "jwt") {
     return (
       <div className="flex items-center justify-center">
         <div className="flex -rotate-6 items-center gap-2.5 rounded-[var(--r)] border-[1.5px] border-[var(--edge-strong)] bg-[var(--cat)] px-3.5 py-2.5 text-[var(--on-cat)] shadow-[var(--sh)]">
@@ -63,6 +65,122 @@ function FeatureArtPreview({ tool }: { tool: ToolMetadata }) {
             <span>sig</span>
           </div>
         </div>
+      </div>
+    );
+  }
+
+  if (v === "photo" || v === "screenshot") {
+    return (
+      <div className="flex w-full max-w-[240px] flex-col gap-2 rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface)] p-3 shadow-[var(--sh-sm)]">
+        <div className="flex h-14 items-center justify-between rounded-[var(--r-sm)] border border-[var(--edge)] bg-gradient-to-br from-[var(--blue)] via-[var(--pink)] to-[var(--yellow)] px-3">
+          <SlidersHorizontal className="h-4 w-4 text-[var(--on-cat)]" strokeWidth={2.5} aria-hidden="true" />
+          <span className="rounded bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[var(--ink)]">1920×1080</span>
+        </div>
+        <div className="flex gap-1.5">
+          <span className="h-1.5 flex-1 rounded-full bg-[var(--cat)]" />
+          <span className="h-1.5 w-8 rounded-full bg-[var(--edge)]" />
+        </div>
+      </div>
+    );
+  }
+
+  if (v === "compress" || v === "pdf-compress" || v === "zip" || v === "file") {
+    const isZip = v === "zip" || v === "file";
+    return (
+      <div className="flex items-center gap-2 rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface)] px-3.5 py-2.5 font-mono text-[11.5px] shadow-[var(--sh-sm)]">
+        {isZip ? <FileArchive className="h-4 w-4 text-[var(--ink-2)]" strokeWidth={2.25} aria-hidden="true" /> : <FileText className="h-4 w-4 text-[var(--ink-2)]" strokeWidth={2.25} aria-hidden="true" />}
+        <span className="text-[var(--ink-3)] line-through">4.2 MB</span>
+        <span className="font-bold text-[var(--ink)]">→</span>
+        <span className="rounded-[3px] bg-[var(--cat)] px-1.5 py-0.5 font-bold text-[var(--on-cat)]">620 KB</span>
+      </div>
+    );
+  }
+
+  if (v === "sign" || v === "pages" || v === "merge" || v === "split") {
+    return (
+      <div className="flex items-center gap-2">
+        {[1, 2, 3].map((n) => (
+          <div
+            key={n}
+            className={`flex h-16 w-12 flex-col justify-between rounded-[4px] border border-[var(--edge-strong)] bg-[var(--surface)] p-1.5 font-mono text-[9.5px] font-bold shadow-[var(--sh-sm)] ${n === 2 ? "-translate-y-1 bg-[var(--cat)] text-[var(--on-cat)]" : "text-[var(--ink-3)]"}`}
+          >
+            <span>P{n}</span>
+            <span className="h-1 w-full rounded bg-current opacity-30" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (v === "json" || v === "csv") {
+    return (
+      <div className="w-full max-w-[250px] rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface)] p-2.5 font-mono text-[11px] leading-relaxed shadow-[var(--sh-sm)]">
+        {v === "json" ? (
+          <>
+            <div><span className="text-[var(--syn-key)]">&quot;local&quot;</span>: <span className="text-[var(--syn-keyword)]">true</span>,</div>
+            <div><span className="text-[var(--syn-key)]">&quot;rows&quot;</span>: <span className="text-[var(--syn-number)]">1284</span></div>
+          </>
+        ) : (
+          <div className="space-y-1">
+            <div className="flex justify-between border-b border-[var(--line-soft)] pb-0.5 font-bold text-[var(--ink)]"><span>id</span><span>role</span><span>score</span></div>
+            <div className="flex justify-between text-[var(--ink-2)]"><span>01</span><span>eng</span><span>98.4</span></div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (v === "color" || v === "gradient" || v === "svg") {
+    return (
+      <div className="flex items-center gap-2 rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface)] p-2.5 shadow-[var(--sh-sm)]">
+        <Palette className="h-4 w-4 text-[var(--ink-2)]" strokeWidth={2.25} aria-hidden="true" />
+        <div className="flex gap-1.5">
+          {["var(--blue)", "var(--coral)", "var(--yellow)", "var(--mint)"].map((bg) => (
+            <span key={bg} className="h-6 w-6 rounded-[4px] border border-[var(--edge)]" style={{ backgroundColor: bg }} />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (v === "qr" || v === "password" || v === "redact") {
+    return (
+      <div className="flex items-center gap-2.5 rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface)] px-3.5 py-2.5 font-mono text-[11.5px] font-bold shadow-[var(--sh-sm)]">
+        {v === "qr" ? <QrCode className="h-5 w-5 text-[var(--ink)]" aria-hidden="true" /> : v === "password" ? <Lock className="h-4 w-4 text-[var(--ink)]" aria-hidden="true" /> : <ShieldCheck className="h-4 w-4 text-[var(--ink)]" aria-hidden="true" />}
+        <span>{v === "qr" ? "SCAN · SVG" : v === "password" ? "xk9#Pq!7Zm2" : "████ REDACTED"}</span>
+      </div>
+    );
+  }
+
+  if (v === "invoice" || v === "receipt" || v === "quote" || v === "calculator" || v === "finance" || v === "units") {
+    return (
+      <div className="flex w-full max-w-[235px] items-center justify-between rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface)] px-3 py-2.5 font-mono text-[11.5px] shadow-[var(--sh-sm)]">
+        <span className="inline-flex items-center gap-1.5 font-bold text-[var(--ink)]">
+          <Calculator className="h-4 w-4 text-[var(--ink-3)]" strokeWidth={2.25} aria-hidden="true" />
+          {v === "units" ? "10 km → mi" : "INV-2026"}
+        </span>
+        <span className="rounded-[3px] bg-[var(--cat)] px-1.5 py-0.5 font-extrabold text-[var(--on-cat)]">
+          {v === "units" ? "6.214" : "$2,480.00"}
+        </span>
+      </div>
+    );
+  }
+
+  if (v === "waveform" || v === "frames" || v === "gif") {
+    return (
+      <div className="flex h-12 items-end gap-1.5 rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface)] px-4 py-2.5 shadow-[var(--sh-sm)]">
+        {[14, 26, 18, 30, 22, 28, 12, 24].map((h, i) => (
+          <span key={i} className="w-1.5 rounded-full bg-[var(--ink)]" style={{ height: `${h}px` }} />
+        ))}
+      </div>
+    );
+  }
+
+  if (v === "markdown" || v === "counter" || v === "case" || v === "social") {
+    return (
+      <div className="flex w-full max-w-[245px] flex-col gap-1.5 rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface)] p-3 font-mono text-[11px] shadow-[var(--sh-sm)]">
+        <div className="font-bold text-[var(--ink)]">{v === "markdown" ? "# Heading" : v === "social" ? "1200 × 630 OG" : v === "case" ? "camel -> snake" : "Words · Chars"}</div>
+        <div className="text-[var(--ink-3)]">{v === "markdown" ? "**Live** HTML & DOM" : v === "social" ? "Ready for social feeds" : "Zero server roundtrip"}</div>
       </div>
     );
   }

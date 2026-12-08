@@ -125,7 +125,8 @@ export interface SegmentedControlProps<T extends string> {
   value: T;
   onChange: (value: T) => void;
   options: readonly SegmentOption<T>[];
-  "aria-label": string;
+  "aria-label"?: string;
+  ariaLabel?: string;
   size?: "sm" | "md";
   className?: string;
 }
@@ -134,14 +135,15 @@ export function SegmentedControl<T extends string>({
   value,
   onChange,
   options,
-  "aria-label": ariaLabel,
+  "aria-label": ariaLabelProp,
+  ariaLabel,
   size = "sm",
   className = "",
 }: SegmentedControlProps<T>) {
   return (
     <div
       role="radiogroup"
-      aria-label={ariaLabel}
+      aria-label={ariaLabelProp ?? ariaLabel}
       className={`inline-flex flex-wrap items-center gap-1 rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface-2)] p-1 ${className}`.trim()}
     >
       {options.map((opt) => {

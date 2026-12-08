@@ -34,6 +34,8 @@ export interface ToolActionBarProps {
   downloadLabel?: string;
   downloadDisabled?: boolean;
   extra?: ReactNode;
+  statusText?: string;
+  children?: ReactNode;
   className?: string;
 }
 
@@ -64,6 +66,8 @@ export function ToolActionBar({
   downloadLabel = "Download",
   downloadDisabled = false,
   extra,
+  statusText,
+  children,
   className = "",
 }: ToolActionBarProps) {
   const hydrated = useHydrated();
@@ -71,7 +75,12 @@ export function ToolActionBar({
     onDownload !== undefined || downloadValue !== undefined || downloadBlob !== undefined;
 
   return (
-    <div className={`flex flex-wrap items-center gap-1.5 ${className}`.trim()}>
+    <div
+      className={`flex flex-wrap items-center ${
+        children ? "justify-between gap-3" : "gap-1.5"
+      } ${className}`.trim()}
+    >
+      {children}
       {onSample ? (
         <Button
           size="sm"
@@ -148,6 +157,11 @@ export function ToolActionBar({
       ) : null}
 
       {extra}
+      {statusText ? (
+        <span className="ml-auto font-mono text-[11.5px] font-medium text-[var(--ink-3)]">
+          {statusText}
+        </span>
+      ) : null}
     </div>
   );
 }

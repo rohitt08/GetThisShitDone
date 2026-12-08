@@ -197,33 +197,44 @@ export function InspectorValidatorLayout({
       ) : null}
 
       {/* Summary Metric Strip */}
-      {metrics && metrics.length > 0 ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {metrics.map((metric) => (
-            <div
-              key={metric.label}
-              className="card-flat flex items-start justify-between gap-2 p-3.5"
-            >
-              <div className="min-w-0">
-                <p className="label">{metric.label}</p>
-                <p
-                  className={`mt-1 truncate text-[16px] font-bold tabular-nums ${
-                    metric.monospace ? "font-mono text-[14px]" : ""
-                  } ${METRIC_TONE_CLASS[metric.tone ?? "default"]}`}
-                >
-                  {metric.value}
-                </p>
-              </div>
-              {metric.copyValue ? <CopyButton value={metric.copyValue} iconOnly /> : null}
-            </div>
-          ))}
-        </div>
-      ) : null}
+      {metrics && metrics.length > 0 ? <InspectorMetricGrid metrics={metrics} /> : null}
 
       {/* Structured Inspection Panels */}
       <div aria-live="polite" className="flex flex-col gap-4">
         {children}
       </div>
     </ToolPage>
+  );
+}
+
+export function InspectorMetricGrid({
+  metrics,
+  className = "",
+}: {
+  metrics: readonly InspectorMetric[];
+  className?: string;
+}) {
+  if (metrics.length === 0) return null;
+  return (
+    <div className={`grid grid-cols-2 gap-3 sm:grid-cols-4 ${className}`.trim()}>
+      {metrics.map((metric) => (
+        <div
+          key={metric.label}
+          className="card-flat flex items-start justify-between gap-2 p-3.5"
+        >
+          <div className="min-w-0">
+            <p className="label">{metric.label}</p>
+            <p
+              className={`mt-1 truncate text-[16px] font-bold tabular-nums ${
+                metric.monospace !== false ? "font-mono text-[14px]" : ""
+              } ${METRIC_TONE_CLASS[metric.tone ?? "default"]}`}
+            >
+              {metric.value}
+            </p>
+          </div>
+          {metric.copyValue ? <CopyButton value={metric.copyValue} iconOnly /> : null}
+        </div>
+      ))}
+    </div>
   );
 }

@@ -14,6 +14,7 @@ export interface DropzoneProps {
   title?: string;
   subtitle?: string;
   actionLabel?: string;
+  badges?: readonly string[];
   children?: ReactNode;
   className?: string;
 }
@@ -27,6 +28,7 @@ export function Dropzone({
   title = "Drop files here or click to open",
   subtitle = "Runs 100% locally in your browser. Nothing is uploaded.",
   actionLabel = "Choose file",
+  badges,
   children,
   className = "",
 }: DropzoneProps) {
@@ -100,6 +102,18 @@ export function Dropzone({
             {title}
           </p>
           <p className="mt-1 max-w-md text-[13px] text-[var(--ink-3)]">{subtitle}</p>
+          {badges && badges.length > 0 ? (
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+              {badges.map((badge) => (
+                <span
+                  key={badge}
+                  className="rounded-[4px] border border-[var(--edge)] bg-[var(--surface)] px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[var(--ink-2)]"
+                >
+                  {badge}
+                </span>
+              ))}
+            </div>
+          ) : null}
           <div className="mt-4">
             <Button
               variant="secondary"

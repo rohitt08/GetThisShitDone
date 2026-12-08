@@ -13,7 +13,7 @@ const MODE_OPTIONS: readonly SegmentOption<YamlMode>[] = [
   { value: "to-yaml", label: "JSON → YAML" },
 ];
 
-const SAMPLE_YAML = `name: unitkit-worker
+const SAMPLE_YAML = `name: unikit-worker
 version: 3
 services:
   web:
@@ -25,7 +25,7 @@ services:
 
 const SAMPLE_JSON = JSON.stringify(
   {
-    name: "unitkit-worker",
+    name: "unikit-worker",
     version: 3,
     services: { web: { port: 3000, offline: true } },
   },

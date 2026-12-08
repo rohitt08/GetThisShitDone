@@ -8,6 +8,7 @@ export type {
   GeneratorOutputItem,
 } from "./GeneratorBuilderLayout";
 export {
+  InspectorMetricGrid,
   InspectorSection,
   InspectorValidatorLayout,
 } from "./InspectorValidatorLayout";
@@ -37,6 +38,7 @@ export type {
   ToolActionBarProps,
   ToolErrorBannerProps,
   ToolErrorInput,
+  ToolErrorInput as ToolError,
 } from "./ToolControls";
 export { ToolErrorBoundary, ToolHost, ToolLoadingPill } from "./ToolHost";
 export { RailButton, ToolLayout } from "./ToolLayout";
@@ -52,3 +54,8 @@ export type {
   WorkbenchPrimaryAction,
   WorkbenchStudioLayoutProps,
 } from "./WorkbenchStudioLayout";
+export { Button, type ButtonProps } from "@/components/ui/Button";
+export { CopyButton } from "@/components/ui/CopyButton";
+export { Dropzone } from "@/components/ui/Dropzone";
+export { ColorInput, Field, Input, NumberInput, Select, Textarea } from "@/components/ui/Input";
+export { Checkbox, Chip, SegmentedControl, Slider, Switch } from "@/components/ui/Toggle";

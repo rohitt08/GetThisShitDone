@@ -4,7 +4,7 @@ import { Loader2 } from "lucide-react";
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "cat" | "danger";
-export type ButtonSize = "sm" | "md" | "lg";
+export type ButtonSize = "sm" | "md" | "lg" | "icon";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
@@ -28,6 +28,7 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
   sm: "h-8 px-2.5 text-[12.5px] gap-1.5 rounded-[var(--r-sm)]",
   md: "h-9 px-3.5 text-[13px] gap-2 rounded-[var(--r-sm)]",
   lg: "h-11 px-5 text-[14px] gap-2 rounded-[var(--r)]",
+  icon: "h-8 w-8 p-0 rounded-[var(--r-sm)]",
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
@@ -75,6 +76,7 @@ const ICON_SIZE_CLASSES: Record<ButtonSize, string> = {
   sm: "h-8 w-8 rounded-[var(--r-sm)]",
   md: "h-9 w-9 rounded-[var(--r-sm)]",
   lg: "h-10 w-10 rounded-[var(--r)]",
+  icon: "h-8 w-8 rounded-[var(--r-sm)]",
 };
 
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
