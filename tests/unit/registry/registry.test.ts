@@ -14,21 +14,35 @@ import { CATEGORIES } from "@/lib/registry/categories";
 import { IMPL_LOADERS } from "@/lib/registry/loaders";
 import { searchTools } from "@/lib/registry/search";
 
-describe("Phase 2 declarative registry & search/graph engine", () => {
-  it("registers all 134 unique developer tools (91 primary + 43 cross-listed) across 51 engines", () => {
+describe("Declarative full 548-tool registry & search/graph engine", () => {
+  it("registers all 548 unique platform tools across all 12 categories and 162 live engines", () => {
     const devTools = toolsInCategory("developer");
     expect(devTools).toHaveLength(134);
 
-    const primaryCount = devTools.filter((t) => t.category === "developer").length;
-    const crossListedCount = devTools.filter((t) => t.category !== "developer").length;
-    expect(primaryCount).toBe(91);
-    expect(crossListedCount).toBe(43);
+    const expectedCounts: Record<string, number> = {
+      images: 99,
+      pdf: 62,
+      data: 38,
+      developer: 134,
+      text: 69,
+      design: 45,
+      files: 17,
+      utilities: 91,
+      business: 32,
+      social: 33,
+      security: 36,
+      media: 41,
+    };
+
+    for (const cat of CATEGORIES) {
+      expect(toolsInCategory(cat.id)).toHaveLength(expectedCounts[cat.id]!);
+    }
 
     const uniqueIds = new Set(allTools().map((t) => t.id));
-    expect(uniqueIds.size).toBe(134);
+    expect(uniqueIds.size).toBe(548);
 
     const uniqueImpls = new Set(allTools().map((t) => implOf(t)));
-    expect(uniqueImpls.size).toBe(51);
+    expect(uniqueImpls.size).toBe(162);
     for (const impl of uniqueImpls) {
       expect(typeof IMPL_LOADERS[impl]).toBe("function");
     }
@@ -96,6 +110,7 @@ describe("Phase 2 declarative registry & search/graph engine", () => {
     expect(jsonDropTargets.some((t) => t.id === "json-formatter")).toBe(true);
 
     const multiTargets = toolsForKind("image", { multiple: true });
-    expect(multiTargets.some((t) => t.id === "sprite-sheet-generator")).toBe(true);
+    expect(multiTargets.some((t) => t.id === "image-combine")).toBe(true);
+    expect(multiTargets.some((t) => t.id === "images-to-pdf")).toBe(true);
   });
 });

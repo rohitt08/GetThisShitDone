@@ -3,29 +3,29 @@ import { expect, test } from "@playwright/test";
 test("Static export smoke route renders cleanly across viewports", async ({ page, viewport }) => {
   await page.goto("/");
   await expect(page.locator("h1")).toHaveText("Local tools for files, data & code");
-  await expect(page).toHaveTitle(/UnitKit — the local toolbox/);
+  await expect(page).toHaveTitle(/UniKit — the local toolbox/);
 
   await page.goto("/developer/");
   await expect(page.locator("h1")).toHaveText("Developer tools");
-  await expect(page).toHaveTitle(/Developer tools — UnitKit/);
+  await expect(page).toHaveTitle(/Developer tools — UniKit/);
 
-  // Verify SEO, canonical, OpenGraph & Twitter Card metadata reference UnitKit / unitkit.site
+  // Verify SEO, canonical, OpenGraph & Twitter Card metadata reference UniKit / unikit.site
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
-    "https://unitkit.site/developer/"
+    "https://unikit.site/developer/"
   );
-  await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute("content", "UnitKit");
+  await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute("content", "UniKit");
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
     "content",
-    "https://unitkit.site/developer/"
+    "https://unikit.site/developer/"
   );
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     "content",
-    "https://unitkit.site/og.png"
+    "https://unikit.site/og.png"
   );
   await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
     "content",
-    "https://unitkit.site/og.png"
+    "https://unikit.site/og.png"
   );
 
   // Verify brand assets & manifests serve cleanly
@@ -47,14 +47,14 @@ test("Static export smoke route renders cleanly across viewports", async ({ page
 
   const manifestRes = await page.request.get("/manifest.webmanifest");
   const manifest = await manifestRes.json();
-  expect(manifest.short_name).toBe("UnitKit");
+  expect(manifest.short_name).toBe("UniKit");
 
   // Verify owner copyright notice in desktop sidebar footer or mobile Browse drawer
   if (viewport && viewport.width >= 768) {
     await expect(
       page
         .getByRole("complementary", { name: "Primary sidebar" })
-        .getByText("© 2026 UnitKit · UnitKit.site")
+        .getByText("© 2026 UniKit · UniKit.site")
     ).toBeVisible();
   } else {
     await page
@@ -62,7 +62,7 @@ test("Static export smoke route renders cleanly across viewports", async ({ page
       .getByRole("button", { name: "Browse", exact: true })
       .click();
     await expect(
-      page.getByRole("dialog", { name: "Browse categories" }).getByText("© 2026 UnitKit · UnitKit.site")
+      page.getByRole("dialog", { name: "Browse categories" }).getByText("© 2026 UniKit · UniKit.site")
     ).toBeVisible();
     await page.keyboard.press("Escape");
   }

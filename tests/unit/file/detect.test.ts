@@ -14,7 +14,7 @@ describe("Phase 2 magic-byte & text file classifier", () => {
   });
 
   it("classifies JSON, SQL, YAML, HTML, SVG, CSV, and Markdown text buffers", () => {
-    expect(classifyText('{"name": "unitkit", "local": true}')).toEqual({
+    expect(classifyText('{"name": "unikit", "local": true}')).toEqual({
       kind: "json",
       format: "json",
     });
@@ -24,7 +24,7 @@ describe("Phase 2 magic-byte & text file classifier", () => {
       format: "sql",
     });
 
-    expect(classifyText("name: unitkit\nversion: 1.0\nprivate: true")).toEqual({
+    expect(classifyText("name: unikit\nversion: 1.0\nprivate: true")).toEqual({
       kind: "yaml",
       format: "yaml",
     });

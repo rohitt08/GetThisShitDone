@@ -73,13 +73,10 @@ test.describe("Phase 4 Parity, Responsive, Zero-Upload & Offline QA", () => {
       const themedShell = page.locator(`#main-content > div[data-cat="${item.primaryCategory}"]`);
       await expect(themedShell, `${item.href} primary [data-cat]`).toBeVisible();
 
-      // Wait until Suspense finishes resolving the lazy engine (real engine renders Sample; placeholder renders Copy route)
+      // Wait until Suspense finishes resolving the lazy engine (Loading tool… disappears)
       await expect(
-        page
-          .locator("#main-content")
-          .getByRole("button", { name: /^(Copy route|Sample)$/ })
-          .first()
-      ).toBeVisible({ timeout: 10_000 });
+        page.locator("#main-content").getByText("Loading tool…")
+      ).toBeHidden({ timeout: 10_000 });
 
       const crashAlert = page.locator("#main-content [role='alert']", {
         hasText: /Workspace error|Tool not found/,
@@ -100,7 +97,8 @@ test.describe("Phase 4 Parity, Responsive, Zero-Upload & Offline QA", () => {
 
     expect(consoleErrors, "Console errors during crawl").toEqual([]);
     expect(pageErrors, "Uncaught page errors during crawl").toEqual([]);
-    expect(realEngineCount + comingSoonCount).toBe(134);
+    expect(comingSoonCount).toBe(0);
+    expect(realEngineCount).toBe(134);
     console.log(
       `[Phase 4 Crawl] Audited 134 Developer Hub routes: ${realEngineCount} live interactive engines, ${comingSoonCount} ComingSoonEngine placeholders, 0 console errors, 0 page errors.`
     );
@@ -208,7 +206,7 @@ test.describe("Phase 4 Parity, Responsive, Zero-Upload & Offline QA", () => {
     await page.getByRole("button", { name: "Sample" }).click();
     await expect(
       page.getByRole("textbox", { name: "Formatted JSON Output", exact: true })
-    ).toHaveValue(/unitkit-api/);
+    ).toHaveValue(/unikit-api/);
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, `json-studio-${tag}-dark.png`),
       fullPage: false,
@@ -347,7 +345,7 @@ test.describe("Phase 4 Parity, Responsive, Zero-Upload & Offline QA", () => {
     await page.getByRole("button", { name: "Sample" }).click();
     await expect(
       page.getByRole("textbox", { name: "Formatted JSON Output", exact: true })
-    ).toHaveValue(/unitkit-api/);
+    ).toHaveValue(/unikit-api/);
 
     await context.setOffline(false);
     await context.close();

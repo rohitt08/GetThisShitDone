@@ -10,7 +10,7 @@ import { getTool } from "@/lib/registry";
 describe("Batch 3.1 UI Engines", () => {
   it("runs JsonStudioEngine with preset view, handoff file badge, sample data, and error feedback", async () => {
     const tool = getTool("json-studio")!;
-    const file = new File(['{"hello": "unitkit", "local": true}'], "config.json", {
+    const file = new File(['{"hello": "unikit", "local": true}'], "config.json", {
       type: "application/json",
     });
 
@@ -22,9 +22,9 @@ describe("Batch 3.1 UI Engines", () => {
 
     await waitFor(
       () => {
-        expect(screen.getByText("config.json (35 B)")).toBeInTheDocument();
+        expect(screen.getByText("config.json (34 B)")).toBeInTheDocument();
         expect(screen.getByLabelText("Formatted JSON Output")).toHaveValue(
-          '{\n  "hello": "unitkit",\n  "local": true\n}'
+          '{\n  "hello": "unikit",\n  "local": true\n}'
         );
       },
       { timeout: 4000 }
@@ -93,7 +93,7 @@ describe("Batch 3.1 UI Engines", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Sample" }));
     const jsonOut = screen.getByLabelText("JSON Output") as HTMLTextAreaElement;
-    expect(jsonOut.value).toContain('"unitkit-worker"');
+    expect(jsonOut.value).toContain('"unikit-worker"');
 
     fireEvent.change(screen.getByLabelText("YAML Input"), {
       target: { value: "a:\n\tbad: 1" },

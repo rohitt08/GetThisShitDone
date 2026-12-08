@@ -73,7 +73,7 @@ test.describe("Phase 2 Developer Hub, Registry, Routing & Persistence", () => {
     await fileInput.setInputFiles({
       name: "config.json",
       mimeType: "application/json",
-      buffer: Buffer.from('{"hello": "unitkit", "local": true}', "utf-8"),
+      buffer: Buffer.from('{"hello": "unikit", "local": true}', "utf-8"),
     });
 
     await expect(page.getByText("config.json")).toBeVisible();
@@ -82,7 +82,7 @@ test.describe("Phase 2 Developer Hub, Registry, Routing & Persistence", () => {
     await page.getByRole("button", { name: "Open in JSON Studio" }).click();
     await expect(page).toHaveURL(/\/tools\/json-studio\/$/);
     await expect(page.locator("h1")).toHaveText("JSON Studio");
-    await expect(page.getByText("config.json (35 B)")).toBeVisible();
+    await expect(page.getByText("config.json (34 B)")).toBeVisible();
 
     expect(errors).toEqual([]);
   });

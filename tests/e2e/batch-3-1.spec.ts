@@ -19,7 +19,7 @@ test.describe("Batch 3.1 Browser Verification — All 17 JSON, YAML & XML Tools"
     await page.goto("/tools/json-studio/");
     await expect(page.locator("h1")).toHaveText("JSON Studio");
     await page.getByRole("button", { name: "Sample" }).click();
-    await expect(page.getByRole("textbox", { name: "Formatted JSON Output", exact: true })).toHaveValue(/unitkit-api/);
+    await expect(page.getByRole("textbox", { name: "Formatted JSON Output", exact: true })).toHaveValue(/unikit-api/);
 
     await page.getByRole("radio", { name: "Tree" }).click();
     await expect(page.getByText("JSON Tree Explorer")).toBeVisible();
@@ -31,11 +31,11 @@ test.describe("Batch 3.1 Browser Verification — All 17 JSON, YAML & XML Tools"
     await expect(page.getByRole("textbox", { name: "JSON Schema (Draft 2020-12)", exact: true })).toHaveValue(/draft\/2020-12/);
 
     await page.getByRole("radio", { name: "YAML" }).click();
-    await expect(page.getByRole("textbox", { name: "YAML Output", exact: true })).toHaveValue(/service: unitkit-api/);
+    await expect(page.getByRole("textbox", { name: "YAML Output", exact: true })).toHaveValue(/service: unikit-api/);
 
     await page.getByRole("radio", { name: "CSV" }).click();
     await expect(page.getByRole("textbox", { name: "CSV Output", exact: true })).toHaveValue(
-      /key,value\nservice,unitkit-api/
+      /key,value\nservice,unikit-api/
     );
 
     await page.getByRole("radio", { name: "Raw" }).click();
@@ -58,8 +58,9 @@ test.describe("Batch 3.1 Browser Verification — All 17 JSON, YAML & XML Tools"
     await expect(errorAlert).toContainText("Invalid JSON");
 
     // 2. /tools/json-formatter/
-    await page.goto("/tools/json-formatter/");
+    await page.goto("/tools/json-formatter/", { waitUntil: "networkidle" });
     await expect(page.locator("h1")).toHaveText("JSON Formatter");
+    await expect(page.getByRole("button", { name: "Sample" })).toBeEnabled();
     await page.getByRole("textbox", { name: "JSON Input", exact: true }).fill('{"b":2,"a":1}');
     await expect(page.getByRole("textbox", { name: "Formatted JSON Output", exact: true })).toHaveValue(
       '{\n  "b": 2,\n  "a": 1\n}'
@@ -117,7 +118,7 @@ test.describe("Batch 3.1 Browser Verification — All 17 JSON, YAML & XML Tools"
         title: "JSON Minifier",
         inLabel: "JSON Input",
         outLabel: "Output",
-        validExpect: /\{"name":"unitkit"/,
+        validExpect: /\{"name":"unikit"/,
         invalidInput: "{bad",
         invalidExpect: "Invalid JSON",
       },
@@ -153,7 +154,7 @@ test.describe("Batch 3.1 Browser Verification — All 17 JSON, YAML & XML Tools"
         title: "JSON Unescape",
         inLabel: "Escaped string input",
         outLabel: "Output",
-        validExpect: /<h1>Hello "UnitKit"<\/h1>/,
+        validExpect: /<h1>Hello "UniKit"<\/h1>/,
         invalidInput: '"\\uZZZZ"',
         invalidExpect: "Invalid escaped string",
       },
@@ -193,7 +194,7 @@ test.describe("Batch 3.1 Browser Verification — All 17 JSON, YAML & XML Tools"
     await page.goto("/tools/json-escape/");
     await expect(page.locator("h1")).toHaveText("JSON Escape");
     await page.getByRole("button", { name: "Sample" }).click();
-    await expect(page.getByRole("textbox", { name: "Output", exact: true })).toHaveValue(/\\"UnitKit\\"/);
+    await expect(page.getByRole("textbox", { name: "Output", exact: true })).toHaveValue(/\\"UniKit\\"/);
     await page.getByRole("button", { name: "Clear", exact: true }).click();
     await expect(page.getByRole("button", { name: "Copy", exact: true })).toBeDisabled();
     await page.getByRole("button", { name: "Sample" }).click();
@@ -227,7 +228,7 @@ test.describe("Batch 3.1 Browser Verification — All 17 JSON, YAML & XML Tools"
     await expect(page.locator("h1")).toHaveText("YAML Formatter");
     await page.getByRole("button", { name: "Sample" }).click();
     await expect(page.getByRole("textbox", { name: "YAML Output", exact: true })).toHaveValue(
-      /name: unitkit-worker/
+      /name: unikit-worker/
     );
     await page.getByRole("textbox", { name: "YAML Input", exact: true }).fill("bad:\n\tindent: 1");
     await expect(errorAlert).toContainText("Invalid YAML");
@@ -237,11 +238,11 @@ test.describe("Batch 3.1 Browser Verification — All 17 JSON, YAML & XML Tools"
     await expect(page.locator("h1")).toHaveText("YAML ⇄ JSON");
     await page.getByRole("button", { name: "Sample" }).click();
     await expect(page.getByRole("textbox", { name: "JSON Output", exact: true })).toHaveValue(
-      /"name": "unitkit-worker"/
+      /"name": "unikit-worker"/
     );
     await page.getByRole("button", { name: "Swap" }).click();
     await expect(page.getByRole("textbox", { name: "YAML Output", exact: true })).toHaveValue(
-      /name: unitkit-worker/
+      /name: unikit-worker/
     );
     await page.getByRole("textbox", { name: "JSON Input", exact: true }).fill("{bad json");
     await expect(errorAlert).toContainText("Invalid JSON");
