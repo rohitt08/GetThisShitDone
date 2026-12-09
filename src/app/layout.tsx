@@ -12,6 +12,12 @@ export const metadata: Metadata = {
   alternates: {
     canonical: `${siteConfig.baseUrl}/`,
   },
+  verification: {
+    google: siteConfig.verification.google,
+    ...(siteConfig.verification.bing
+      ? { other: { "msvalidate.01": siteConfig.verification.bing } }
+      : {}),
+  },
   icons: {
     icon: [
       { url: "/favicon.svg", type: "image/svg+xml" },
@@ -22,6 +28,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
+    locale: "en_US",
     siteName: siteConfig.name,
     title: `${siteConfig.name} — ${siteConfig.tagline}`,
     description: siteConfig.description,
@@ -31,6 +38,7 @@ export const metadata: Metadata = {
         url: "/og.png",
         width: 1200,
         height: 630,
+        type: "image/png",
         alt: `${siteConfig.name} — Local developer tools. Nothing leaves your device.`,
       },
     ],
@@ -39,7 +47,12 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${siteConfig.name} — ${siteConfig.tagline}`,
     description: siteConfig.description,
-    images: ["/og.png"],
+    images: [
+      {
+        url: "/og.png",
+        alt: `${siteConfig.name} — Local developer tools. Nothing leaves your device.`,
+      },
+    ],
   },
 };
 
@@ -55,7 +68,11 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <meta name="theme-color" content={siteConfig.theme.metaColors.light} />
+        <meta
+          name="theme-color"
+          content={siteConfig.theme.metaColors.light}
+          suppressHydrationWarning
+        />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
       </head>
       <body>

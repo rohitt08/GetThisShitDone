@@ -3,15 +3,15 @@ import { WifiOff } from "lucide-react";
 import Link from "next/link";
 import { DesktopBreadcrumbBar } from "@/components/shell/AppShell";
 import { siteConfig } from "@/config/site";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: `Offline — ${siteConfig.name}`,
   description: "This route has not been cached for offline use yet.",
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
+  path: "/offline/",
+  noIndex: true,
+  noFollow: true,
+});
 
 export default function OfflinePage() {
   return (

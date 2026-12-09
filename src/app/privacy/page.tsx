@@ -2,31 +2,14 @@ import type { Metadata } from "next";
 import { ShieldCheck } from "lucide-react";
 import { DesktopBreadcrumbBar } from "@/components/shell/AppShell";
 import { siteConfig } from "@/config/site";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: `Privacy Center — ${siteConfig.name}`,
   description:
     "How UniKit processes files, text and keys locally in your browser with zero uploads.",
-  alternates: {
-    canonical: `${siteConfig.baseUrl}/privacy/`,
-  },
-  openGraph: {
-    type: "website",
-    siteName: siteConfig.name,
-    title: `Privacy Center — ${siteConfig.name}`,
-    description:
-      "How UniKit processes files, text and keys locally in your browser with zero uploads.",
-    url: `${siteConfig.baseUrl}/privacy/`,
-    images: ["/og.png"],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `Privacy Center — ${siteConfig.name}`,
-    description:
-      "How UniKit processes files, text and keys locally in your browser with zero uploads.",
-    images: ["/og.png"],
-  },
-};
+  path: "/privacy/",
+});
 
 export default function PrivacyPage() {
   return (

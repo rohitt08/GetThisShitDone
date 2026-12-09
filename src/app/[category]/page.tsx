@@ -4,6 +4,7 @@ import { CategoryView } from "@/components/shell/CategoryView";
 import { siteConfig } from "@/config/site";
 import { CATEGORIES, getCategory } from "@/lib/registry/categories";
 import type { CategoryId } from "@/lib/registry/types";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export function generateStaticParams(): { category: CategoryId }[] {
   return CATEGORIES.map((c) => ({ category: c.id }));
@@ -20,27 +21,11 @@ export async function generateMetadata({
     return { title: `Not Found — ${siteConfig.name}` };
   }
 
-  return {
+  return buildPageMetadata({
     title: `${found.title} — ${siteConfig.name}`,
     description: found.description,
-    alternates: {
-      canonical: `${siteConfig.baseUrl}/${found.id}/`,
-    },
-    openGraph: {
-      type: "website",
-      siteName: siteConfig.name,
-      title: `${found.title} — ${siteConfig.name}`,
-      description: found.description,
-      url: `${siteConfig.baseUrl}/${found.id}/`,
-      images: ["/og.png"],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `${found.title} — ${siteConfig.name}`,
-      description: found.description,
-      images: ["/og.png"],
-    },
-  };
+    path: `/${found.id}/`,
+  });
 }
 
 export default async function CategoryPage({

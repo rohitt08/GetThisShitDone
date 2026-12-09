@@ -9,14 +9,13 @@ import { ToolIcon } from "@/components/ui/ToolIcon";
 import { siteConfig } from "@/config/site";
 import { getTool, TOOL_COUNT } from "@/lib/registry";
 import { CATEGORIES, categoryHref } from "@/lib/registry/categories";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: `${siteConfig.name} — ${siteConfig.tagline}`,
   description: siteConfig.description,
-  alternates: {
-    canonical: `${siteConfig.baseUrl}/`,
-  },
-};
+  path: "/",
+});
 
 export default function HomePage() {
   const homePopularIds = [
@@ -30,8 +29,33 @@ export default function HomePage() {
     "password-generator",
   ].filter((id) => Boolean(getTool(id)));
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        name: siteConfig.name,
+        url: `${siteConfig.baseUrl}/`,
+        description: siteConfig.description,
+      },
+      {
+        "@type": "Organization",
+        name: siteConfig.name,
+        url: `${siteConfig.baseUrl}/`,
+        logo: `${siteConfig.baseUrl}/icon-512.png`,
+        email: siteConfig.contactEmail,
+        sameAs: [siteConfig.issuesUrl.replace(/\/issues\/?$/, "")],
+      },
+    ],
+  };
+
   return (
-    <div data-cat="developer" className="flex flex-col">
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <div data-cat="developer" className="flex flex-col">
       <DesktopBreadcrumbBar eyebrow={`Home · ${TOOL_COUNT} Tools`} />
 
       <div className="mx-auto w-full max-w-[1180px] px-4 py-6 md:px-10 md:py-10">
@@ -145,5 +169,6 @@ export default function HomePage() {
         </section>
       </div>
     </div>
+    </>
   );
 }

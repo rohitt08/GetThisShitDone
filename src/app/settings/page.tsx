@@ -1,18 +1,14 @@
 import type { Metadata } from "next";
 import { SettingsClient } from "@/components/pages/SettingsClient";
 import { siteConfig } from "@/config/site";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: `Settings — ${siteConfig.name}`,
   description: "Configure appearance, language, and local IndexedDB storage controls.",
-  alternates: {
-    canonical: `${siteConfig.baseUrl}/settings/`,
-  },
-  robots: {
-    index: false,
-    follow: true,
-  },
-};
+  path: "/settings/",
+  noIndex: true,
+});
 
 export default function SettingsPage() {
   return <SettingsClient />;

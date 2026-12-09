@@ -3,59 +3,71 @@ Allow: /
 Disallow: /settings/
 Disallow: /favorites/
 Disallow: /recent/
+Disallow: /offline/
 
 User-Agent: GPTBot
 Allow: /
 Disallow: /settings/
 Disallow: /favorites/
 Disallow: /recent/
+Disallow: /offline/
 
 User-Agent: OAI-SearchBot
 Allow: /
 Disallow: /settings/
 Disallow: /favorites/
 Disallow: /recent/
+Disallow: /offline/
 
 User-Agent: ChatGPT-User
 Allow: /
 Disallow: /settings/
 Disallow: /favorites/
 Disallow: /recent/
+Disallow: /offline/
 
 User-Agent: ClaudeBot
 Allow: /
 Disallow: /settings/
 Disallow: /favorites/
 Disallow: /recent/
+Disallow: /offline/
 
 User-Agent: Claude-SearchBot
 Allow: /
 Disallow: /settings/
 Disallow: /favorites/
 Disallow: /recent/
+Disallow: /offline/
 
 User-Agent: PerplexityBot
 Allow: /
 Disallow: /settings/
 Disallow: /favorites/
 Disallow: /recent/
+Disallow: /offline/
 
 User-Agent: Google-Extended
 Allow: /
 Disallow: /settings/
 Disallow: /favorites/
 Disallow: /recent/
+Disallow: /offline/
 
 User-Agent: Applebot-Extended
 Allow: /
 Disallow: /settings/
 Disallow: /favorites/
 Disallow: /recent/
+Disallow: /offline/
 
 User-Agent: Bingbot
 Allow: /
 Disallow: /settings/
 Disallow: /favorites/
 Disallow: /recent/
+Disallow: /offline/
 
 Sitemap: https://unikit.site/sitemap.xml
+# LLMs: https://unikit.site/llms.txt
+# LLMs Full: https://unikit.site/llms-full.txt

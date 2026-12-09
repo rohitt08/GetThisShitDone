@@ -4,10 +4,22 @@ test("Static export smoke route renders cleanly across viewports", async ({ page
   await page.goto("/");
   await expect(page.locator("h1")).toHaveText("Local tools for files, data & code");
   await expect(page).toHaveTitle(/UniKit — the local toolbox/);
+  await expect(page.locator('meta[name="google-site-verification"]')).toHaveAttribute(
+    "content",
+    "dPE5qJ_OK3sBN3DXkdt1XBfmySHr-boOaxjioh2xATc"
+  );
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+    "content",
+    "https://unikit.site/"
+  );
 
   await page.goto("/developer/");
   await expect(page.locator("h1")).toHaveText("Developer tools");
   await expect(page).toHaveTitle(/Developer tools — UniKit/);
+  await expect(page.locator('meta[name="google-site-verification"]')).toHaveAttribute(
+    "content",
+    "dPE5qJ_OK3sBN3DXkdt1XBfmySHr-boOaxjioh2xATc"
+  );
 
   // Verify SEO, canonical, OpenGraph & Twitter Card metadata reference UniKit / unikit.site
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
@@ -40,6 +52,9 @@ test("Static export smoke route renders cleanly across viewports", async ({ page
     "/logo.svg",
     "/og.png",
     "/robots.txt",
+    "/sitemap.xml",
+    "/llms.txt",
+    "/llms-full.txt",
   ]) {
     const res = await page.request.get(assetPath);
     expect(res.status(), `Asset ${assetPath}`).toBe(200);
@@ -54,7 +69,7 @@ test("Static export smoke route renders cleanly across viewports", async ({ page
     await expect(
       page
         .getByRole("complementary", { name: "Primary sidebar" })
-        .getByText("© 2026 UniKit · UniKit.site")
+        .getByText("© 2026 UniKit · All Rights Reserved")
     ).toBeVisible();
   } else {
     await page
@@ -62,7 +77,7 @@ test("Static export smoke route renders cleanly across viewports", async ({ page
       .getByRole("button", { name: "Browse", exact: true })
       .click();
     await expect(
-      page.getByRole("dialog", { name: "Browse categories" }).getByText("© 2026 UniKit · UniKit.site")
+      page.getByRole("dialog", { name: "Browse categories" }).getByText("© 2026 UniKit · All Rights Reserved")
     ).toBeVisible();
     await page.keyboard.press("Escape");
   }

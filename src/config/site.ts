@@ -5,11 +5,15 @@ export const siteConfig = {
   tagline: "the local toolbox",
   description:
     "Tools for files, images, documents, data and code. Nothing leaves your device.",
-  copyright: "© 2026 UniKit · UniKit.site",
+  copyright: "© 2026 UniKit · All Rights Reserved",
   baseUrl: "https://unikit.site",
   coffeeUrl: "https://buymeacoffee.com/unikit",
   contactEmail: "rohitttworkinfo@gmail.com",
   issuesUrl: "https://github.com/rohitt08/website-reverse-engineer-skill/issues",
+  verification: {
+    google: "dPE5qJ_OK3sBN3DXkdt1XBfmySHr-boOaxjioh2xATc",
+    bing: (process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION ?? "") as string,
+  },
   routes: {
     home: "/",
     developer: "/developer/",

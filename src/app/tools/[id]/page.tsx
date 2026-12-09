@@ -4,6 +4,7 @@ import { ToolHost } from "@/components/tool/ToolHost";
 import { siteConfig } from "@/config/site";
 import { allTools, getTool } from "@/lib/registry";
 import { categoryHref, getCategory } from "@/lib/registry/categories";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export function generateStaticParams(): { id: string }[] {
   return allTools().map((tool) => ({ id: tool.id }));
@@ -20,27 +21,11 @@ export async function generateMetadata({
     return { title: `Not Found — ${siteConfig.name}` };
   }
 
-  return {
+  return buildPageMetadata({
     title: `${tool.name} — ${siteConfig.name}`,
     description: tool.description,
-    alternates: {
-      canonical: `${siteConfig.baseUrl}/tools/${tool.id}/`,
-    },
-    openGraph: {
-      type: "website",
-      siteName: siteConfig.name,
-      title: `${tool.name} — ${siteConfig.name}`,
-      description: tool.description,
-      url: `${siteConfig.baseUrl}/tools/${tool.id}/`,
-      images: ["/og.png"],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `${tool.name} — ${siteConfig.name}`,
-      description: tool.description,
-      images: ["/og.png"],
-    },
-  };
+    path: `/tools/${tool.id}/`,
+  });
 }
 
 export default async function ToolPageRoute({
