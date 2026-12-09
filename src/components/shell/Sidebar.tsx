@@ -24,7 +24,7 @@ import { Tooltip } from "@/components/ui/Popover";
 import { siteConfig } from "@/config/site";
 import { useHydrated } from "@/lib/hooks/useHydrated";
 import { uiActions } from "@/lib/hooks/useUi";
-import { stripLocale } from "@/lib/i18n/locales";
+import { stripLocale, useLocale } from "@/lib/i18n/locales";
 import {
   CAREER_AFTER,
   CAREER_PROMO,
@@ -40,6 +40,7 @@ export function Sidebar() {
   const rawPathname = usePathname() ?? "/";
   const pathname = stripLocale(rawPathname);
   const hydrated = useHydrated();
+  const { messages } = useLocale();
   const { preferences, toggleSidebarCollapsed } = usePreferences();
   const { favorites } = useFavorites();
   const collapsed = preferences.sidebarCollapsed;
@@ -102,10 +103,10 @@ export function Sidebar() {
       {/* Command Palette Search Trigger */}
       <div className={`w-full shrink-0 ${collapsed ? "flex justify-center pt-2 pb-1.5" : "px-3 pt-3 pb-2"}`}>
         {collapsed ? (
-          <Tooltip content="Search everything" side="right">
+          <Tooltip content={messages.searchEverything} side="right">
             <button
               type="button"
-              aria-label="Search everything"
+              aria-label={messages.searchEverything}
               onClick={uiActions.openPalette}
               className="tactile inline-flex h-10 w-10 items-center justify-center rounded-[var(--r-sm)] text-[var(--ink-2)]"
             >
@@ -120,7 +121,7 @@ export function Sidebar() {
           >
             <span className="inline-flex items-center gap-2 truncate">
               <Search className="h-4 w-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
-              <span className="truncate">Search everything</span>
+              <span className="truncate">{messages.searchEverything}</span>
             </span>
             <Kbd combo="mod+k" />
           </button>
@@ -137,7 +138,7 @@ export function Sidebar() {
         {/* Home / Recent / Favorites */}
         <ul className={collapsed ? "flex flex-col items-center gap-0.5" : "space-y-0.5"}>
           <li>
-            <Tooltip content="Home" side="right" disabled={!collapsed}>
+            <Tooltip content={messages.home} side="right" disabled={!collapsed}>
               <Link
                 href="/"
                 prefetch={false}
@@ -151,13 +152,13 @@ export function Sidebar() {
                 }`}
               >
                 <Home className="h-4 w-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
-                {collapsed ? null : <span>Home</span>}
+                {collapsed ? null : <span>{messages.home}</span>}
               </Link>
             </Tooltip>
           </li>
 
           <li>
-            <Tooltip content="Recent" side="right" disabled={!collapsed}>
+            <Tooltip content={messages.recent} side="right" disabled={!collapsed}>
               <Link
                 href="/recent/"
                 prefetch={false}
@@ -171,13 +172,13 @@ export function Sidebar() {
                 }`}
               >
                 <Clock className="h-4 w-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
-                {collapsed ? null : <span>Recent</span>}
+                {collapsed ? null : <span>{messages.recent}</span>}
               </Link>
             </Tooltip>
           </li>
 
           <li>
-            <Tooltip content="Favorites" side="right" disabled={!collapsed}>
+            <Tooltip content={messages.favorites} side="right" disabled={!collapsed}>
               <Link
                 href="/favorites/"
                 prefetch={false}
@@ -194,7 +195,7 @@ export function Sidebar() {
               >
                 <span className="inline-flex items-center gap-2.5">
                   <Star className="h-4 w-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
-                  {collapsed ? null : <span>Favorites</span>}
+                  {collapsed ? null : <span>{messages.favorites}</span>}
                 </span>
                 {favorites.length > 0 ? (
                   <span
@@ -235,7 +236,7 @@ export function Sidebar() {
         <div className={collapsed ? "w-full border-t border-[var(--edge)] pt-1.5" : ""}>
           {collapsed ? null : (
             <p className="px-2.5 pb-1.5 text-[12px] font-semibold text-[var(--ink-3)]">
-              Tools
+              {messages.tools}
             </p>
           )}
           <ul className={collapsed ? "flex flex-col items-center gap-0.5" : "space-y-0.5"}>
@@ -403,48 +404,48 @@ export function Sidebar() {
           collapsed ? "flex flex-col items-center gap-1 px-1.5 py-2" : "space-y-2.5 px-3 py-2.5"
         }`}
       >
-        <Tooltip content="Buy me a coffee" side="right" disabled={!collapsed}>
+        <Tooltip content={messages.buyCoffee} side="right" disabled={!collapsed}>
           <a
             href={siteConfig.coffeeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={collapsed ? "Buy me a coffee" : undefined}
+            aria-label={collapsed ? messages.buyCoffee : undefined}
             className={`press flex items-center justify-center gap-2 rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--yellow)] font-bold text-[var(--on-cat)] no-underline shadow-[var(--sh-sm)] ${
               collapsed ? "h-9 w-9" : "h-9 w-full px-3 text-[13px]"
             }`}
           >
             <Coffee className="h-4 w-4 shrink-0" strokeWidth={2.5} aria-hidden="true" />
-            {collapsed ? null : <span>Buy me a coffee</span>}
+            {collapsed ? null : <span>{messages.buyCoffee}</span>}
           </a>
         </Tooltip>
 
         {collapsed ? (
           <div className="flex flex-col items-center gap-0.5">
-            <Tooltip content="Contact" side="right">
+            <Tooltip content={messages.contact} side="right">
               <Link
                 href="/contact/"
                 prefetch={false}
-                aria-label="Contact"
+                aria-label={messages.contact}
                 className="inline-flex h-7 w-7 items-center justify-center rounded-[var(--r-sm)] text-[var(--ink-3)] hover:bg-[var(--hover)] hover:text-[var(--ink)]"
               >
                 <Mail className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
               </Link>
             </Tooltip>
-            <Tooltip content="Privacy" side="right">
+            <Tooltip content={messages.privacy} side="right">
               <Link
                 href="/privacy/"
                 prefetch={false}
-                aria-label="Privacy"
+                aria-label={messages.privacy}
                 className="inline-flex h-7 w-7 items-center justify-center rounded-[var(--r-sm)] text-[var(--ink-3)] hover:bg-[var(--hover)] hover:text-[var(--ink)]"
               >
                 <Shield className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
               </Link>
             </Tooltip>
-            <Tooltip content="Settings" side="right">
+            <Tooltip content={messages.settings} side="right">
               <Link
                 href="/settings/"
                 prefetch={false}
-                aria-label="Settings"
+                aria-label={messages.settings}
                 className="inline-flex h-7 w-7 items-center justify-center rounded-[var(--r-sm)] text-[var(--ink-3)] hover:bg-[var(--hover)] hover:text-[var(--ink)]"
               >
                 <Settings className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
@@ -455,13 +456,13 @@ export function Sidebar() {
           <>
             <div className="flex items-center justify-between px-1 text-[12px] font-semibold text-[var(--ink-3)]">
               <Link href="/contact/" prefetch={false} className="no-underline hover:text-[var(--ink)]">
-                Contact
+                {messages.contact}
               </Link>
               <Link href="/privacy/" prefetch={false} className="no-underline hover:text-[var(--ink)]">
-                Privacy
+                {messages.privacy}
               </Link>
               <Link href="/settings/" prefetch={false} className="no-underline hover:text-[var(--ink)]">
-                Settings
+                {messages.settings}
               </Link>
             </div>
             <p className="px-1 text-[11px] font-medium text-[var(--ink-4)]">

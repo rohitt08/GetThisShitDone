@@ -11,7 +11,7 @@ import { LOCALES, useLocale } from "@/lib/i18n/locales";
 
 export function MobileTopBar() {
   const [langOpen, setLangOpen] = useState(false);
-  const { locale, setLocale } = useLocale();
+  const { locale, messages, setLocale } = useLocale();
 
   return (
     <header className="sticky top-0 z-20 flex h-[56px] w-full items-center justify-between gap-2 border-b border-[var(--edge)] bg-[var(--surface)] px-3 md:hidden">
@@ -41,7 +41,7 @@ export function MobileTopBar() {
         >
           <div className="max-h-[280px] w-[220px] overflow-y-auto">
             <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[var(--ink-3)]">
-              Language ({LOCALES.length})
+              {messages.language} ({LOCALES.length})
             </p>
             <div className="grid grid-cols-1 gap-0.5">
               {LOCALES.map((item) => {
@@ -73,7 +73,7 @@ export function MobileTopBar() {
           href={siteConfig.coffeeUrl}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Buy me a coffee"
+          aria-label={messages.buyCoffee}
           className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--yellow)] text-[var(--on-cat)] shadow-[var(--sh-sm)]"
         >
           <Coffee className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
@@ -82,7 +82,7 @@ export function MobileTopBar() {
         <Link
           href="/contact/"
           prefetch={false}
-          aria-label="Contact"
+          aria-label={messages.contact}
           className="tactile inline-flex h-9 w-9 items-center justify-center rounded-[var(--r-sm)]"
         >
           <Mail className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />

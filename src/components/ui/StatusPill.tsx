@@ -3,6 +3,7 @@
 import { ArrowUpRight, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { useLocale } from "@/lib/i18n/locales";
 import { Popover } from "./Popover";
 
 export interface StatusPillProps {
@@ -11,6 +12,7 @@ export interface StatusPillProps {
 
 export function StatusPill({ className = "" }: StatusPillProps) {
   const [open, setOpen] = useState(false);
+  const { messages } = useLocale();
 
   return (
     <Popover
@@ -27,7 +29,7 @@ export function StatusPill({ className = "" }: StatusPillProps) {
             aria-hidden="true"
             className="inline-block h-2.5 w-2.5 rounded-full border-[1.5px] border-[var(--ink)] bg-[var(--mint)]"
           />
-          <span>Local</span>
+          <span>{messages.localBadge}</span>
         </button>
       )}
     >
@@ -39,7 +41,7 @@ export function StatusPill({ className = "" }: StatusPillProps) {
           <p className="text-[13.5px] font-bold text-[var(--ink)]">Processing locally</p>
         </div>
         <p className="mt-2 text-[12.5px] leading-relaxed text-[var(--ink-2)]">
-          Files, code, and inputs stay on your device. Calculations run directly in this browser with zero uploads.
+          {messages.localSummary}
         </p>
         <Link
           href="/privacy/"
@@ -47,7 +49,7 @@ export function StatusPill({ className = "" }: StatusPillProps) {
           onClick={() => setOpen(false)}
           className="mt-3 inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--accent)] hover:underline"
         >
-          <span>Privacy architecture</span>
+          <span>{messages.privacyArch}</span>
           <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
         </Link>
       </div>

@@ -1,18 +1,19 @@
 "use client";
 
-import { Clock, Home, LayoutGrid, Search, Settings } from "lucide-react";
+import { Clock, Home, LayoutGrid, Search, Settings, Star } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Wordmark } from "@/components/ui/BrandMark";
 import { BottomSheet } from "@/components/ui/Popover";
 import { siteConfig } from "@/config/site";
 import { useUi } from "@/lib/hooks/useUi";
-import { stripLocale } from "@/lib/i18n/locales";
+import { stripLocale, useLocale } from "@/lib/i18n/locales";
 import { CAREER_PROMO, CATEGORIES, categoryHref } from "@/lib/registry/categories";
 
 export function MobileBottomNav() {
   const pathname = stripLocale(usePathname() ?? "/");
   const { browseOpen, openBrowse, closeBrowse, openPalette } = useUi();
+  const { messages } = useLocale();
 
   const isHome = pathname === "/";
   const isRecent = pathname.startsWith("/recent/");
@@ -40,7 +41,7 @@ export function MobileBottomNav() {
           }`}
         >
           <Home className="h-5 w-5" strokeWidth={2.25} aria-hidden="true" />
-          <span>Home</span>
+          <span>{messages.home}</span>
         </Link>
 
         <button
@@ -52,13 +53,13 @@ export function MobileBottomNav() {
           }`}
         >
           <LayoutGrid className="h-5 w-5" strokeWidth={2.25} aria-hidden="true" />
-          <span>Browse</span>
+          <span>{messages.browse}</span>
         </button>
 
         <div className="flex items-center justify-center">
           <button
             type="button"
-            aria-label="Search everything"
+            aria-label={messages.searchEverything}
             onClick={openPalette}
             className="press inline-flex h-10 w-10 items-center justify-center rounded-[var(--r)] border border-[var(--edge)] bg-[var(--yellow)] text-[var(--on-cat)] shadow-[var(--sh-sm)]"
           >
@@ -75,7 +76,7 @@ export function MobileBottomNav() {
           }`}
         >
           <Clock className="h-5 w-5" strokeWidth={2.25} aria-hidden="true" />
-          <span>Recent</span>
+          <span>{messages.recent}</span>
         </Link>
 
         <Link
@@ -87,7 +88,7 @@ export function MobileBottomNav() {
           }`}
         >
           <Settings className="h-5 w-5" strokeWidth={2.25} aria-hidden="true" />
-          <span>Settings</span>
+          <span>{messages.settings}</span>
         </Link>
       </nav>
 
@@ -146,7 +147,27 @@ export function MobileBottomNav() {
           </Link>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line-soft)] pt-3">
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--line-soft)] pt-3">
+          <Link
+            href="/favorites/"
+            prefetch={false}
+            onClick={closeBrowse}
+            className="chip no-underline"
+          >
+            <Star className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
+            <span>{messages.favorites}</span>
+          </Link>
+          <Link
+            href="/privacy/"
+            prefetch={false}
+            onClick={closeBrowse}
+            className="chip no-underline"
+          >
+            <span>{messages.privacy}</span>
+          </Link>
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line-soft)] pt-3">
           <Wordmark size="sm" />
           <span className="text-[11.5px] font-medium text-[var(--ink-3)]">
             {siteConfig.copyright}
