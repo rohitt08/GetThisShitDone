@@ -8,7 +8,8 @@ export const siteConfig = {
   copyright: "© 2026 UniKit · UniKit.site",
   baseUrl: "https://unikit.site",
   coffeeUrl: "https://buymeacoffee.com/unikit",
-  totalPlatformTools: 548,
+  contactEmail: "rohitttworkinfo@gmail.com",
+  issuesUrl: "https://github.com/rohitt08/website-reverse-engineer-skill/issues",
   routes: {
     home: "/",
     developer: "/developer/",
