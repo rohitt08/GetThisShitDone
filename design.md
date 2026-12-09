@@ -77,6 +77,7 @@ All tokens are defined as CSS custom properties in `src/app/globals.css` and map
   --rose: #f1b3cb;      /* social */
   --cyan: #a8dde3;      /* security */
   --magenta: #e2b1ec;   /* media */
+  --sky: #7fd8ff;       /* career */
   --cat: var(--yellow);
 
   /* Syntax Highlighting */
@@ -106,9 +107,9 @@ All tokens are defined as CSS custom properties in `src/app/globals.css` and map
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* Typography */
-  --font-sans: "Inter Variable", "Helvetica Neue", Arial, system-ui, sans-serif;
-  --font-display: "Inter Variable", "Helvetica Neue", Arial, system-ui, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+  --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-display: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
 
   /* Shell Dimensions */
   --sidebar-width: 248px;
@@ -161,6 +162,7 @@ html[data-theme="dark"] {
   --magenta: #b98ec4;
   --tan: #b9a084;
   --rose: #c98ca6;
+  --sky: #5fb8de;
 
   --syn-key: #9cb8ff;
   --syn-string: #a8d8a0;
@@ -188,6 +190,7 @@ html[data-theme="dark"] {
 [data-cat="media"] { --cat: var(--magenta); }
 [data-cat="business"] { --cat: var(--tan); }
 [data-cat="social"] { --cat: var(--rose); }
+[data-cat="career"] { --cat: var(--sky); }
 
 :root, [data-cat] {
   --cat-soft: color-mix(in srgb, var(--cat) 22%, transparent);
@@ -219,18 +222,21 @@ html[data-theme="dark"] {
 - **Elevation & Tactile Classes:**
   - `.card`: `bg-[var(--surface)] border border-[var(--edge)] rounded-[var(--r-lg)] shadow-[var(--sh)]`
   - `.card-flat`: `bg-[var(--surface)] border border-[var(--edge)] rounded-[var(--r-lg)]` (no shadow)
+  - `.card-ink`: `bg-[var(--ink)] text-[var(--paper)]` (editorial dark/inverse hero cards on Privacy & feature blocks)
+  - `.mark`: `bg-[var(--cat)] text-[var(--on-cat)] rounded-[0.18em] px-[0.14em] inline-block`
   - `.press`: `hover:shadow-[var(--sh-lg)] hover:-translate-y-[1px] active:shadow-[var(--sh-sm)] active:translate-y-0`
-  - `.tactile`: `bg-[var(--surface)] border border-[var(--edge)] shadow-[var(--sh-sm)] hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-[var(--sh)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none`
-  - `.tactile-primary`: `bg-[var(--ink)] text-[var(--paper)] border border-[var(--edge)] shadow-[2px_2px_0_var(--cat)] hover:shadow-[4px_4px_0_var(--cat)] hover:-translate-x-[1px] hover:-translate-y-[1px] active:shadow-none active:translate-x-[2px] active:translate-y-[2px]`
+  - `.tactile`: `bg-[var(--surface)] border border-[var(--edge)] shadow-[var(--sh-sm)] hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-[var(--sh)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:transform-none disabled:shadow-none`
+  - `.tactile-primary`: `bg-[var(--ink)] text-[var(--paper)] border border-[var(--edge)] shadow-[2px_2px_0_var(--cat)] hover:shadow-[4px_4px_0_var(--cat)] hover:-translate-x-[1px] hover:-translate-y-[1px] active:shadow-none active:translate-x-[2px] active:translate-y-[2px] disabled:transform-none disabled:shadow-none`
+  - Mechanical `<kbd>` keycaps (`Kbd`): `border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] shadow-[1.5px_1.5px_0_var(--shadow-color)]`
+  - Neo-tactile `Switch`: square `rounded-[var(--r-sm)]` track with crisp `rounded-[3px]` thumb
 - **Z-Index Layers:**
   - `z-10`: Persistent Sidebar, Tool Header, Tool Footer, Mobile Tool Rail
   - `z-20`: Mobile Top Bar, Mobile Bottom Nav
   - `z-50`: Popovers (`StatusPill`, `Related`, `LanguagePicker`)
   - `z-[100]`: Floating Tooltips (`Tooltip` portal)
-  - `z-[150]`: Floating Support Popup (`SupportPopup`)
   - `z-[200]`: Global `Toaster` notification stack
   - `z-[300]`: `Skip to content` accessible focus link
-  - Native Top Layer (`<dialog>.showModal()`): Command Palette (`720px`), `ShortcutsModal` (`560px`), `ConfirmDialog` (`520px`), `BottomSheet` (`80vh` mobile drawer)
+  - Native Top Layer (`<dialog>.showModal()` — unmounted when closed): Command Palette (`720px`), `ShortcutsModal` (`560px`), `ConfirmDialog` (`520px`), `BottomSheet` (`80vh` mobile drawer)
 
 ---
 
@@ -242,13 +248,13 @@ html[data-theme="dark"] {
   - Collapsed rail width: `64px` (`w-[64px] items-center`), collapses logo to `BrandMark` (`28×28`), search trigger to `40×40` tactile icon button, category items to `40×40` icon buttons with `Tooltip`.
   - Top bar (`56px` height, `border-b border-[var(--edge)]`): `Wordmark` (`24×24` **UniKit** modular `U` + keystone cube `BrandMark` + bold uppercase `UNIKIT` `17px`) + `Collapse sidebar` icon button (`PanelLeftClose` / `PanelLeftOpen`).
   - Search Trigger (`px-3 pt-3 pb-2`): `.field h-10 w-full rounded-md px-2.5` button with `Search` icon, `"Search everything"`, and `<Kbd combo="mod+k" />` (`Ctrl` `K` on Windows/Linux, `⌘` `K` on macOS).
-  - Primary Nav: `Home` (`/`), `Recent` (`/recent/`), `Favorites` (`/favorites/` with live numeric badge & up to 5 inline starred links underneath when expanded).
-  - Category Nav (`Tools` label `12px font-semibold text-[var(--ink-3)]`): 12 category rows (`Images 99`, `PDF 62`, `Data 38`, `Developer 134`, `Text 69`, `Design 45`, promo `Career 1` injected after `design`, `Files 17`, `Utilities 91`, `Business 32`, `Social 33`, `Security 36`, `Media 41`). Each category row has a `20×20` colored `rounded-[4px]` icon tile (`bg-[var(--cat)] border-[1.5px] border-[var(--edge)] text-[#111]`), label, count (`font-mono text-[11px]`), and expand/collapse chevron button revealing the category's featured tools + `"All {N} →"` link. Active category row uses solid `bg-[var(--cat)] text-[#111] shadow-[var(--sh-sm)]` with `#fffdf8` icon tile.
-  - Sidebar Footer (`border-t border-[var(--edge)] py-2.5 px-3`): Full-width yellow `"Buy me a coffee"` link (`bg-[var(--yellow)] text-[#111]`) + inline nav links (`Contact`, `Privacy`, `Settings`).
+  - Primary Nav: `Home` (`/`), `Recent` (`/recent/`), `Favorites` (`/favorites/` with live numeric badge & up to 5 inline starred links underneath when expanded); active link uses solid `bg-[var(--ink)] text-[var(--paper)]`.
+  - Category Nav (`Tools` label `12px font-semibold text-[var(--ink-3)]`): 12 category rows (`Images 99`, `PDF 62`, `Data 38`, `Developer 134`, `Text 69`, `Design 45`, promo `Career 1` injected after `design`, `Files 17`, `Utilities 91`, `Business 32`, `Social 33`, `Security 36`, `Media 41`). Every row (including `Career 1`) uses shared `SidebarCategoryItem`: `20×20` colored `rounded-[4px]` icon tile (`bg-[var(--cat)] text-[#111]`, flipping to `bg-[var(--surface)] text-[var(--ink)]` when active), label, mono count (`font-mono text-[11px]`), and expand/collapse chevron button revealing quick links connected with a left vertical guide line (`border-l border-[var(--edge)]`) plus `"All {N} →"`.
+  - Sidebar Footer (`border-t border-[var(--edge)] py-2.5 px-3`): Inline nav links (`Contact`, `Privacy`, `Settings`) + legible `text-[var(--ink-3)]` copyright notice (`© 2026 UniKit · All Rights Reserved`).
 - **Mobile Header & Navigation (`< 768px`, hidden on `/tools/*` routes):**
-  - `MobileTopBar` (`56px` height, `bg-[var(--surface)] border-b`): `Wordmark` + `StatusPill` (`Local`) + `LanguagePicker` (`h-9 font-mono text-[11px] font-black`) + `Buy me a coffee` icon button (`36×36 bg-[var(--yellow)]`) + `Contact` mail icon button (`36×36`).
+  - `MobileTopBar` (`56px` height, `bg-[var(--surface)] border-b`): `Wordmark` + `StatusPill` (`Local`) + `LanguagePicker` (`h-8 font-mono text-[11px] font-black`) + `Contact` mail icon button (`36×36`).
   - `MobileCategoryStrip` (inside hub container above Hero): Horizontally scrollable `.chip` row of all categories; active category pill receives `bg-[var(--cat)] text-[#111] shadow-[var(--sh-sm)]`.
-  - `MobileBottomNav` (`64px` height + `env(safe-area-inset-bottom)`): 5 equal slots — `Home`, `Browse` (opens 2-column category grid `BottomSheet`), centered raised yellow `Search` square (`36×36 bg-[var(--yellow)]`), `Recent`, `Settings`. Active tab renders a `4px` top indicator bar (`after:h-1 after:bg-[var(--ink)]`).
+  - `MobileBottomNav` (`64px` height + `env(safe-area-inset-bottom)`): 5 equal slots — `Home`, `Browse` (opens 2-column category grid `BottomSheet` with Favorites/Privacy shortcuts), centered raised yellow `Search` square (`40×40 bg-[var(--yellow)]`), `Recent`, `Settings`. Active tab renders an inset `4px` rounded top indicator bar (`after:left-3.5 after:right-3.5 after:h-1 after:rounded-b-[3px]`).
 
 ### 3.2 Developer Hub (`/developer/`)
 1. **Desktop/Tablet Breadcrumb Header (`56px`, `max-md:hidden`):** `← Home` link + `1px` vertical divider + `04 / 12 · Developer` label + right-aligned `StatusPill` (`o Local` green pill with `1.5px` white-filled status dot, opens `"Processing locally"` popover).
@@ -296,6 +302,11 @@ Every `/tools/[id]/` route renders inside `ToolShell`:
   - `Toaster` (`fixed bottom-10 max-md:bottom-20 left-1/2 -translate-x-1/2 z-[200]`): dark ink pill (`bg-[var(--ink)] text-[var(--paper)] shadow-[4px_4px_0_var(--cat)]`), auto-dismisses after `2200ms` (max 3 stacked).
   - `ErrorNotice` (`role="alert"`): `rounded-[var(--r-lg)] border bg-[var(--surface)] p-4 shadow-[4px_4px_0_var(--danger)]` with coral icon badge, uppercase bold title, reason, corrective action, and optional `Try again` / dismiss button.
 
+### 3.5 Utility Pages (`Contact`, `Privacy Center`, `Settings`)
+- **`/contact/` ([ContactClient.tsx](file:///C:/Users/bicky/OneDrive/Desktop/Projects/UniKit/src/components/pages/ContactClient.tsx)):** Editorial `52px`/`80px` heading above a 2-column primary destination grid (**Direct Email** `rohitttworkinfo@gmail.com` with `Send Email` + `Copy email`, **Bug Tracker & Feature Requests** `https://github.com/rohitt08/website-reverse-engineer-skill/issues`), a 3-column guidance grid (`REPORT A BUG`, `REQUEST A TOOL`, `SAY HI`), the interactive bug-report template copier card, and footer links to Privacy Center.
+- **`/privacy/` ([PrivacyClient.tsx](file:///C:/Users/bicky/OneDrive/Desktop/Projects/UniKit/src/components/pages/PrivacyClient.tsx)):** Dark `.card.card-ink` editorial hero (`YOUR FILES STAY HERE.` with tilted cyan `.mark`), followed by bordered 2-column (`220px` uppercase left heading + prose) explanations covering zero uploads, network boundaries, local storage quota with live `Erase local data` confirmation, offline SW caching, a live 6-item **Browser Capabilities** grid (`Web Workers`, `OffscreenCanvas`, `Web Crypto`, `WebP`, `AVIF`, `File System Access`), limitations, and contact links.
+- **`/settings/` ([SettingsClient.tsx](file:///C:/Users/bicky/OneDrive/Desktop/Projects/UniKit/src/components/pages/SettingsClient.tsx)):** Editorial `52px`/`80px` heading with 7 bordered 2-column rows (`THEME` 50/50 split preview cards `LIGHT`/`DARK`/`SYSTEM`, `SHELL LANGUAGE` 9-language local selector, `RECENT FILES`, `KEEP COPIES`, `SIDEBAR` collapse toggle, `HISTORY & FAVORITES` counters/clear actions, and `LOCAL DATA` danger erase dialog).
+
 ---
 
 ## 4. Responsive & Interaction Matrix
@@ -328,4 +339,5 @@ All UI surfaces use the `--paper`, `--surface`, `--ink`, `--cat`, and tactile el
 | **OpenGraph Social Card** | `public/og.png` (`1200×630`) | Grid-paper canvas (`#f7f5f0`), large UniKit geometric badge + bold `UNIKIT` lockup, headline (`"Everything you need. Nothing leaves your device."`), yellow pill `[ UniKit.site ]` with solid `#111111` offset shadow, monospace spec line | Referenced by `og:image` and `twitter:image` across all routes |
 | **Paper & Surface Palette** | `--paper`, `--paper-2`, `--surface`, `--surface-2`, `--field` | `#f7f5f0`, `#f2efe8`, `#fdfcf9`, `#efebe3`, `#ffffff` | Archival paper canvas & warm obsidian dark theme |
 | **Primary Accent & Highlight** | `--accent`, `--focus`, `--yellow`, `--lavender` | `#3554f5`, `#f6dc84`, `#d2c9f0` | Focus rings, Command Palette highlight, developer hub category tint |
-| **Footer & Attribution** | `Sidebar`, `MobileBottomNav`, `PrivacyPage`, `ContactPage` | `© 2026 UniKit · UniKit.site` | Pinned desktop sidebar footer, mobile Browse sheet footer, legal/privacy & contact routes |
+| **Footer & Attribution** | `Sidebar`, `MobileBottomNav`, `PrivacyClient`, `ContactClient`, `SettingsClient` | `© 2026 UniKit · All Rights Reserved` | Pinned desktop sidebar footer, mobile Browse sheet footer, Home footer, Contact, Privacy, & Settings |
+| **SEO & AI Discovery** | `layout.tsx`, `sitemap.ts`, `llms.ts`, `robots.txt`, `metadata.ts` | Google verification tag (`<meta name="google-site-verification">`), optional Bing `msvalidate.01`, OpenGraph (`1200×630`), JSON-LD, `/sitemap.xml`, `/llms.txt`, `/llms-full.txt` | Complete search crawler & LLM assistant indexability without runtime tracking |

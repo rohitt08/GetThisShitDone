@@ -74,7 +74,7 @@ export function Popover({
         <div
           role="dialog"
           className={`glass-floating anim-pop absolute top-[calc(100%+8px)] z-50 min-w-[240px] rounded-[var(--r-lg)] p-3.5 ${
-            align === "end" ? "right-0" : "left-0"
+            align === "end" ? "end-0" : "start-0"
           } ${className}`.trim()}
         >
           {children}

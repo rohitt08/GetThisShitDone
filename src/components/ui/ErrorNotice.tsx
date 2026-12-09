@@ -46,9 +46,13 @@ export function ErrorNotice({
             </span>
           ) : null}
         </div>
-        <p className="mt-1 text-[13px] font-medium text-[var(--ink)]">{reason}</p>
+        <p className="mt-1 break-words [overflow-wrap:anywhere] text-[13px] font-medium text-[var(--ink)]">
+          {reason}
+        </p>
         {action ? (
-          <p className="mt-1 text-[12.5px] text-[var(--ink-3)]">{action}</p>
+          <p className="mt-1 break-words [overflow-wrap:anywhere] text-[12.5px] text-[var(--ink-3)]">
+            {action}
+          </p>
         ) : null}
 
         {onRetry ? (

@@ -8,6 +8,7 @@ export interface SwitchProps {
   onCheckedChange: (checked: boolean) => void;
   label?: string;
   description?: string;
+  "aria-label"?: string;
   disabled?: boolean;
   id?: string;
   className?: string;
@@ -18,6 +19,7 @@ export function Switch({
   onCheckedChange,
   label,
   description,
+  "aria-label": ariaLabelProp,
   disabled = false,
   id,
   className = "",
@@ -31,16 +33,16 @@ export function Switch({
       type="button"
       role="switch"
       aria-checked={checked}
-      aria-label={!label ? "Toggle switch" : undefined}
+      aria-label={ariaLabelProp ?? (!label ? "Toggle switch" : undefined)}
       disabled={disabled}
       onClick={() => onCheckedChange(!checked)}
-      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-[var(--edge-strong)] transition-colors duration-[var(--dur-fast)] ease-[var(--ease)] disabled:cursor-not-allowed disabled:opacity-50 ${
+      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-[var(--r-sm)] border border-[var(--edge-strong)] transition-colors duration-[var(--dur-fast)] ease-[var(--ease)] disabled:cursor-not-allowed disabled:opacity-50 ${
         checked ? "bg-[var(--cat)]" : "bg-[var(--surface-2)]"
       }`}
     >
       <span
         aria-hidden="true"
-        className={`inline-block h-4 w-4 rounded-full border border-[var(--edge)] bg-[var(--ink)] transition-transform duration-[var(--dur-fast)] ease-[var(--ease)] ${
+        className={`inline-block h-4 w-4 rounded-[3px] border border-[var(--edge)] bg-[var(--ink)] transition-transform duration-[var(--dur-fast)] ease-[var(--ease)] ${
           checked ? "translate-x-[22px]" : "translate-x-[3px]"
         }`}
       />
