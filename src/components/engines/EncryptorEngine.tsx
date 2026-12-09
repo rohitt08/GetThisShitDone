@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Dropzone, DualPaneLayout, Input, SegmentedControl } from "@/components/tool";
 import { Button } from "@/components/ui/Button";
 import { formatBytes } from "@/lib/file/clipboard";
+import { useObjectUrl } from "@/lib/hooks/useObjectUrl";
 import type { ToolEngineProps, ToolErrorDetail } from "@/lib/registry/types";
 import {
   decryptBytesAesGcm,
@@ -23,7 +24,8 @@ export default function EncryptorEngine({ preset, initialFiles, initialText }: T
   const [input, setInput] = useState<string>(() => initialText ?? "");
   const [output, setOutput] = useState<string>("");
   const [file, setFile] = useState<File | null>(null);
-  const [fileDownloadUrl, setFileDownloadUrl] = useState<{ url: string; name: string } | null>(null);
+  const { url: fileDownloadUrl, setUrl: setFileDownloadUrl, clearUrl: clearFileDownloadUrl } = useObjectUrl();
+  const [fileDownloadName, setFileDownloadName] = useState("");
   const [error, setError] = useState<ToolErrorDetail | null>(null);
   const [statusNote, setStatusNote] = useState<string | null>("AES-256-GCM ready");
 
@@ -81,7 +83,8 @@ export default function EncryptorEngine({ preset, initialFiles, initialText }: T
       dir === "encrypt"
         ? `${file.name}.unikit.enc`
         : file.name.replace(/\.unikit\.enc$/i, "") || "decrypted-file";
-    setFileDownloadUrl({ url, name: outName });
+    setFileDownloadName(outName);
+    setFileDownloadUrl(url);
   };
 
   return (
@@ -96,7 +99,7 @@ export default function EncryptorEngine({ preset, initialFiles, initialText }: T
           ? () => (
               <div className="space-y-3 p-4">
                 <Dropzone
-                  onFiles={(files) => { setFile(files[0] ?? null); setFileDownloadUrl(null); }}
+                  onFiles={(files) => { setFile(files[0] ?? null); clearFileDownloadUrl(); }}
                   title={file ? `${file.name} (${formatBytes(file.size)})` : "Drop file to encrypt / decrypt"}
                   subtitle="Uses PBKDF2-SHA256 (250k rounds) + AES-256-GCM inside Web Crypto."
                   badges={["AES-256-GCM", "PBKDF2", "Zero Upload"]}
@@ -107,11 +110,11 @@ export default function EncryptorEngine({ preset, initialFiles, initialText }: T
                   </Button>
                   {fileDownloadUrl ? (
                     <a
-                      href={fileDownloadUrl.url}
-                      download={fileDownloadUrl.name}
+                      href={fileDownloadUrl}
+                      download={fileDownloadName}
                       className="press inline-flex h-9 items-center rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--mint)] px-3 text-[13px] font-bold text-[var(--on-cat)] no-underline"
                     >
-                      Download {fileDownloadUrl.name}
+                      Download {fileDownloadName}
                     </a>
                   ) : null}
                 </div>
@@ -144,7 +147,7 @@ export default function EncryptorEngine({ preset, initialFiles, initialText }: T
         </div>
       }
       onSample={tab === "text" ? () => setInput("Sensitive API Key: sk_live_demo_123456789") : undefined}
-      onClear={() => { setInput(""); setOutput(""); setFile(null); setFileDownloadUrl(null); }}
+      onClear={() => { setInput(""); setOutput(""); setFile(null); clearFileDownloadUrl(); }}
       onSwap={
         tab === "text" && output
           ? () => {

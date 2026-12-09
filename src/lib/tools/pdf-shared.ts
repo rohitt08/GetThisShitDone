@@ -282,7 +282,12 @@ export async function officeSectionsToPdf(sections: OfficeSection[], title: stri
       const size = blk.headingLevel === 1 ? 18 : blk.headingLevel === 2 ? 14.5 : blk.headingLevel === 3 ? 12.5 : 11;
       const font = blk.headingLevel ? bold : regular;
       const lh = size * 1.45;
-      const clean = blk.text.replace(/[^\x20-\xFF]/g, "?");
+      const clean = blk.text
+        .replace(/₹/g, "INR ")
+        .replace(/[\u2018\u2019]/g, "'")
+        .replace(/[\u201C\u201D]/g, '"')
+        .replace(/[\u2013\u2014]/g, "-")
+        .replace(/[^\x20-\xFF]/g, "?");
       if (!clean.trim()) {
         y -= lh * 0.6;
         continue;

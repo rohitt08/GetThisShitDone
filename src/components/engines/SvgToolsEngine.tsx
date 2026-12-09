@@ -39,29 +39,32 @@ export default function SvgToolsEngine({ initialFiles, initialText }: ToolEngine
     if (!opt.ok) return;
     const blob = new Blob([opt.data.optimized], { type: "image/svg+xml;charset=utf-8" });
     const url = URL.createObjectURL(blob);
-    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const el = new Image();
-      el.onload = () => resolve(el);
-      el.onerror = reject;
-      el.src = url;
-    });
-    const w = Math.max(64, Number.parseInt(opt.data.width, 10) || img.naturalWidth || 256) * scale;
-    const h = Math.max(64, Number.parseInt(opt.data.height, 10) || img.naturalHeight || 256) * scale;
-    const canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext("2d")!;
-    ctx.drawImage(img, 0, 0, w, h);
-    URL.revokeObjectURL(url);
-    canvas.toBlob((pngBlob) => {
-      if (!pngBlob) return;
-      const dl = URL.createObjectURL(pngBlob);
-      const a = document.createElement("a");
-      a.href = dl;
-      a.download = `vector-${scale}x.png`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(dl), 1000);
-    }, "image/png");
+    try {
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error("Could not render SVG image."));
+        el.src = url;
+      });
+      const w = Math.max(64, Number.parseInt(opt.data.width, 10) || img.naturalWidth || 256) * scale;
+      const h = Math.max(64, Number.parseInt(opt.data.height, 10) || img.naturalHeight || 256) * scale;
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d")!;
+      ctx.drawImage(img, 0, 0, w, h);
+      canvas.toBlob((pngBlob) => {
+        if (!pngBlob) return;
+        const dl = URL.createObjectURL(pngBlob);
+        const a = document.createElement("a");
+        a.href = dl;
+        a.download = `vector-${scale}x.png`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(dl), 1000);
+      }, "image/png");
+    } finally {
+      URL.revokeObjectURL(url);
+    }
   };
 
   return (

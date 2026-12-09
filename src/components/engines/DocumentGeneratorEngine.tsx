@@ -3,8 +3,9 @@
 import { Download, Plus, Trash2 } from "lucide-react";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { useMemo, useState } from "react";
-import { Input, Select, Textarea, ToolActionBar, ToolPage, useSyncToolStatus } from "@/components/tool";
+import { Input, Select, Textarea, ToolActionBar, ToolErrorBanner, ToolPage, useSyncToolStatus, type ToolError } from "@/components/tool";
 import { Button } from "@/components/ui/Button";
+import { downloadBlob } from "@/lib/file/clipboard";
 import type { ToolEngineProps } from "@/lib/registry/types";
 
 interface LineItem {
@@ -25,6 +26,17 @@ const DOC_KINDS: Record<string, string> = {
   credit: "CREDIT NOTE",
 };
 
+function toWinAnsiPdfText(value: string): string {
+  return value
+    .replace(/₹/g, "INR ")
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u2013\u2014]/g, "-")
+    .replace(/\u2022/g, "*")
+    .replace(/\u00B7/g, "-")
+    .replace(/[^\x20-\xFF]/g, "?");
+}
+
 export default function DocumentGeneratorEngine({ preset }: ToolEngineProps) {
   const initKind = typeof preset?.kind === "string" && DOC_KINDS[preset.kind] ? preset.kind : "invoice";
   const [kind, setKind] = useState(initKind);
@@ -37,59 +49,69 @@ export default function DocumentGeneratorEngine({ preset }: ToolEngineProps) {
     { description: preset?.hourly ? "Frontend Engineering Hours" : "Design System Package", qty: preset?.hourly ? 24 : 1, rate: preset?.hourly ? 140 : 1200 },
     { description: "Accessibility & QA Audit", qty: 1, rate: 450 },
   ]);
+  const [error, setError] = useState<ToolError | null>(null);
 
   const subtotal = useMemo(() => items.reduce((s, it) => s + it.qty * it.rate, 0), [items]);
   const taxAmount = (subtotal * taxRate) / 100;
   const total = subtotal + taxAmount;
 
-  useSyncToolStatus(`${DOC_KINDS[kind]} · Total ${currency}${total.toFixed(2)}`, null, false);
+  useSyncToolStatus(`${DOC_KINDS[kind]} · Total ${currency}${total.toFixed(2)}`, error, false);
 
   const handleExportPdf = async () => {
-    const doc = await PDFDocument.create();
-    const page = doc.addPage([595.28, 841.89]);
-    const bold = await doc.embedFont(StandardFonts.HelveticaBold);
-    const reg = await doc.embedFont(StandardFonts.Helvetica);
+    setError(null);
+    try {
+      const doc = await PDFDocument.create();
+      const page = doc.addPage([595.28, 841.89]);
+      const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+      const reg = await doc.embedFont(StandardFonts.Helvetica);
 
-    let y = 785;
-    page.drawText(DOC_KINDS[kind] ?? "INVOICE", { x: 50, y, size: 22, font: bold, color: rgb(0.08, 0.08, 0.08) });
-    page.drawText(`# ${docNumber}`, { x: 420, y, size: 13, font: bold, color: rgb(0.25, 0.25, 0.25) });
-    y -= 35;
+      const pdfCurrency = toWinAnsiPdfText(currency);
+      let y = 785;
+      page.drawText(toWinAnsiPdfText(DOC_KINDS[kind] ?? "INVOICE"), { x: 50, y, size: 22, font: bold, color: rgb(0.08, 0.08, 0.08) });
+      page.drawText(toWinAnsiPdfText(`# ${docNumber}`), { x: 420, y, size: 13, font: bold, color: rgb(0.25, 0.25, 0.25) });
+      y -= 35;
 
-    page.drawText(`From: ${fromOrg.replace(/\n/g, " · ")}`, { x: 50, y, size: 10.5, font: reg });
-    y -= 18;
-    page.drawText(`To: ${toOrg.replace(/\n/g, " · ")}`, { x: 50, y, size: 10.5, font: reg });
-    y -= 34;
-
-    page.drawText("Description", { x: 50, y, size: 10.5, font: bold });
-    page.drawText("Qty", { x: 350, y, size: 10.5, font: bold });
-    page.drawText("Rate", { x: 410, y, size: 10.5, font: bold });
-    page.drawText("Amount", { x: 485, y, size: 10.5, font: bold });
-    y -= 16;
-
-    for (const item of items) {
-      page.drawText(item.description.slice(0, 48), { x: 50, y, size: 10.5, font: reg });
-      page.drawText(String(item.qty), { x: 350, y, size: 10.5, font: reg });
-      page.drawText(`${currency}${item.rate.toFixed(2)}`, { x: 410, y, size: 10.5, font: reg });
-      page.drawText(`${currency}${(item.qty * item.rate).toFixed(2)}`, { x: 485, y, size: 10.5, font: reg });
+      page.drawText(toWinAnsiPdfText(`From: ${fromOrg.replace(/\n/g, " - ")}`), { x: 50, y, size: 10.5, font: reg });
       y -= 18;
+      page.drawText(toWinAnsiPdfText(`To: ${toOrg.replace(/\n/g, " - ")}`), { x: 50, y, size: 10.5, font: reg });
+      y -= 34;
+
+      page.drawText("Description", { x: 50, y, size: 10.5, font: bold });
+      page.drawText("Qty", { x: 350, y, size: 10.5, font: bold });
+      page.drawText("Rate", { x: 410, y, size: 10.5, font: bold });
+      page.drawText("Amount", { x: 485, y, size: 10.5, font: bold });
+      y -= 16;
+
+      for (const item of items) {
+        if (y < 90) break;
+        page.drawText(toWinAnsiPdfText(item.description.slice(0, 48)), { x: 50, y, size: 10.5, font: reg });
+        page.drawText(String(item.qty), { x: 350, y, size: 10.5, font: reg });
+        page.drawText(`${pdfCurrency}${item.rate.toFixed(2)}`, { x: 410, y, size: 10.5, font: reg });
+        page.drawText(`${pdfCurrency}${(item.qty * item.rate).toFixed(2)}`, { x: 485, y, size: 10.5, font: reg });
+        y -= 18;
+      }
+
+      y -= 16;
+      page.drawText(`Subtotal: ${pdfCurrency}${subtotal.toFixed(2)}`, { x: 410, y, size: 11, font: reg });
+      y -= 16;
+      page.drawText(`Tax (${taxRate}%): ${pdfCurrency}${taxAmount.toFixed(2)}`, { x: 410, y, size: 11, font: reg });
+      y -= 20;
+      page.drawText(`TOTAL: ${pdfCurrency}${total.toFixed(2)}`, { x: 410, y, size: 13.5, font: bold });
+
+      const bytes = await doc.save();
+      const copy = new Uint8Array(bytes.length);
+      copy.set(bytes);
+      downloadBlob(
+        new Blob([copy], { type: "application/pdf" }),
+        `${(docNumber || "document").toLowerCase().replace(/[^a-z0-9_-]+/g, "-")}.pdf`
+      );
+    } catch (err) {
+      setError({
+        title: "PDF export failed",
+        reason: err instanceof Error ? err.message : "Could not generate PDF.",
+        action: "Check field values and try downloading again.",
+      });
     }
-
-    y -= 16;
-    page.drawText(`Subtotal: ${currency}${subtotal.toFixed(2)}`, { x: 410, y, size: 11, font: reg });
-    y -= 16;
-    page.drawText(`Tax (${taxRate}%): ${currency}${taxAmount.toFixed(2)}`, { x: 410, y, size: 11, font: reg });
-    y -= 20;
-    page.drawText(`TOTAL: ${currency}${total.toFixed(2)}`, { x: 410, y, size: 13.5, font: bold });
-
-    const bytes = await doc.save();
-    const copy = new Uint8Array(bytes.length);
-    copy.set(bytes);
-    const u = URL.createObjectURL(new Blob([copy], { type: "application/pdf" }));
-    const a = document.createElement("a");
-    a.href = u;
-    a.download = `${docNumber.toLowerCase()}.pdf`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(u), 1000);
   };
 
   return (
@@ -102,7 +124,7 @@ export default function DocumentGeneratorEngine({ preset }: ToolEngineProps) {
             ))}
           </Select>
           <Input aria-label="Document number" value={docNumber} onChange={(e) => setDocNumber(e.target.value)} className="h-8 w-36 font-mono text-[12px]" />
-          <Select aria-label="Currency" value={currency} onChange={(e) => setCurrency(e.target.value)} className="h-8 w-20 text-[12px]">
+          <Select aria-label="Currency" value={currency} onChange={(e) => setCurrency(e.target.value)} className="h-8 w-24 text-[12px]">
             <option value="$">USD $</option>
             <option value="€">EUR €</option>
             <option value="£">GBP £</option>
@@ -114,6 +136,8 @@ export default function DocumentGeneratorEngine({ preset }: ToolEngineProps) {
           Download PDF
         </Button>
       </ToolActionBar>
+
+      <ToolErrorBanner error={error} onDismiss={() => setError(null)} />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="card space-y-3 p-4 lg:col-span-6">

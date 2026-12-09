@@ -2,11 +2,11 @@
 
 import JSZip from "jszip";
 import { Download } from "lucide-react";
-import { useEffect, useState } from "react";
-import { Dropzone, NumField, Select, Slider, ToolActionBar, ToolPage, useSyncToolStatus } from "@/components/tool";
+import { useEffect, useRef, useState } from "react";
+import { Dropzone, NumField, Select, Slider, ToolActionBar, ToolErrorBanner, ToolPage, useSyncToolStatus, type ToolError } from "@/components/tool";
 import { WorkbenchPane } from "@/components/tool/WorkbenchPane";
 import { Button } from "@/components/ui/Button";
-import { formatBytes } from "@/lib/file/clipboard";
+import { downloadBlob, formatBytes } from "@/lib/file/clipboard";
 import type { ToolEngineProps } from "@/lib/registry/types";
 
 interface ProcessedImg {
@@ -26,74 +26,99 @@ export default function BatchImagesEngine({ initialFiles }: ToolEngineProps) {
   const [maxWidth, setMaxWidth] = useState("1920");
   const [results, setResults] = useState<ProcessedImg[]>([]);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<ToolError | null>(null);
+  const resultUrlsRef = useRef<string[]>([]);
 
   useEffect(() => {
     if (initialFiles && initialFiles.length > 0) setFiles(initialFiles);
   }, [initialFiles]);
 
-  useSyncToolStatus(`${files.length} images · ${results.length} processed`, null, busy);
+  useEffect(() => {
+    resultUrlsRef.current = results.map((r) => r.url);
+  }, [results]);
+
+  useEffect(() => {
+    return () => {
+      for (const url of resultUrlsRef.current) URL.revokeObjectURL(url);
+    };
+  }, []);
+
+  useSyncToolStatus(`${files.length} images · ${results.length} processed`, error, busy);
 
   const handleProcessAll = async () => {
     if (files.length === 0) return;
     setBusy(true);
+    setError(null);
+    for (const prevUrl of resultUrlsRef.current) URL.revokeObjectURL(prevUrl);
     const nextResults: ProcessedImg[] = [];
+    const failedNames: string[] = [];
     const capW = Math.max(32, Number(maxWidth) || 1920);
     const ext = format === "image/jpeg" ? "jpg" : format === "image/png" ? "png" : "webp";
 
-    for (const file of files) {
-      if (!file.type.startsWith("image/")) continue;
-      const srcUrl = URL.createObjectURL(file);
-      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-        const el = new Image();
-        el.onload = () => resolve(el);
-        el.onerror = reject;
-        el.src = srcUrl;
-      });
-      URL.revokeObjectURL(srcUrl);
+    try {
+      for (const file of files) {
+        if (!file.type.startsWith("image/")) continue;
+        const srcUrl = URL.createObjectURL(file);
+        try {
+          const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+            const el = new Image();
+            el.onload = () => resolve(el);
+            el.onerror = () => reject(new Error(`Failed to decode ${file.name}`));
+            el.src = srcUrl;
+          });
 
-      const scale = img.naturalWidth > capW ? capW / img.naturalWidth : 1;
-      const w = Math.max(1, Math.round(img.naturalWidth * scale));
-      const h = Math.max(1, Math.round(img.naturalHeight * scale));
+          const scale = img.naturalWidth > capW ? capW / img.naturalWidth : 1;
+          const w = Math.max(1, Math.round(img.naturalWidth * scale));
+          const h = Math.max(1, Math.round(img.naturalHeight * scale));
 
-      const canvas = document.createElement("canvas");
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext("2d")!;
-      if (format === "image/jpeg") {
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fillRect(0, 0, w, h);
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d")!;
+          if (format === "image/jpeg") {
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, w, h);
+          }
+          ctx.drawImage(img, 0, 0, w, h);
+
+          const blob = await new Promise<Blob>((resolve) =>
+            canvas.toBlob((b) => resolve(b ?? new Blob()), format, quality / 100)
+          );
+          const stem = file.name.replace(/\.[^.]+$/, "");
+          nextResults.push({
+            name: `${stem}.${ext}`,
+            origSize: file.size,
+            newSize: blob.size,
+            width: w,
+            height: h,
+            blob,
+            url: URL.createObjectURL(blob),
+          });
+        } catch {
+          failedNames.push(file.name);
+        } finally {
+          URL.revokeObjectURL(srcUrl);
+        }
       }
-      ctx.drawImage(img, 0, 0, w, h);
 
-      const blob = await new Promise<Blob>((resolve) =>
-        canvas.toBlob((b) => resolve(b ?? new Blob()), format, quality / 100)
-      );
-      const stem = file.name.replace(/\.[^.]+$/, "");
-      nextResults.push({
-        name: `${stem}.${ext}`,
-        origSize: file.size,
-        newSize: blob.size,
-        width: w,
-        height: h,
-        blob,
-        url: URL.createObjectURL(blob),
-      });
+      if (failedNames.length > 0) {
+        setError({
+          title: "Skipped unreadable images",
+          reason: `Could not decode: ${failedNames.join(", ")}`,
+          action: "Ensure dropped files are valid browser-supported image files.",
+        });
+      }
+      setResults(nextResults);
+    } finally {
+      setBusy(false);
     }
-
-    setResults(nextResults);
-    setBusy(false);
   };
 
   const handleDownloadZip = async () => {
     const zip = new JSZip();
     for (const item of results) zip.file(item.name, item.blob);
     const blob = await zip.generateAsync({ type: "blob" });
-    const u = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = u;
-    a.download = "unikit-batch-images.zip";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(u), 1000);
+    downloadBlob(blob, "unikit-batch-images.zip");
   };
 
   return (
@@ -120,6 +145,8 @@ export default function BatchImagesEngine({ initialFiles }: ToolEngineProps) {
           ) : null}
         </div>
       </ToolActionBar>
+
+      <ToolErrorBanner error={error} onDismiss={() => setError(null)} />
 
       <Dropzone
         onFiles={(list) => setFiles((prev) => [...prev, ...list])}

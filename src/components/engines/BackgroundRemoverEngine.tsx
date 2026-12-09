@@ -68,10 +68,7 @@ export default function BackgroundRemoverEngine({ preset, initialFiles }: ToolEn
         <Dropzone onFiles={loadFiles} accept="image/*" title="Drop image, signature, or green-screen photo" subtitle="Removes background pixels cleanly into a transparent PNG alpha channel locally." badges={["Transparent PNG", "Offline"]} />
       ) : (
         <WorkbenchPane title="Transparent Alpha Preview">
-          <div
-            className="flex min-h-[340px] items-center justify-center p-4"
-            style={{ backgroundImage: "repeating-conic-gradient(#d8d4cb 0% 25%, #f4f0e8 0% 50%)", backgroundSize: "20px 20px" }}
-          >
+          <div className="checker flex min-h-[340px] items-center justify-center p-4">
             <canvas ref={canvasRef} className="max-h-[440px] max-w-full border border-[var(--edge)]" />
           </div>
         </WorkbenchPane>

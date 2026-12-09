@@ -1,19 +1,31 @@
 "use client";
 
 import { Download, Sparkles } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Dropzone, NumField, Slider, ToolActionBar, ToolPage, useSyncToolStatus } from "@/components/tool";
 import { WorkbenchPane } from "@/components/tool/WorkbenchPane";
 import { Button } from "@/components/ui/Button";
 import { createSamplePngFile, loadImageFile, type LoadedImageInfo } from "@/lib/hooks/useLoadedImage";
+import { useObjectUrl } from "@/lib/hooks/useObjectUrl";
 import { encodeAnimatedGif } from "@/lib/tools/gif-codec";
 
 export default function GifMakerEngine({ initialFiles }: { initialFiles?: File[] }) {
   const [frames, setFrames] = useState<LoadedImageInfo[]>([]);
+  const frameUrlsRef = useRef<string[]>([]);
   const [fps, setFps] = useState(4);
   const [maxWidth, setMaxWidth] = useState("420");
-  const [gifUrl, setGifUrl] = useState("");
+  const { url: gifUrl, setUrl: setGifUrl } = useObjectUrl();
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    frameUrlsRef.current = frames.map((f) => f.url);
+  }, [frames]);
+
+  useEffect(() => {
+    return () => {
+      for (const u of frameUrlsRef.current) URL.revokeObjectURL(u);
+    };
+  }, []);
 
   const addFiles = async (files: File[]) => {
     const next: LoadedImageInfo[] = [];
@@ -51,13 +63,15 @@ export default function GifMakerEngine({ initialFiles }: { initialFiles?: File[]
       };
     });
 
-    const bytes = encodeAnimatedGif(gifFrames, 0);
-    const copy = new Uint8Array(bytes.length);
-    copy.set(bytes);
-    const blob = new Blob([copy], { type: "image/gif" });
-    const url = URL.createObjectURL(blob);
-    setGifUrl(url);
-    setBusy(false);
+    try {
+      const bytes = encodeAnimatedGif(gifFrames, 0);
+      const copy = new Uint8Array(bytes.length);
+      copy.set(bytes);
+      const blob = new Blob([copy], { type: "image/gif" });
+      setGifUrl(URL.createObjectURL(blob));
+    } finally {
+      setBusy(false);
+    }
   };
 
   useSyncToolStatus(`${frames.length} frames · ${fps} FPS`, null, busy);

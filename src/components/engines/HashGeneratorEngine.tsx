@@ -12,10 +12,10 @@ import { Checkbox, SegmentedControl, type SegmentOption } from "@/components/ui/
 import { formatBytes } from "@/lib/file/clipboard";
 import type { ToolEngineProps } from "@/lib/registry/types";
 import {
-  computeAllHashes,
   computeHmacHex,
   type DigestResult,
 } from "@/lib/tools/hash";
+import { computeAllHashesAsync } from "@/lib/tools/dev-workers";
 
 const TAB_OPTIONS: readonly SegmentOption<"text" | "file">[] = [
   { value: "text", label: "Text" },
@@ -38,15 +38,21 @@ export default function HashGeneratorEngine({
 
   const [fileLabel, setFileLabel] = useState<string | null>(null);
   const [digests, setDigests] = useState<DigestResult | null>(null);
+  const [busy, setBusy] = useState(false);
 
   const hashFile = async (files: File[]) => {
     const file = files[0];
     if (!file) return;
     setTab("file");
+    setBusy(true);
     setFileLabel(`${file.name} (${formatBytes(file.size)})`);
-    const buf = new Uint8Array(await file.arrayBuffer());
-    const res = await computeAllHashes(buf);
-    if (res.ok) setDigests(res.data);
+    try {
+      const buf = new Uint8Array(await file.arrayBuffer());
+      const res = await computeAllHashesAsync(buf);
+      if (res.ok) setDigests(res.data);
+    } finally {
+      setBusy(false);
+    }
   };
 
   useEffect(() => {
@@ -67,7 +73,7 @@ export default function HashGeneratorEngine({
         return;
       }
       const bytes = new TextEncoder().encode(text);
-      const res = await computeAllHashes(bytes);
+      const res = await computeAllHashesAsync(bytes);
       if (!active) return;
       if (res.ok) setDigests(res.data);
       if (hmacKey) {
@@ -165,6 +171,7 @@ export default function HashGeneratorEngine({
         setDigests(null);
       }}
       copyValue={rows.map((r) => `${r.id}: ${r.value}`).join("\n")}
+      busy={busy}
       statusText={digests ? `Computed ${rows.length} digests (${formatBytes(digests.byteLength)})` : "Ready"}
     >
       <div className="space-y-2.5">

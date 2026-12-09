@@ -7,6 +7,7 @@ import { CopyButton, Textarea, ToolActionBar, ToolPage, useSyncToolStatus } from
 import { WorkbenchPane } from "@/components/tool/WorkbenchPane";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Toggle";
+import { downloadText } from "@/lib/file/clipboard";
 import type { ToolEngineProps } from "@/lib/registry/types";
 
 const PRESETS = [
@@ -39,6 +40,19 @@ function renderLatexToHtml(tex: string): string {
   return DOMPurify.sanitize(html, { USE_PROFILES: { html: true } });
 }
 
+function texToUnicodeMath(tex: string): string {
+  let out = tex;
+  for (let pass = 0; pass < 3; pass += 1) {
+    out = out.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "($1)/($2)");
+    out = out.replace(/\\sqrt\{([^{}]+)\}/g, "√($1)");
+  }
+  out = out.replace(/\^\{([^{}]+)\}/g, "^$1").replace(/_\{([^{}]+)\}/g, "_$1");
+  for (const [k, v] of Object.entries(SYMBOLS)) {
+    out = out.split(k).join(v);
+  }
+  return out.replace(/[<>&"]/g, "");
+}
+
 export default function LatexEditorEngine({ initialText }: ToolEngineProps) {
   const [tex, setTex] = useState<string>(() => initialText ?? PRESETS[0]!.tex);
   const renderedHtml = useMemo(() => renderLatexToHtml(tex), [tex]);
@@ -46,14 +60,9 @@ export default function LatexEditorEngine({ initialText }: ToolEngineProps) {
   useSyncToolStatus(`${tex.length} TeX chars`, null, false);
 
   const handleExportSvg = () => {
-    const plain = tex.replace(/[<>&"]/g, "");
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="760" height="160"><rect width="760" height="160" rx="12" fill="#fffdf8" stroke="#161513" stroke-width="2"/><text x="50%" y="54%" text-anchor="middle" font-family="serif" font-size="24" fill="#161513">${plain}</text></svg>`;
-    const u = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
-    const a = document.createElement("a");
-    a.href = u;
-    a.download = "formula.svg";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(u), 1000);
+    const mathText = texToUnicodeMath(tex);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="760" height="160"><rect width="760" height="160" rx="12" fill="#fffdf8" stroke="#161513" stroke-width="2"/><text x="50%" y="54%" text-anchor="middle" font-family="Georgia, serif" font-size="24" fill="#161513">${mathText}</text></svg>`;
+    downloadText(svg, "formula.svg", "image/svg+xml;charset=utf-8");
   };
 
   return (

@@ -2,12 +2,27 @@
 
 import { Download, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Checkbox, Dropzone, NumField, Select, ToolActionBar, ToolPage, useSyncToolStatus } from "@/components/tool";
+import { Checkbox, Dropzone, NumField, Select, ToolActionBar, ToolErrorBanner, ToolPage, useSyncToolStatus, type ToolError } from "@/components/tool";
 import { Button } from "@/components/ui/Button";
+import { useObjectUrl } from "@/lib/hooks/useObjectUrl";
 import type { ToolEngineProps } from "@/lib/registry/types";
 
+function pickSupportedVideoMime(): string | null {
+  if (typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function") {
+    return null;
+  }
+  const candidates = [
+    "video/webm;codecs=vp9,opus",
+    "video/webm;codecs=vp8,opus",
+    "video/webm",
+    "video/mp4",
+  ];
+  return candidates.find((m) => MediaRecorder.isTypeSupported(m)) ?? "";
+}
+
 export default function VideoEditorEngine({ preset, initialFiles }: ToolEngineProps) {
-  const [videoUrl, setVideoUrl] = useState("");
+  const { url: videoUrl, setUrl: setVideoUrl } = useObjectUrl();
+  const { url: outUrl, setUrl: setOutUrl, clearUrl: clearOutUrl } = useObjectUrl();
   const [duration, setDuration] = useState(0);
   const [startSec, setStartSec] = useState("0");
   const [endSec, setEndSec] = useState("5");
@@ -15,63 +30,118 @@ export default function VideoEditorEngine({ preset, initialFiles }: ToolEnginePr
   const [mute, setMute] = useState(() => preset?.focus === "trim");
   const [speed, setSpeed] = useState("1");
   const [rendering, setRendering] = useState(false);
-  const [outUrl, setOutUrl] = useState("");
+  const [outExt, setOutExt] = useState<"webm" | "mp4">("webm");
+  const [error, setError] = useState<ToolError | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const f = initialFiles?.[0];
     if (f) setVideoUrl(URL.createObjectURL(f));
-  }, [initialFiles]);
+  }, [initialFiles, setVideoUrl]);
 
   const handleExport = async () => {
     const v = videoRef.current;
     if (!v || !v.videoWidth) return;
+    const supportedMime = pickSupportedVideoMime();
+    if (supportedMime === null) {
+      setError({
+        title: "MediaRecorder unavailable",
+        reason: "This browser does not support video MediaRecorder encoding.",
+        action: "Try a modern Chromium, Firefox, or Safari 14.1+ browser.",
+      });
+      return;
+    }
+
+    setError(null);
     setRendering(true);
-    setOutUrl("");
+    clearOutUrl();
 
-    const s = Math.max(0, Number(startSec) || 0);
-    const e = Math.max(s + 0.2, Math.min(duration || 10, Number(endSec) || duration || 5));
-    const swapped = rotateDeg % 180 !== 0;
-    const canvas = document.createElement("canvas");
-    canvas.width = swapped ? v.videoHeight : v.videoWidth;
-    canvas.height = swapped ? v.videoWidth : v.videoHeight;
-    const ctx = canvas.getContext("2d")!;
+    let audioCtx: AudioContext | null = null;
+    let drawTimer: ReturnType<typeof setInterval> | null = null;
 
-    const stream = canvas.captureStream(24);
-    const chunks: BlobPart[] = [];
-    const rec = new MediaRecorder(stream, { mimeType: "video/webm" });
-    rec.ondataavailable = (ev) => {
-      if (ev.data.size > 0) chunks.push(ev.data);
-    };
-    rec.onstop = () => {
-      setOutUrl(URL.createObjectURL(new Blob(chunks, { type: "video/webm" })));
-      setRendering(false);
-    };
+    try {
+      const s = Math.max(0, Number(startSec) || 0);
+      const e = Math.max(s + 0.2, Math.min(duration || 10, Number(endSec) || duration || 5));
+      const swapped = rotateDeg % 180 !== 0;
+      const canvas = document.createElement("canvas");
+      canvas.width = swapped ? v.videoHeight : v.videoWidth;
+      canvas.height = swapped ? v.videoWidth : v.videoHeight;
+      const ctx = canvas.getContext("2d")!;
 
-    v.muted = mute;
-    v.playbackRate = Math.max(0.5, Math.min(2, Number(speed) || 1));
-    v.currentTime = s;
-    await new Promise((r) => { v.onseeked = () => r(null); });
-    rec.start();
-    void v.play();
-
-    const drawLoop = () => {
-      if (v.currentTime >= e || v.ended || v.paused) {
-        v.pause();
-        rec.stop();
-        return;
+      const stream = canvas.captureStream(24);
+      if (!mute && typeof AudioContext !== "undefined") {
+        try {
+          audioCtx = new AudioContext();
+          const source = audioCtx.createMediaElementSource(v);
+          const dest = audioCtx.createMediaStreamDestination();
+          source.connect(dest);
+          dest.stream.getAudioTracks().forEach((track) => stream.addTrack(track));
+        } catch {
+          // Element may already be attached or audio unavailable; continue with video stream.
+        }
       }
-      ctx.save();
-      ctx.translate(canvas.width / 2, canvas.height / 2);
-      ctx.rotate((rotateDeg * Math.PI) / 180);
-      ctx.drawImage(v, -v.videoWidth / 2, -v.videoHeight / 2);
-      ctx.restore();
-      requestAnimationFrame(drawLoop);
-    };
-    requestAnimationFrame(drawLoop);
+
+      const chunks: BlobPart[] = [];
+      const rec = supportedMime
+        ? new MediaRecorder(stream, { mimeType: supportedMime })
+        : new MediaRecorder(stream);
+      const resolvedMime = rec.mimeType || supportedMime || "video/webm";
+      setOutExt(resolvedMime.includes("mp4") ? "mp4" : "webm");
+
+      rec.ondataavailable = (ev) => {
+        if (ev.data.size > 0) chunks.push(ev.data);
+      };
+      const stoppedPromise = new Promise<void>((resolve) => {
+        rec.onstop = () => {
+          setOutUrl(URL.createObjectURL(new Blob(chunks, { type: resolvedMime })));
+          resolve();
+        };
+      });
+
+      v.muted = mute;
+      v.playbackRate = Math.max(0.5, Math.min(2, Number(speed) || 1));
+      v.currentTime = s;
+      await new Promise<void>((resolve) => {
+        const onSeeked = () => {
+          v.removeEventListener("seeked", onSeeked);
+          resolve();
+        };
+        v.addEventListener("seeked", onSeeked);
+      });
+
+      rec.start();
+      await v.play();
+
+      const drawFrame = () => {
+        if (v.currentTime >= e || v.ended) {
+          if (drawTimer) clearInterval(drawTimer);
+          v.pause();
+          if (rec.state !== "inactive") rec.stop();
+          return;
+        }
+        ctx.save();
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.rotate((rotateDeg * Math.PI) / 180);
+        ctx.drawImage(v, -v.videoWidth / 2, -v.videoHeight / 2);
+        ctx.restore();
+      };
+
+      drawTimer = setInterval(drawFrame, 42);
+      await stoppedPromise;
+    } catch (err) {
+      setError({
+        title: "Video export failed",
+        reason: err instanceof Error ? err.message : "Could not record edited clip.",
+        action: "Try muting audio or converting a shorter clip.",
+      });
+    } finally {
+      if (drawTimer) clearInterval(drawTimer);
+      await audioCtx?.close().catch(() => undefined);
+      setRendering(false);
+    }
   };
 
-  useSyncToolStatus(rendering ? "Recording edited WebM…" : duration ? `Duration ${duration.toFixed(1)}s` : "Drop video", null, rendering);
+  useSyncToolStatus(rendering ? "Recording edited video…" : duration ? `Duration ${duration.toFixed(1)}s` : "Drop video", error, rendering);
 
   return (
     <ToolPage wide>
@@ -95,18 +165,20 @@ export default function VideoEditorEngine({ preset, initialFiles }: ToolEnginePr
         </div>
         <div className="flex items-center gap-2">
           <Button size="sm" variant="primary" disabled={!videoUrl || rendering} onClick={() => void handleExport()}>
-            <Play className="h-3.5 w-3.5" /> {rendering ? "Exporting…" : "Render WebM"}
+            <Play className="h-3.5 w-3.5" /> {rendering ? "Exporting…" : "Render Video"}
           </Button>
           {outUrl ? (
-            <a href={outUrl} download="edited-video.webm" className="press inline-flex h-8 items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--mint)] px-3 text-[12.5px] font-bold text-[var(--on-cat)] no-underline">
-              <Download className="h-3.5 w-3.5" /> Download .WebM
+            <a href={outUrl} download={`edited-video.${outExt}`} className="press inline-flex h-8 items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--mint)] px-3 text-[12.5px] font-bold text-[var(--on-cat)] no-underline">
+              <Download className="h-3.5 w-3.5" /> Download .{outExt.toUpperCase()}
             </a>
           ) : null}
         </div>
       </ToolActionBar>
 
+      <ToolErrorBanner error={error} onDismiss={() => setError(null)} />
+
       {!videoUrl ? (
-        <Dropzone onFiles={(list) => { if (list[0]) setVideoUrl(URL.createObjectURL(list[0])); }} accept="video/*" title="Drop an MP4/WebM video to trim, rotate, mute, or change speed locally" badges={["WebM Export", "Canvas Stream"]} />
+        <Dropzone onFiles={(list) => { if (list[0]) setVideoUrl(URL.createObjectURL(list[0])); }} accept="video/*" title="Drop an MP4/WebM video to trim, rotate, mute, or change speed locally" badges={["WebM / MP4", "Canvas Stream"]} />
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <video

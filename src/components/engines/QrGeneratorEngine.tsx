@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CopyButton, Input, Select, SegmentedControl, Textarea, ToolActionBar, ToolPage, useSyncToolStatus } from "@/components/tool";
 import { WorkbenchPane } from "@/components/tool/WorkbenchPane";
 import { Button } from "@/components/ui/Button";
+import { downloadText } from "@/lib/file/clipboard";
 import type { ToolEngineProps } from "@/lib/registry/types";
 
 export default function QrGeneratorEngine({ preset, initialText }: ToolEngineProps) {
@@ -47,12 +48,12 @@ export default function QrGeneratorEngine({ preset, initialText }: ToolEnginePro
   useSyncToolStatus(`QR ready (${payload.length} chars)`, null, false);
 
   const downloadFile = (content: string, filename: string, isDataUrl = false) => {
-    const a = document.createElement("a");
-    if (isDataUrl) {
-      a.href = content;
-    } else {
-      a.href = URL.createObjectURL(new Blob([content], { type: "image/svg+xml" }));
+    if (!isDataUrl) {
+      downloadText(content, filename, "image/svg+xml;charset=utf-8");
+      return;
     }
+    const a = document.createElement("a");
+    a.href = content;
     a.download = filename;
     a.click();
   };

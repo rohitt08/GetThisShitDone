@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Dropzone, InspectorMetricGrid, InspectorSection, InspectorValidatorLayout } from "@/components/tool";
 import { formatBytes } from "@/lib/file/clipboard";
 import type { ToolEngineProps } from "@/lib/registry/types";
-import { computeAllHashes } from "@/lib/tools/hash";
+import { computeAllHashesAsync } from "@/lib/tools/dev-workers";
 
 interface DupGroup {
   sha256: string;
@@ -20,21 +20,24 @@ export default function DuplicateFilesEngine({ initialFiles }: ToolEngineProps) 
 
   const scanFiles = async (files: File[]) => {
     setBusy(true);
-    const byHash = new Map<string, DupGroup>();
-    for (const f of files) {
-      const buf = new Uint8Array(await f.arrayBuffer());
-      const h = await computeAllHashes(buf);
-      const sha = h.ok ? h.data.sha256 : `${f.size}-${f.name}`;
-      const existing = byHash.get(sha);
-      if (existing) existing.names.push(f.name);
-      else byHash.set(sha, { sha256: sha, size: f.size, names: [f.name] });
+    try {
+      const byHash = new Map<string, DupGroup>();
+      for (const f of files) {
+        const buf = new Uint8Array(await f.arrayBuffer());
+        const h = await computeAllHashesAsync(buf);
+        const sha = h.ok ? h.data.sha256 : `${f.size}-${f.name}`;
+        const existing = byHash.get(sha);
+        if (existing) existing.names.push(f.name);
+        else byHash.set(sha, { sha256: sha, size: f.size, names: [f.name] });
+      }
+      const dups = Array.from(byHash.values()).filter((g) => g.names.length > 1);
+      const wasted = dups.reduce((s, g) => s + g.size * (g.names.length - 1), 0);
+      setTotalScanned(files.length);
+      setGroups(dups);
+      setWastedBytes(wasted);
+    } finally {
+      setBusy(false);
     }
-    const dups = Array.from(byHash.values()).filter((g) => g.names.length > 1);
-    const wasted = dups.reduce((s, g) => s + g.size * (g.names.length - 1), 0);
-    setTotalScanned(files.length);
-    setGroups(dups);
-    setWastedBytes(wasted);
-    setBusy(false);
   };
 
   useEffect(() => {

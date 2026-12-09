@@ -5,8 +5,44 @@ import { useEffect, useRef, useState } from "react";
 import { Dropzone, Slider, ToolActionBar, ToolErrorBanner, ToolPage, useSyncToolStatus } from "@/components/tool";
 import { WorkbenchPane } from "@/components/tool/WorkbenchPane";
 import { Button } from "@/components/ui/Button";
+import { downloadBlob } from "@/lib/file/clipboard";
 import { createSamplePngFile, useLoadedImage } from "@/lib/hooks/useLoadedImage";
 import type { ToolEngineProps } from "@/lib/registry/types";
+
+function applyFallbackColorMatrix(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  brightnessPct: number,
+  contrastPct: number,
+  saturatePct: number
+) {
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const d = imgData.data;
+  const bMul = brightnessPct / 100;
+  const cMul = contrastPct / 100;
+  const sMul = saturatePct / 100;
+
+  for (let i = 0; i < d.length; i += 4) {
+    let r = d[i]! * bMul;
+    let g = d[i + 1]! * bMul;
+    let b = d[i + 2]! * bMul;
+
+    r = (r - 128) * cMul + 128;
+    g = (g - 128) * cMul + 128;
+    b = (b - 128) * cMul + 128;
+
+    const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    r = luma + (r - luma) * sMul;
+    g = luma + (g - luma) * sMul;
+    b = luma + (b - luma) * sMul;
+
+    d[i] = Math.max(0, Math.min(255, Math.round(r)));
+    d[i + 1] = Math.max(0, Math.min(255, Math.round(g)));
+    d[i + 2] = Math.max(0, Math.min(255, Math.round(b)));
+  }
+  ctx.putImageData(imgData, 0, 0);
+}
 
 export default function PhotoEditorEngine({ initialFiles }: ToolEngineProps) {
   const { image, error, loadFiles, clear } = useLoadedImage(initialFiles);
@@ -25,26 +61,38 @@ export default function PhotoEditorEngine({ initialFiles }: ToolEngineProps) {
 
   useEffect(() => {
     if (!image || !canvasRef.current) return;
-    const el = image.element;
-    const sx = Math.round((image.width * cropX) / 100);
-    const sy = Math.round((image.height * cropY) / 100);
-    const sw = Math.max(1, Math.round((image.width * cropW) / 100));
-    const sh = Math.max(1, Math.round((image.height * cropH) / 100));
+    const rafId = requestAnimationFrame(() => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const el = image.element;
+      const sx = Math.round((image.width * cropX) / 100);
+      const sy = Math.round((image.height * cropY) / 100);
+      const sw = Math.max(1, Math.round((image.width * cropW) / 100));
+      const sh = Math.max(1, Math.round((image.height * cropH) / 100));
 
-    const swapped = rotation % 180 !== 0;
-    const cw = swapped ? sh : sw;
-    const ch = swapped ? sw : sh;
-    const canvas = canvasRef.current;
-    canvas.width = cw;
-    canvas.height = ch;
-    const ctx = canvas.getContext("2d")!;
-    ctx.save();
-    ctx.filter = `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturate}%) blur(${blur}px)`;
-    ctx.translate(cw / 2, ch / 2);
-    ctx.rotate((rotation * Math.PI) / 180);
-    ctx.scale(flipH ? -1 : 1, flipV ? -1 : 1);
-    ctx.drawImage(el, sx, sy, sw, sh, -sw / 2, -sh / 2, sw, sh);
-    ctx.restore();
+      const swapped = rotation % 180 !== 0;
+      const cw = swapped ? sh : sw;
+      const ch = swapped ? sw : sh;
+      canvas.width = cw;
+      canvas.height = ch;
+      const ctx = canvas.getContext("2d")!;
+      const supportsFilter = "filter" in ctx;
+
+      ctx.save();
+      if (supportsFilter) {
+        ctx.filter = `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturate}%) blur(${blur}px)`;
+      }
+      ctx.translate(cw / 2, ch / 2);
+      ctx.rotate((rotation * Math.PI) / 180);
+      ctx.scale(flipH ? -1 : 1, flipV ? -1 : 1);
+      ctx.drawImage(el, sx, sy, sw, sh, -sw / 2, -sh / 2, sw, sh);
+      ctx.restore();
+
+      if (!supportsFilter && (brightness !== 100 || contrast !== 100 || saturate !== 100)) {
+        applyFallbackColorMatrix(ctx, cw, ch, brightness, contrast, saturate);
+      }
+    });
+    return () => cancelAnimationFrame(rafId);
   }, [blur, brightness, contrast, cropH, cropW, cropX, cropY, flipH, flipV, image, rotation, saturate]);
 
   useSyncToolStatus(image ? `${image.width}×${image.height} · ${rotation}°` : "Drop image to edit", error, false);
@@ -53,13 +101,7 @@ export default function PhotoEditorEngine({ initialFiles }: ToolEngineProps) {
     const canvas = canvasRef.current;
     if (!canvas) return;
     canvas.toBlob((blob) => {
-      if (!blob) return;
-      const u = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = u;
-      a.download = "edited-photo.png";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(u), 1000);
+      if (blob) downloadBlob(blob, "edited-photo.png");
     }, "image/png");
   };
 

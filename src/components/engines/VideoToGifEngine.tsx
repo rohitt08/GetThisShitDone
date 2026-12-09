@@ -5,19 +5,20 @@ import { useEffect, useRef, useState } from "react";
 import { Dropzone, NumField, Slider, ToolActionBar, ToolPage, useSyncToolStatus } from "@/components/tool";
 import { WorkbenchPane } from "@/components/tool/WorkbenchPane";
 import { Button } from "@/components/ui/Button";
+import { useObjectUrl } from "@/lib/hooks/useObjectUrl";
 import { encodeAnimatedGif, type GifFrameInput } from "@/lib/tools/gif-codec";
 
 export default function VideoToGifEngine({ initialFiles }: { initialFiles?: File[] }) {
-  const [videoUrl, setVideoUrl] = useState("");
+  const { url: videoUrl, setUrl: setVideoUrl } = useObjectUrl();
   const [fps, setFps] = useState(6);
   const [maxDurationSec, setMaxDurationSec] = useState("4");
   const [busy, setBusy] = useState(false);
-  const [gifUrl, setGifUrl] = useState("");
+  const { url: gifUrl, setUrl: setGifUrl } = useObjectUrl();
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     if (initialFiles?.[0]) setVideoUrl(URL.createObjectURL(initialFiles[0]));
-  }, [initialFiles]);
+  }, [initialFiles, setVideoUrl]);
 
   const convertToGif = async () => {
     const v = videoRef.current;
@@ -31,23 +32,32 @@ export default function VideoToGifEngine({ initialFiles }: { initialFiles?: File
     canvas.height = h;
     const ctx = canvas.getContext("2d")!;
 
-    const totalSec = Math.min(v.duration || 3, Math.max(0.5, Number(maxDurationSec) || 4));
-    const totalFrames = Math.min(36, Math.max(2, Math.round(totalSec * fps)));
-    const delayMs = Math.round(1000 / fps);
-    const gifFrames: GifFrameInput[] = [];
+    try {
+      const totalSec = Math.min(v.duration || 3, Math.max(0.5, Number(maxDurationSec) || 4));
+      const totalFrames = Math.min(36, Math.max(2, Math.round(totalSec * fps)));
+      const delayMs = Math.round(1000 / fps);
+      const gifFrames: GifFrameInput[] = [];
 
-    for (let i = 0; i < totalFrames; i++) {
-      v.currentTime = (i / totalFrames) * totalSec;
-      await new Promise((res) => { v.onseeked = () => res(null); });
-      ctx.drawImage(v, 0, 0, w, h);
-      gifFrames.push({ width: w, height: h, rgba: ctx.getImageData(0, 0, w, h).data, delayMs });
+      for (let i = 0; i < totalFrames; i++) {
+        v.currentTime = (i / totalFrames) * totalSec;
+        await new Promise<void>((res) => {
+          const onSeeked = () => {
+            v.removeEventListener("seeked", onSeeked);
+            res();
+          };
+          v.addEventListener("seeked", onSeeked);
+        });
+        ctx.drawImage(v, 0, 0, w, h);
+        gifFrames.push({ width: w, height: h, rgba: ctx.getImageData(0, 0, w, h).data, delayMs });
+      }
+
+      const bytes = encodeAnimatedGif(gifFrames, 0);
+      const copy = new Uint8Array(bytes.length);
+      copy.set(bytes);
+      setGifUrl(URL.createObjectURL(new Blob([copy], { type: "image/gif" })));
+    } finally {
+      setBusy(false);
     }
-
-    const bytes = encodeAnimatedGif(gifFrames, 0);
-    const copy = new Uint8Array(bytes.length);
-    copy.set(bytes);
-    setGifUrl(URL.createObjectURL(new Blob([copy], { type: "image/gif" })));
-    setBusy(false);
   };
 
   useSyncToolStatus(busy ? "Encoding GIF frames…" : "Ready for GIF export", null, busy);

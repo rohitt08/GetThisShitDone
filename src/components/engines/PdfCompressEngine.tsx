@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Download, FilePlus2, Minimize2 } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
 import { Button, Dropzone, InspectorMetricGrid, Select, ToolActionBar, ToolErrorBanner, ToolPage, type ToolError } from "@/components/tool";
+import { useObjectUrl } from "@/lib/hooks/useObjectUrl";
 import { bytesToObjectUrl, canvasToBytes, createSamplePdfBytes, openPdfJsDoc, renderPdfPageToCanvas } from "@/lib/tools/pdf-shared";
 import { formatBytes } from "@/lib/utils/format";
 
@@ -14,7 +15,7 @@ export default function PdfCompressEngine() {
   const [fileName, setFileName] = useState("");
   const [srcSize, setSrcSize] = useState(0);
   const [outSize, setOutSize] = useState(0);
-  const [outUrl, setOutUrl] = useState<string | null>(null);
+  const { url: outUrl, setUrl: setOutUrl } = useObjectUrl();
   const [pageCount, setPageCount] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ToolError | null>(null);
@@ -34,7 +35,7 @@ export default function PdfCompressEngine() {
         setPageCount(doc.getPageCount());
         const saved = await doc.save({ useObjectStreams: true });
         setOutSize(saved.byteLength);
-        setOutUrl((prev) => { if (prev) URL.revokeObjectURL(prev); return bytesToObjectUrl(saved, "application/pdf"); });
+        setOutUrl(bytesToObjectUrl(saved, "application/pdf"));
         setBusy(false);
         return;
       }
@@ -60,7 +61,7 @@ export default function PdfCompressEngine() {
       }
       const saved = await outDoc.save({ useObjectStreams: true });
       setOutSize(saved.byteLength);
-      setOutUrl((prev) => { if (prev) URL.revokeObjectURL(prev); return bytesToObjectUrl(saved, "application/pdf"); });
+      setOutUrl(bytesToObjectUrl(saved, "application/pdf"));
     } catch (err) {
       setError({ title: "Compression failed", reason: err instanceof Error ? err.message : "Could not optimize PDF.", action: "Drop an unencrypted PDF." });
     } finally {
@@ -99,6 +100,11 @@ export default function PdfCompressEngine() {
       </ToolActionBar>
 
       <ToolErrorBanner error={error} />
+      {level !== "deflate" ? (
+        <p className="rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2 text-[12px] text-[var(--ink-2)]">
+          Selected preset rasterizes pages to compressed JPEG images (use <strong>Lossless Object Stream Repack</strong> to preserve selectable text).
+        </p>
+      ) : null}
       <Dropzone onFiles={(f) => { if (f[0]) void compressFile(f[0]); }} accept="application/pdf,.pdf" title={fileName || "Drop a PDF file to compress images, strip bloat, and shrink size offline"} badges={["No Uploads", "Lossless / Raster"]} />
 
       {busy ? <p className="font-mono text-[12.5px] text-[var(--ink-3)]"><Minimize2 className="mr-1.5 inline h-4 w-4" /> Optimizing PDF streams...</p> : null}

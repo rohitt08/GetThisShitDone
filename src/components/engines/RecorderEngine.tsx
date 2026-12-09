@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { SegmentedControl, ToolActionBar, ToolErrorBanner, ToolPage, useSyncToolStatus } from "@/components/tool";
 import { WorkbenchPane } from "@/components/tool/WorkbenchPane";
 import { Button } from "@/components/ui/Button";
+import { useObjectUrl } from "@/lib/hooks/useObjectUrl";
 import type { ToolEngineProps, ToolErrorDetail } from "@/lib/registry/types";
 
 type RecMode = "screen" | "webcam" | "voice" | "photo";
@@ -17,7 +18,8 @@ export default function RecorderEngine({ preset }: ToolEngineProps) {
 
   const [mode, setMode] = useState<RecMode>(initMode);
   const [recording, setRecording] = useState(false);
-  const [outUrl, setOutUrl] = useState("");
+  const { url: outUrl, setUrl: setOutUrl, clearUrl: clearOutUrl } = useObjectUrl();
+  const [outExt, setOutExt] = useState("webm");
   const [error, setError] = useState<ToolErrorDetail | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -33,7 +35,7 @@ export default function RecorderEngine({ preset }: ToolEngineProps) {
 
   const startCapture = async () => {
     setError(null);
-    setOutUrl("");
+    clearOutUrl();
     try {
       const stream =
         mode === "screen"
@@ -59,7 +61,9 @@ export default function RecorderEngine({ preset }: ToolEngineProps) {
         if (ev.data.size > 0) chunks.push(ev.data);
       };
       rec.onstop = () => {
-        const mime = mode === "voice" ? "audio/webm" : "video/webm";
+        const defaultMime = mode === "voice" ? "audio/webm" : "video/webm";
+        const mime = rec.mimeType || defaultMime;
+        setOutExt(mime.includes("mp4") ? "mp4" : mime.includes("ogg") ? "ogg" : "webm");
         const blob = new Blob(chunks, { type: mime });
         setOutUrl(URL.createObjectURL(blob));
         stopTracks();
@@ -121,7 +125,7 @@ export default function RecorderEngine({ preset }: ToolEngineProps) {
             </Button>
           )}
           {outUrl ? (
-            <a href={outUrl} download={mode === "photo" ? "snapshot.png" : `${mode}-recording.webm`} className="press inline-flex h-8 items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--mint)] px-3 text-[12.5px] font-bold text-[var(--on-cat)] no-underline">
+            <a href={outUrl} download={mode === "photo" ? "snapshot.png" : `${mode}-recording.${outExt}`} className="press inline-flex h-8 items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--mint)] px-3 text-[12.5px] font-bold text-[var(--on-cat)] no-underline">
               <Download className="h-3.5 w-3.5" /> Download
             </a>
           ) : null}
@@ -132,7 +136,7 @@ export default function RecorderEngine({ preset }: ToolEngineProps) {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <WorkbenchPane title="Live Capture Monitor">
-          <video ref={videoRef} muted playsInline className="min-h-[240px] w-full bg-[#161513]" />
+          <video ref={videoRef} muted playsInline className="min-h-[240px] w-full bg-[var(--ink)]" />
         </WorkbenchPane>
         <WorkbenchPane title="Captured Output">
           <div className="flex min-h-[240px] items-center justify-center p-4">

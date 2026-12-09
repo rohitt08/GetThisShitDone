@@ -1,10 +1,12 @@
 import { utf8ByteLength } from "@/lib/file/clipboard";
 import type { ToolResult } from "@/lib/registry/types";
 import { computeDiff, type DiffMode, type DiffResult } from "@/lib/tools/diff";
+import { computeAllHashes, type DigestResult } from "@/lib/tools/hash";
 import { runRegexMatch, type RegexRunResult } from "@/lib/tools/regex";
 import { formatSql, type SqlFormatOptions } from "@/lib/tools/sql-formatter";
 import { createWorkerClient } from "@/workers/createWorkerClient";
 import type { DiffWorkerSpec } from "@/workers/diff.worker";
+import type { HashWorkerSpec } from "@/workers/hash.worker";
 import type { RegexWorkerSpec } from "@/workers/regex.worker";
 import type { SqlWorkerSpec } from "@/workers/sql.worker";
 
@@ -13,6 +15,7 @@ const OFFLOAD_BYTES = 50 * 1024;
 let sqlClient: ReturnType<typeof createWorkerClient<SqlWorkerSpec>> | null = null;
 let regexClient: ReturnType<typeof createWorkerClient<RegexWorkerSpec>> | null = null;
 let diffClient: ReturnType<typeof createWorkerClient<DiffWorkerSpec>> | null = null;
+let hashClient: ReturnType<typeof createWorkerClient<HashWorkerSpec>> | null = null;
 
 export async function formatSqlAsync(
   sql: string,
@@ -61,4 +64,19 @@ export async function computeDiffAsync(
     () => new Worker(new URL("../../workers/diff.worker.ts", import.meta.url), { type: "module" })
   );
   return diffClient.call("diff", { left, right, ...options }, { signal, timeoutMs: 10000 });
+}
+
+export async function computeAllHashesAsync(
+  bytes: Uint8Array,
+  signal?: AbortSignal
+): Promise<ToolResult<DigestResult>> {
+  if (typeof Worker === "undefined" || bytes.byteLength < OFFLOAD_BYTES) {
+    return computeAllHashes(bytes);
+  }
+  hashClient ??= createWorkerClient<HashWorkerSpec>(
+    () => new Worker(new URL("../../workers/hash.worker.ts", import.meta.url), { type: "module" })
+  );
+  const copy = new Uint8Array(new ArrayBuffer(bytes.byteLength));
+  copy.set(bytes);
+  return hashClient.call("digest", { buffer: copy.buffer }, { signal, timeoutMs: 20000 });
 }

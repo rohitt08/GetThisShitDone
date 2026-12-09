@@ -1,10 +1,11 @@
 "use client";
 
 import { Download, Sparkles } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Dropzone, NumField, Textarea, ToolActionBar, ToolPage, useSyncToolStatus } from "@/components/tool";
 import { WorkbenchPane } from "@/components/tool/WorkbenchPane";
 import { Button } from "@/components/ui/Button";
+import { useObjectUrl } from "@/lib/hooks/useObjectUrl";
 import type { ToolEngineProps } from "@/lib/registry/types";
 
 interface SpriteFrame {
@@ -16,10 +17,21 @@ interface SpriteFrame {
 
 export default function SpriteSheetEngine({ initialFiles }: ToolEngineProps) {
   const [frames, setFrames] = useState<SpriteFrame[]>([]);
+  const frameUrlsRef = useRef<string[]>([]);
   const [cols, setCols] = useState("4");
   const [padding, setPadding] = useState("4");
-  const [sheetUrl, setSheetUrl] = useState<string | null>(null);
+  const { url: sheetUrl, setUrl: setSheetUrl, clearUrl: clearSheetUrl } = useObjectUrl();
   const [cssOut, setCssOut] = useState("");
+
+  useEffect(() => {
+    frameUrlsRef.current = frames.map((f) => f.url).filter((u) => u.startsWith("blob:"));
+  }, [frames]);
+
+  useEffect(() => {
+    return () => {
+      for (const u of frameUrlsRef.current) URL.revokeObjectURL(u);
+    };
+  }, []);
 
   const addFiles = async (files: File[]) => {
     const loaded: SpriteFrame[] = [];
@@ -57,7 +69,7 @@ export default function SpriteSheetEngine({ initialFiles }: ToolEngineProps) {
 
   useEffect(() => {
     if (frames.length === 0) {
-      setSheetUrl(null);
+      clearSheetUrl();
       setCssOut("");
       return;
     }
@@ -105,7 +117,7 @@ export default function SpriteSheetEngine({ initialFiles }: ToolEngineProps) {
     return () => {
       active = false;
     };
-  }, [cols, frames, padding]);
+  }, [clearSheetUrl, cols, frames, padding, setSheetUrl]);
 
   useSyncToolStatus(`${frames.length} sprites loaded`, null, false);
 
@@ -121,7 +133,10 @@ export default function SpriteSheetEngine({ initialFiles }: ToolEngineProps) {
             <Sparkles className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
             Sample Sprites
           </Button>
-          <Button size="sm" variant="ghost" onClick={() => setFrames([])} disabled={frames.length === 0}>
+          <Button size="sm" variant="ghost" onClick={() => {
+            for (const u of frameUrlsRef.current) URL.revokeObjectURL(u);
+            setFrames([]);
+          }} disabled={frames.length === 0}>
             Clear
           </Button>
           {sheetUrl ? (

@@ -1,7 +1,7 @@
 import type { FileKind } from "@/lib/registry/types";
 
 export interface SignatureMatch {
-  kind: Exclude<FileKind, "unknown" | "any">;
+  kind: Exclude<FileKind, "any">;
   format: string;
 }
 
@@ -10,7 +10,7 @@ export interface DetectedFile {
   name: string;
   size: number;
   type: string;
-  kind: Exclude<FileKind, "unknown" | "any">;
+  kind: Exclude<FileKind, "any">;
   format: string;
   textPreview?: string;
 }
@@ -103,7 +103,10 @@ function looksLikeCsv(text: string): "csv" | "tsv" | null {
   return null;
 }
 
-export function classifyText(text: string, filenameOrExt = ""): SignatureMatch {
+export function classifyText(
+  text: string,
+  filenameOrExt = ""
+): { kind: Exclude<FileKind, "unknown" | "any">; format: string } {
   const ext = filenameOrExt.includes(".")
     ? getExt(filenameOrExt)
     : filenameOrExt.toLowerCase();
@@ -282,12 +285,15 @@ export function sniffSignature(
   if (startsWithBytes(bytes, [0x00, 0x01, 0x00, 0x00, 0x00])) {
     return { kind: "font", format: "ttf" };
   }
-  // ZIP
+  // ZIP & OOXML containers
   if (
     startsWithBytes(bytes, [0x50, 0x4b, 0x03, 0x04]) ||
     startsWithBytes(bytes, [0x50, 0x4b, 0x05, 0x06]) ||
     startsWithBytes(bytes, [0x50, 0x4b, 0x07, 0x08])
   ) {
+    if (ext === "docx" || ext === "pptx" || ext === "xlsx" || ext === "epub") {
+      return { kind: "zip", format: ext };
+    }
     return { kind: "zip", format: "zip" };
   }
   // Audio
@@ -312,7 +318,7 @@ export function sniffSignature(
     return classifyText(decoded, filename);
   }
 
-  return { kind: "text", format: ext || "bin" };
+  return { kind: "unknown", format: ext || "bin" };
 }
 
 async function readBlobBytes(blob: Blob): Promise<Uint8Array> {

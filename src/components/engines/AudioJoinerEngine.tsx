@@ -2,55 +2,97 @@
 
 import { Download } from "lucide-react";
 import { useState } from "react";
-import { Dropzone, ToolActionBar, ToolPage, useSyncToolStatus } from "@/components/tool";
+import { Dropzone, ToolActionBar, ToolErrorBanner, ToolPage, useSyncToolStatus, type ToolError } from "@/components/tool";
 import { Button } from "@/components/ui/Button";
+import { useObjectUrl } from "@/lib/hooks/useObjectUrl";
 import { encodeAudioBufferToWav } from "@/lib/tools/audio-dsp";
+
+async function resampleBuffer(buf: AudioBuffer, targetRate: number, targetChannels: number): Promise<AudioBuffer> {
+  if (buf.sampleRate === targetRate && buf.numberOfChannels === targetChannels) {
+    return buf;
+  }
+  const targetLen = Math.max(1, Math.round(buf.duration * targetRate));
+  const offline = new OfflineAudioContext(targetChannels, targetLen, targetRate);
+  const src = offline.createBufferSource();
+  src.buffer = buf;
+  src.connect(offline.destination);
+  src.start(0);
+  return offline.startRendering();
+}
 
 export default function AudioJoinerEngine() {
   const [clips, setClips] = useState<Array<{ name: string; buffer: AudioBuffer }>>([]);
-  const [joinedUrl, setJoinedUrl] = useState("");
+  const { url: joinedUrl, setUrl: setJoinedUrl } = useObjectUrl();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<ToolError | null>(null);
 
   const addClips = async (files: File[]) => {
+    setError(null);
     const ctx = new AudioContext();
     const added: Array<{ name: string; buffer: AudioBuffer }> = [];
-    for (const f of files) {
-      try {
-        const buffer = await ctx.decodeAudioData(await f.arrayBuffer());
-        added.push({ name: f.name, buffer });
-      } catch {
-        // skip unsupported clip
+    const failed: string[] = [];
+    try {
+      for (const f of files) {
+        try {
+          const buffer = await ctx.decodeAudioData(await f.arrayBuffer());
+          added.push({ name: f.name, buffer });
+        } catch {
+          failed.push(f.name);
+        }
       }
+    } finally {
+      await ctx.close().catch(() => undefined);
     }
-    await ctx.close();
+    if (failed.length > 0) {
+      setError({
+        title: "Some clips could not be decoded",
+        reason: `Skipped unsupported file(s): ${failed.join(", ")}`,
+        action: "Use valid MP3, WAV, OGG, AAC, or FLAC audio files.",
+      });
+    }
     setClips((prev) => [...prev, ...added]);
   };
 
-  const mergeClips = () => {
+  const mergeClips = async () => {
     if (clips.length === 0) return;
-    const sr = clips[0]!.buffer.sampleRate;
-    const totalLen = clips.reduce((s, c) => s + c.buffer.length, 0);
+    setBusy(true);
+    setError(null);
     const ctx = new AudioContext();
-    const out = ctx.createBuffer(clips[0]!.buffer.numberOfChannels, totalLen, sr);
-    let offset = 0;
-    for (const c of clips) {
-      for (let ch = 0; ch < out.numberOfChannels; ch++) {
-        const src = c.buffer.getChannelData(Math.min(ch, c.buffer.numberOfChannels - 1));
-        out.getChannelData(ch).set(src, offset);
+    try {
+      const targetRate = clips[0]!.buffer.sampleRate;
+      const targetChannels = Math.max(...clips.map((c) => c.buffer.numberOfChannels));
+      const resampled = await Promise.all(
+        clips.map((c) => resampleBuffer(c.buffer, targetRate, targetChannels))
+      );
+      const totalLen = resampled.reduce((s, b) => s + b.length, 0);
+      const out = ctx.createBuffer(targetChannels, totalLen, targetRate);
+      let offset = 0;
+      for (const buf of resampled) {
+        for (let ch = 0; ch < targetChannels; ch++) {
+          out.getChannelData(ch).set(buf.getChannelData(ch), offset);
+        }
+        offset += buf.length;
       }
-      offset += c.buffer.length;
+      setJoinedUrl(URL.createObjectURL(encodeAudioBufferToWav(out)));
+    } catch (err) {
+      setError({
+        title: "Audio merge failed",
+        reason: err instanceof Error ? err.message : "Could not resample and join audio clips.",
+        action: "Try fewer or shorter audio clips.",
+      });
+    } finally {
+      await ctx.close().catch(() => undefined);
+      setBusy(false);
     }
-    void ctx.close();
-    if (joinedUrl) URL.revokeObjectURL(joinedUrl);
-    setJoinedUrl(URL.createObjectURL(encodeAudioBufferToWav(out)));
   };
 
-  useSyncToolStatus(`${clips.length} clips loaded`, null, false);
+  useSyncToolStatus(`${clips.length} clips loaded`, error, busy);
 
   return (
     <ToolPage wide>
       <ToolActionBar>
-        <Button size="sm" variant="primary" disabled={clips.length === 0} onClick={mergeClips}>
-          Join Clips &amp; Build WAV
+        <Button size="sm" variant="primary" disabled={clips.length === 0 || busy} onClick={() => void mergeClips()}>
+          {busy ? "Merging…" : "Join Clips & Build WAV"}
         </Button>
         {joinedUrl ? (
           <a href={joinedUrl} download="joined-audio.wav" className="press inline-flex h-8 items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--mint)] px-3 text-[12.5px] font-bold text-[var(--on-cat)] no-underline">
@@ -59,7 +101,9 @@ export default function AudioJoinerEngine() {
         ) : null}
       </ToolActionBar>
 
-      <Dropzone onFiles={addClips} multiple accept="audio/*" title={clips.length > 0 ? `${clips.length} clips queued — drop more to append` : "Drop multiple audio files to join sequentially"} badges={["WAV", "MP3", "OGG"]} />
+      <ToolErrorBanner error={error} onDismiss={() => setError(null)} />
+
+      <Dropzone onFiles={addClips} multiple accept="audio/*" title={clips.length > 0 ? `${clips.length} clips queued — drop more to append` : "Drop multiple audio files to join sequentially"} badges={["WAV", "MP3", "OGG", "Auto-Resample"]} />
 
       {joinedUrl ? (
         <div className="card p-4">

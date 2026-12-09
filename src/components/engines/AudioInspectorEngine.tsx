@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Dropzone, InspectorMetricGrid, InspectorValidatorLayout } from "@/components/tool";
 import { WorkbenchPane } from "@/components/tool/WorkbenchPane";
+import { useObjectUrl } from "@/lib/hooks/useObjectUrl";
 import type { ToolEngineProps, ToolErrorDetail } from "@/lib/registry/types";
 import { computeAudioStats } from "@/lib/tools/audio-dsp";
 
 export default function AudioInspectorEngine({ initialFiles }: ToolEngineProps) {
-  const [audioUrl, setAudioUrl] = useState("");
+  const { url: audioUrl, setUrl: setAudioUrl } = useObjectUrl();
   const [fileName, setFileName] = useState("");
   const [stats, setStats] = useState<ReturnType<typeof computeAudioStats> | null>(null);
   const [error, setError] = useState<ToolErrorDetail | null>(null);
@@ -17,11 +18,10 @@ export default function AudioInspectorEngine({ initialFiles }: ToolEngineProps) 
     const file = files[0];
     if (!file) return;
     setFileName(file.name);
-    const url = URL.createObjectURL(file);
-    setAudioUrl(url);
+    setAudioUrl(URL.createObjectURL(file));
 
+    const ctx = new AudioContext();
     try {
-      const ctx = new AudioContext();
       const buf = await ctx.decodeAudioData(await file.arrayBuffer());
       setStats(computeAudioStats(buf));
       setError(null);
@@ -33,11 +33,11 @@ export default function AudioInspectorEngine({ initialFiles }: ToolEngineProps) 
         canvas.width = w;
         canvas.height = h;
         const g = canvas.getContext("2d")!;
-        g.fillStyle = "#fffdf8";
+        g.fillStyle = "#fdfcf9";
         g.fillRect(0, 0, w, h);
         const samples = buf.getChannelData(0);
         const step = Math.max(1, Math.floor(samples.length / w));
-        g.fillStyle = "#4d6fff";
+        g.fillStyle = "#3554f5";
         for (let x = 0; x < w; x++) {
           let min = 1, max = -1;
           for (let j = 0; j < step; j++) {
@@ -50,14 +50,16 @@ export default function AudioInspectorEngine({ initialFiles }: ToolEngineProps) 
           g.fillRect(x, yTop, 1, barH);
         }
       }
-      await ctx.close();
     } catch (err) {
       setError({ title: "Unsupported audio format", reason: err instanceof Error ? err.message : "Could not decode audio.", action: "Try MP3, WAV, OGG, AAC, or FLAC." });
+    } finally {
+      await ctx.close().catch(() => undefined);
     }
   };
 
   useEffect(() => {
     if (initialFiles?.[0]) void loadAudio([initialFiles[0]]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialFiles]);
 
   return (
@@ -81,7 +83,7 @@ export default function AudioInspectorEngine({ initialFiles }: ToolEngineProps) 
         />
       ) : null}
       <WorkbenchPane title="PCM Waveform">
-        <canvas ref={canvasRef} className="h-40 w-full bg-[#fffdf8]" />
+        <canvas ref={canvasRef} className="h-40 w-full bg-[var(--surface)]" />
       </WorkbenchPane>
     </InspectorValidatorLayout>
   );

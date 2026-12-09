@@ -2,16 +2,17 @@
 
 import jsQR from "jsqr";
 import QRCode from "qrcode";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Dropzone, InspectorSection, InspectorValidatorLayout } from "@/components/tool";
+import { useObjectUrl } from "@/lib/hooks/useObjectUrl";
 import type { ToolEngineProps, ToolErrorDetail } from "@/lib/registry/types";
 
 export default function QrScannerEngine({ initialFiles }: ToolEngineProps) {
   const [decoded, setDecoded] = useState<string>("");
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const { url: previewUrl, setUrl: setPreviewUrl, clearUrl: clearPreviewUrl } = useObjectUrl();
   const [error, setError] = useState<ToolErrorDetail | null>(null);
 
-  const scanFile = async (files: File[]) => {
+  const scanFile = useCallback(async (files: File[]) => {
     const file = files[0];
     if (!file) return;
     const url = URL.createObjectURL(file);
@@ -45,11 +46,11 @@ export default function QrScannerEngine({ initialFiles }: ToolEngineProps) {
 
     setError(null);
     setDecoded(code.data);
-  };
+  }, [setPreviewUrl]);
 
   useEffect(() => {
     if (initialFiles?.[0]) void scanFile([initialFiles[0]]);
-  }, [initialFiles]);
+  }, [initialFiles, scanFile]);
 
   const handleSample = async () => {
     const url = await QRCode.toDataURL("https://unikit.site/developer/", { width: 320, margin: 3 });
@@ -82,7 +83,7 @@ export default function QrScannerEngine({ initialFiles }: ToolEngineProps) {
         />
       }
       onSample={() => void handleSample()}
-      onClear={() => { setDecoded(""); setPreviewUrl(null); setError(null); }}
+      onClear={() => { setDecoded(""); clearPreviewUrl(); setError(null); }}
       copyValue={decoded}
       validation={decoded ? { valid: true, label: "QR Code Decoded", detail: `${decoded.length} chars` } : undefined}
       error={error}
