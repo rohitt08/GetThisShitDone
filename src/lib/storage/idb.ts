@@ -126,7 +126,7 @@ function openDatabase(): Promise<IDBDatabase | null> {
         resolve(null);
       };
       request.onblocked = () => {
-        usingMemory = true;
+        dbPromise = null;
         resolve(null);
       };
     } catch {
@@ -260,15 +260,15 @@ export async function getStorageSummary(): Promise<{
   totalFileBytes: number;
   usingMemory: boolean;
 }> {
-  const [favorites, recents, files] = await Promise.all([
+  const [favorites, recents, files, pdfBlobs] = await Promise.all([
     idbGetAll<FavoriteRecord>("favorites"),
     idbGetAll<RecentToolRecord>("recents"),
     idbGetAll<RecentFileRecord>("files"),
+    idbGetAll<{ id: string; blob?: Blob }>("pdfBlobs"),
   ]);
-  const totalFileBytes = files.reduce(
-    (sum, item) => sum + (item.blob ? item.blob.size : 0),
-    0
-  );
+  const totalFileBytes =
+    files.reduce((sum, item) => sum + (item.blob ? item.blob.size : 0), 0) +
+    pdfBlobs.reduce((sum, item) => sum + (item.blob ? item.blob.size : 0), 0);
   return {
     favoritesCount: favorites.length,
     recentToolsCount: recents.length,

@@ -1,4 +1,4 @@
-const CACHE_NAME = "unikit-local-v2";
+const CACHE_NAME = "unikit-local-v3";
 const PRECACHE_URLS = [
   "/",
   "/images/",
@@ -6,12 +6,20 @@ const PRECACHE_URLS = [
   "/data/",
   "/developer/",
   "/text/",
+  "/design/",
+  "/files/",
+  "/utilities/",
+  "/business/",
+  "/social/",
+  "/security/",
+  "/media/",
   "/career/",
   "/settings/",
   "/favorites/",
   "/recent/",
   "/privacy/",
   "/contact/",
+  "/offline/",
   "/pdf.worker.min.mjs",
   "/manifest.webmanifest",
   "/manifest.json",
@@ -23,6 +31,20 @@ const PRECACHE_URLS = [
   "/icon-192.png",
   "/icon-512.png",
 ];
+
+const STATIC_ASSET_PATHS = new Set([
+  "/pdf.worker.min.mjs",
+  "/manifest.webmanifest",
+  "/manifest.json",
+  "/favicon.svg",
+  "/favicon.ico",
+  "/icon.svg",
+  "/logo.svg",
+  "/apple-touch-icon.png",
+  "/icon-192.png",
+  "/icon-512.png",
+  "/og.png",
+]);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -62,9 +84,7 @@ self.addEventListener("fetch", (event) => {
 
   const isStaticAsset =
     url.pathname.startsWith("/_next/static/") ||
-    url.pathname === "/icon.svg" ||
-    url.pathname === "/og.png" ||
-    url.pathname === "/manifest.webmanifest";
+    STATIC_ASSET_PATHS.has(url.pathname);
 
   if (isStaticAsset) {
     event.respondWith(
@@ -114,10 +134,8 @@ self.addEventListener("fetch", (event) => {
           return networkResponse;
         } catch {
           if (cached) return cached;
-          if (!self.navigator.onLine) {
-            const fallback = await cache.match("/");
-            if (fallback) return fallback;
-          }
+          const offlinePage = await cache.match("/offline/");
+          if (offlinePage) return offlinePage;
           return new Response("Offline", {
             status: 503,
             headers: { "Content-Type": "text/plain; charset=utf-8" },

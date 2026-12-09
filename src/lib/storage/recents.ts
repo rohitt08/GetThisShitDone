@@ -20,6 +20,8 @@ let cachedRecentTools: readonly RecentToolRecord[] = [];
 let cachedRecentFiles: readonly RecentFileRecord[] = [];
 let hydratedTools = false;
 let hydratedFiles = false;
+let loadToolsInflight: Promise<readonly RecentToolRecord[]> | null = null;
+let loadFilesInflight: Promise<readonly RecentFileRecord[]> | null = null;
 const toolListeners = new Set<() => void>();
 const fileListeners = new Set<() => void>();
 
@@ -32,15 +34,24 @@ function notifyFiles() {
 }
 
 export async function loadRecentTools(): Promise<readonly RecentToolRecord[]> {
-  const items = await idbGetAll<RecentToolRecord>("recents");
-  items.sort((a, b) => b.usedAt - a.usedAt);
-  hydratedTools = true;
-  cachedRecentTools = items.slice(0, MAX_RECENT_TOOLS);
-  notifyTools();
-  return cachedRecentTools;
+  if (loadToolsInflight) return loadToolsInflight;
+  loadToolsInflight = (async () => {
+    const items = await idbGetAll<RecentToolRecord>("recents");
+    items.sort((a, b) => b.usedAt - a.usedAt);
+    hydratedTools = true;
+    cachedRecentTools = items.slice(0, MAX_RECENT_TOOLS);
+    notifyTools();
+    return cachedRecentTools;
+  })().finally(() => {
+    loadToolsInflight = null;
+  });
+  return loadToolsInflight;
 }
 
 export async function recordToolUse(toolId: string): Promise<void> {
+  if (!hydratedTools) {
+    await loadRecentTools();
+  }
   const existing = cachedRecentTools.find((r) => r.toolId === toolId);
   const updated: RecentToolRecord = {
     toolId,
@@ -57,17 +68,24 @@ export async function recordToolUse(toolId: string): Promise<void> {
 
 export async function clearRecentTools(): Promise<void> {
   cachedRecentTools = [];
+  hydratedTools = true;
   notifyTools();
   await idbClear("recents");
 }
 
 export async function loadRecentFiles(): Promise<readonly RecentFileRecord[]> {
-  const items = await idbGetAll<RecentFileRecord>("files");
-  items.sort((a, b) => b.openedAt - a.openedAt);
-  hydratedFiles = true;
-  cachedRecentFiles = items.slice(0, MAX_RECENT_FILES);
-  notifyFiles();
-  return cachedRecentFiles;
+  if (loadFilesInflight) return loadFilesInflight;
+  loadFilesInflight = (async () => {
+    const items = await idbGetAll<RecentFileRecord>("files");
+    items.sort((a, b) => b.openedAt - a.openedAt);
+    hydratedFiles = true;
+    cachedRecentFiles = items.slice(0, MAX_RECENT_FILES);
+    notifyFiles();
+    return cachedRecentFiles;
+  })().finally(() => {
+    loadFilesInflight = null;
+  });
+  return loadFilesInflight;
 }
 
 export async function recordFileOpen(
@@ -78,6 +96,9 @@ export async function recordFileOpen(
 ): Promise<RecentFileRecord | null> {
   const prefs = await loadPreferences();
   if (!prefs.rememberFiles) return null;
+  if (!hydratedFiles) {
+    await loadRecentFiles();
+  }
 
   const id = `${file.name}:${file.size}:${file.lastModified}:${toolId}`;
   const includeBlob = prefs.keepFileCopies && file.size <= MAX_FILE_COPY_BYTES;
@@ -107,6 +128,7 @@ export async function recordFileOpen(
 
 export async function clearRecentFiles(): Promise<void> {
   cachedRecentFiles = [];
+  hydratedFiles = true;
   notifyFiles();
   await idbClear("files");
 }
@@ -116,6 +138,8 @@ export function resetRecentsMemoryCache(): void {
   cachedRecentFiles = [];
   hydratedTools = false;
   hydratedFiles = false;
+  loadToolsInflight = null;
+  loadFilesInflight = null;
   notifyTools();
   notifyFiles();
 }
