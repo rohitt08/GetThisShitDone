@@ -36,6 +36,7 @@ describe("Declarative full 548-tool registry & search/graph engine", () => {
 
     for (const cat of CATEGORIES) {
       expect(toolsInCategory(cat.id)).toHaveLength(expectedCounts[cat.id]!);
+      expect(cat.count).toBe(toolsInCategory(cat.id).length);
     }
 
     const uniqueIds = new Set(allTools().map((t) => t.id));

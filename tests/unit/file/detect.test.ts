@@ -11,6 +11,10 @@ describe("Phase 2 magic-byte & text file classifier", () => {
 
     const zip = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00, 0x00, 0x00]);
     expect(sniffSignature(zip, "archive")).toEqual({ kind: "zip", format: "zip" });
+    expect(sniffSignature(zip, "deck.pptx")).toEqual({ kind: "zip", format: "pptx" });
+
+    const binary = new Uint8Array([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00]);
+    expect(sniffSignature(binary, "module.wasm")).toEqual({ kind: "unknown", format: "wasm" });
   });
 
   it("classifies JSON, SQL, YAML, HTML, SVG, CSV, and Markdown text buffers", () => {

@@ -120,6 +120,16 @@ describe("Phase 2 IDB persistence, eviction, and MemoryStore fallback", () => {
     expect(value).toEqual({ theme: "dark" });
   });
 
+  it("preserves tool usage count even when recordToolUse runs before loadRecentTools", async () => {
+    await recordToolUse("json-studio");
+    resetRecentsMemoryCache();
+    await recordToolUse("json-studio");
+
+    resetRecentsMemoryCache();
+    const recents = await loadRecentTools();
+    expect(recents[0]).toMatchObject({ toolId: "json-studio", count: 2 });
+  });
+
   it("transfers tool handoffs cleanly via setHandoff / peekHandoff / clearHandoff", () => {
     const sampleFile = new File(["{}"], "sample.json", { type: "application/json" });
     setHandoff("json-studio", { files: [sampleFile], source: "home" });

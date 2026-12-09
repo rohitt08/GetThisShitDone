@@ -2,9 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 
-const SCREENSHOT_DIR = path.resolve(
-  "C:/Users/bicky/.gemini/antigravity/brain/f77038a7-4be2-4b33-9edc-f0c97ca2d945/scratch/qa-screenshots"
-);
+const SCREENSHOT_DIR = path.resolve(process.cwd(), "test-results/qa-screenshots");
 
 function ensureScreenshotDir() {
   fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
