@@ -64,7 +64,7 @@ export default function PrivacyPage() {
                 2. Local Browser Storage
               </h2>
               <p className="mt-1">
-                Favorites, recent tools, preferences, and optional small file metadata live strictly inside your browser&apos;s IndexedDB (<code className="font-mono text-[12.5px]">everything-local</code>) and theme choice in <code className="font-mono text-[12.5px]">localStorage[&quot;everything-theme&quot;]</code>. File copy saving is disabled by default and capped at 25 MB.
+                Favorites, recent tools, preferences, and optional small file metadata live strictly inside your browser&apos;s IndexedDB and theme/language settings in local browser storage. File copy saving is disabled by default and capped at 25 MB.
               </p>
             </section>
 

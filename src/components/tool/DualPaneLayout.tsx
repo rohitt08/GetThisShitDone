@@ -169,7 +169,15 @@ export function DualPaneLayout({
           aria-label={`${inputLabel} panel`}
           data-active={dragging ? "true" : undefined}
           onDragOver={canDropFiles ? (e) => { e.preventDefault(); setDragging(true); } : undefined}
-          onDragLeave={canDropFiles ? () => setDragging(false) : undefined}
+          onDragLeave={
+            canDropFiles
+              ? (e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                    setDragging(false);
+                  }
+                }
+              : undefined
+          }
           onDrop={handleDrop}
           onPaste={handlePaste}
           className={`card flex min-w-0 flex-col overflow-hidden ${

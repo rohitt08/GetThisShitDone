@@ -210,6 +210,7 @@ export function CategoryView({ categoryId }: CategoryViewProps) {
                   tool={tool}
                   variant="compact"
                   favorited={isFavorite(tool.id)}
+                  onToggleFavorite={(id) => void handleToggleFavorite(id)}
                 />
               ))}
             </div>

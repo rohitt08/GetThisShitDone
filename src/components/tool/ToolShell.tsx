@@ -10,7 +10,7 @@ import { toast } from "@/components/ui/Toaster";
 import { ToolIcon } from "@/components/ui/ToolIcon";
 import { uiActions } from "@/lib/hooks/useUi";
 import { relatedTools } from "@/lib/registry";
-import { getCategory } from "@/lib/registry/categories";
+import { categoryHref, getCategory } from "@/lib/registry/categories";
 import type { ToolMetadata } from "@/lib/registry/types";
 import { useFavorites } from "@/lib/storage/favorites";
 import {
@@ -73,6 +73,7 @@ export function ToolShell({ tool, children, className = "" }: ToolShellProps) {
   const [actionsTarget, setActionsTarget] = useState<HTMLDivElement | null>(null);
 
   const category = getCategory(tool.category);
+  const categoryPath = categoryHref(tool.category);
   const favorited = isFavorite(tool.id);
   const related = useMemo(() => relatedTools(tool, 6), [tool]);
 
@@ -85,8 +86,8 @@ export function ToolShell({ tool, children, className = "" }: ToolShellProps) {
         {/* 56px Workspace Header */}
         <header className="sticky top-0 z-10 flex h-[56px] w-full shrink-0 items-center gap-2 border-b border-[var(--edge)] bg-[var(--surface)] px-2 md:gap-3 md:px-4">
           <Link
-            href="/developer/"
-            aria-label="Back to Developer tools"
+            href={categoryPath}
+            aria-label={`Back to ${category.title}`}
             className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--r-sm)] text-[var(--ink-2)] no-underline hover:bg-[var(--hover)] hover:text-[var(--ink)] md:hidden"
           >
             <ArrowLeft className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
@@ -102,17 +103,11 @@ export function ToolShell({ tool, children, className = "" }: ToolShellProps) {
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-[var(--ink-3)] max-md:hidden">
               <Link
-                href="/developer/"
+                href={categoryPath}
                 className="text-[var(--ink-3)] no-underline hover:text-[var(--ink)]"
               >
-                Developer
+                {category.name}
               </Link>
-              {tool.category !== "developer" ? (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>{category.name}</span>
-                </>
-              ) : null}
             </div>
             <h1 className="truncate text-[17px] font-bold leading-[1.25] tracking-[-0.02em] text-[var(--ink)]">
               {tool.name}
@@ -170,11 +165,11 @@ export function ToolShell({ tool, children, className = "" }: ToolShellProps) {
               </ul>
               <div className="mt-2.5 border-t border-[var(--line-soft)] pt-2">
                 <Link
-                  href="/developer/"
+                  href={categoryPath}
                   onClick={() => setRelatedOpen(false)}
                   className="block text-[12px] font-bold text-[var(--ink-2)] no-underline hover:text-[var(--ink)]"
                 >
-                  All Developer tools →
+                  All {category.name} tools →
                 </Link>
               </div>
             </div>
@@ -219,6 +214,10 @@ export function ToolShell({ tool, children, className = "" }: ToolShellProps) {
 
         {/* Fluid Workspace */}
         <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+
+        <p className="border-t border-[var(--line-soft)] bg-[var(--paper-2)] px-4 py-1 text-[11.5px] text-[var(--ink-3)]">
+          {tool.description}
+        </p>
 
         {/* Desktop 28px Status Footer */}
         <ToolStatusFooter />

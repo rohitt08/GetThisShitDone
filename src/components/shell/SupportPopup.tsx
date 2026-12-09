@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { siteConfig } from "@/config/site";
 
 const STORAGE_KEY = "unikit-support-popup";
+const LATER_COOLDOWN_MS = 14 * 24 * 60 * 60 * 1000;
 
 export function SupportPopup() {
   const [visible, setVisible] = useState(false);
@@ -15,16 +16,18 @@ export function SupportPopup() {
     if (navigator.webdriver === true) return;
 
     try {
-      const saved = window.sessionStorage.getItem(STORAGE_KEY);
-      if (saved === "later" || saved === "closed") return;
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved === "closed") return;
+      if (saved?.startsWith("later:")) {
+        const until = Number(saved.slice(6));
+        if (Number.isFinite(until) && Date.now() < until) return;
+      }
     } catch {
       return;
     }
 
     const forceShow = new URLSearchParams(window.location.search).get("support") === "1";
-    const isLocal =
-      window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-    const delayMs = forceShow ? 100 : isLocal ? 5000 : 60000;
+    const delayMs = forceShow ? 100 : 90000;
 
     const timer = window.setTimeout(() => setVisible(true), delayMs);
     return () => window.clearTimeout(timer);
@@ -34,7 +37,9 @@ export function SupportPopup() {
 
   const dismiss = (mode: "later" | "closed") => {
     try {
-      window.sessionStorage.setItem(STORAGE_KEY, mode);
+      const val =
+        mode === "closed" ? "closed" : `later:${Date.now() + LATER_COOLDOWN_MS}`;
+      window.localStorage.setItem(STORAGE_KEY, val);
     } catch {
       // ignore storage errors
     }
@@ -44,7 +49,7 @@ export function SupportPopup() {
   return (
     <aside
       aria-label="Support UniKit"
-      className="card anim-pop fixed right-5 bottom-12 z-[150] w-[min(90vw,320px)] p-4 shadow-[4px_4px_0_var(--yellow)] max-md:right-3 max-md:bottom-20"
+      className="card anim-pop fixed right-5 bottom-12 z-[150] w-[min(90vw,320px)] p-4 shadow-[4px_4px_0_var(--yellow)] max-md:hidden"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2">

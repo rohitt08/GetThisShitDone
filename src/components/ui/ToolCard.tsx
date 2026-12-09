@@ -2,12 +2,14 @@
 
 import { ArrowRight, ArrowUpRight, Calculator, FileArchive, FileText, KeyRound, Lock, Palette, QrCode, ShieldCheck, SlidersHorizontal, Star } from "lucide-react";
 import Link from "next/link";
+import { getTool } from "@/lib/registry";
 import { FILE_KIND_LABEL, getCategory } from "@/lib/registry/categories";
 import type { ToolMetadata } from "@/lib/registry/types";
 import { ToolIcon } from "./ToolIcon";
 
 export interface ToolCardProps {
-  tool: ToolMetadata;
+  tool?: ToolMetadata;
+  toolId?: string;
   variant?: "standard" | "compact" | "feature";
   favorited?: boolean;
   onToggleFavorite?: (toolId: string) => void;
@@ -229,13 +231,16 @@ function FavoriteAction({
 }
 
 export function ToolCard({
-  tool,
+  tool: toolProp,
+  toolId,
   variant = "standard",
   favorited = false,
   onToggleFavorite,
   href,
   className = "",
 }: ToolCardProps) {
+  const tool = toolProp ?? (toolId ? getTool(toolId) : undefined);
+  if (!tool) return null;
   const targetHref = href ?? `/tools/${tool.id}/`;
   const category = getCategory(tool.category);
   const toggleHandler = onToggleFavorite ? () => onToggleFavorite(tool.id) : undefined;
@@ -309,11 +314,18 @@ export function ToolCard({
                 {tool.name}
               </Link>
             </h3>
-            <ArrowUpRight
-              className="h-3.5 w-3.5 shrink-0 text-[var(--ink-3)] opacity-0 transition-opacity duration-[var(--dur-fast)] group-hover:opacity-100"
-              strokeWidth={2.75}
-              aria-hidden="true"
-            />
+            <div className="flex shrink-0 items-center gap-1">
+              <FavoriteAction
+                toolName={tool.name}
+                favorited={favorited}
+                onToggle={toggleHandler}
+              />
+              <ArrowUpRight
+                className="h-3.5 w-3.5 shrink-0 text-[var(--ink-3)] opacity-0 transition-opacity duration-[var(--dur-fast)] group-hover:opacity-100"
+                strokeWidth={2.75}
+                aria-hidden="true"
+              />
+            </div>
           </div>
           <p className="mt-0.5 line-clamp-2 text-[12px] leading-snug text-[var(--ink-3)]">
             {tool.description}

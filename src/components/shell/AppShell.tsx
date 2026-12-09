@@ -23,22 +23,26 @@ export interface BreadcrumbHeaderProps {
 }
 
 export function DesktopBreadcrumbBar({
-  backHref = "/",
+  backHref,
   backLabel = "Home",
   eyebrow,
 }: BreadcrumbHeaderProps) {
   return (
     <header className="hidden h-[56px] w-full shrink-0 items-center justify-between gap-4 border-b border-[var(--edge)] bg-[var(--surface)] px-6 md:flex">
       <div className="flex items-center gap-3 text-[13px] font-semibold">
-        <Link
-          href={backHref}
-          prefetch={false}
-          className="inline-flex items-center gap-1.5 text-[var(--ink-2)] no-underline transition-colors hover:text-[var(--ink)]"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.75} aria-hidden="true" />
-          <span>{backLabel}</span>
-        </Link>
-        <span aria-hidden="true" className="h-4 w-px bg-[var(--edge)]" />
+        {backHref ? (
+          <>
+            <Link
+              href={backHref}
+              prefetch={false}
+              className="inline-flex items-center gap-1.5 text-[var(--ink-2)] no-underline transition-colors hover:text-[var(--ink)]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.75} aria-hidden="true" />
+              <span>{backLabel}</span>
+            </Link>
+            <span aria-hidden="true" className="h-4 w-px bg-[var(--edge)]" />
+          </>
+        ) : null}
         <span className="font-mono text-[12px] font-semibold text-[var(--ink-3)]">
           {eyebrow}
         </span>

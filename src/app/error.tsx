@@ -1,0 +1,31 @@
+"use client";
+
+import Link from "next/link";
+import { ErrorNotice } from "@/components/ui/ErrorNotice";
+
+export default function GlobalError({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
+  return (
+    <div className="mx-auto flex max-w-2xl flex-col gap-4 px-4 py-12 md:px-8">
+      <ErrorNotice
+        title="Application error"
+        reason={error.message || "An unexpected client error occurred."}
+        action="Try resetting the page view or returning Home."
+        onRetry={reset}
+      />
+      <div>
+        <Link
+          href="/"
+          className="tactile inline-flex h-9 items-center rounded-[var(--r-sm)] px-4 text-[13px] font-semibold no-underline"
+        >
+          Return Home
+        </Link>
+      </div>
+    </div>
+  );
+}

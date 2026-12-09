@@ -1,7 +1,15 @@
 "use client";
 
 import { Upload } from "lucide-react";
-import { useRef, useState, type ClipboardEvent, type DragEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ClipboardEvent,
+  type DragEvent,
+  type MutableRefObject,
+  type ReactNode,
+} from "react";
 import { useHotkey } from "@/lib/hooks/useHotkey";
 import { Button } from "./Button";
 
@@ -15,6 +23,7 @@ export interface DropzoneProps {
   subtitle?: string;
   actionLabel?: string;
   badges?: readonly string[];
+  openPickerRef?: MutableRefObject<(() => void) | null>;
   children?: ReactNode;
   className?: string;
 }
@@ -29,11 +38,20 @@ export function Dropzone({
   subtitle = "Runs 100% locally in your browser. Nothing is uploaded.",
   actionLabel = "Choose file",
   badges,
+  openPickerRef,
   children,
   className = "",
 }: DropzoneProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
+
+  useEffect(() => {
+    if (!openPickerRef) return;
+    openPickerRef.current = () => inputRef.current?.click();
+    return () => {
+      openPickerRef.current = null;
+    };
+  }, [openPickerRef]);
 
   useHotkey(
     "mod+o",
@@ -74,7 +92,11 @@ export function Dropzone({
         e.preventDefault();
         setDragging(true);
       }}
-      onDragLeave={() => setDragging(false)}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setDragging(false);
+        }
+      }}
       onDrop={handleDrop}
       onPaste={handlePaste}
       className={`dropzone relative flex flex-col items-center justify-center p-6 text-center ${className}`.trim()}
