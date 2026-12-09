@@ -1,6 +1,7 @@
 import { ArrowLeft, SearchX } from "lucide-react";
 import Link from "next/link";
 import { DesktopBreadcrumbBar } from "@/components/shell/AppShell";
+import { Kbd } from "@/components/ui/Kbd";
 import { CATEGORIES, categoryHref } from "@/lib/registry/categories";
 
 export default function NotFound() {
@@ -26,9 +27,7 @@ export default function NotFound() {
 
           <p className="text-[14px] leading-relaxed text-[var(--ink-2)]">
             This URL does not match any registered UniKit tool or category. Use{" "}
-            <kbd className="rounded border border-[var(--edge)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[11.5px]">
-              Ctrl/Cmd+K
-            </kbd>{" "}
+            <Kbd combo="mod+k" />{" "}
             to search all local tools or jump straight into a category below.
           </p>
 
@@ -50,7 +49,7 @@ export default function NotFound() {
               href="/"
               className="tactile-primary inline-flex h-9 items-center gap-2 rounded-[var(--r-sm)] px-4 text-[13px] font-semibold no-underline"
             >
-              <ArrowLeft className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
+              <ArrowLeft className="h-4 w-4 rtl:rotate-180" strokeWidth={2.5} aria-hidden="true" />
               <span>Return Home</span>
             </Link>
           </div>

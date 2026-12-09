@@ -385,7 +385,7 @@ function OpenCommandPalette() {
                       aria-selected={active}
                       onMouseEnter={() => setActiveIndex(flatIdx)}
                       onClick={item.onSelect}
-                      className={`flex h-12 w-full items-center gap-3 rounded-[var(--r-sm)] border-2 px-2.5 text-left ${
+                      className={`flex h-12 w-full items-center gap-3 rounded-[var(--r-sm)] border-2 px-2.5 text-start ${
                         active
                           ? "border-[var(--edge)] bg-[var(--yellow)] text-[var(--on-cat)]"
                           : "border-transparent text-[var(--ink)] hover:bg-[var(--hover)]"

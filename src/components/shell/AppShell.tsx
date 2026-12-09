@@ -41,7 +41,7 @@ export function DesktopBreadcrumbBar({
               prefetch={false}
               className="inline-flex items-center gap-1.5 text-[var(--ink-2)] no-underline transition-colors hover:text-[var(--ink)]"
             >
-              <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.75} aria-hidden="true" />
+              <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" strokeWidth={2.5} aria-hidden="true" />
               <span>{backLabel}</span>
             </Link>
             <span aria-hidden="true" className="h-4 w-px bg-[var(--edge)]" />
@@ -86,7 +86,7 @@ export function AppShell({ children }: AppShellProps) {
     <div className="flex min-h-dvh w-full bg-[var(--paper)] text-[var(--ink)]">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[300] focus:rounded-[var(--r-sm)] focus:border focus:border-[var(--edge)] focus:bg-[var(--ink)] focus:px-3 focus:py-2 focus:text-[13px] focus:font-bold focus:text-[var(--paper)]"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[300] focus:rounded-[var(--r-sm)] focus:border focus:border-[var(--edge)] focus:bg-[var(--ink)] focus:px-3 focus:py-2 focus:text-[13px] focus:font-bold focus:text-[var(--paper)]"
       >
         Skip to content
       </a>
@@ -97,7 +97,7 @@ export function AppShell({ children }: AppShellProps) {
         {isToolRoute ? null : <MobileTopBar />}
         <main
           id="main-content"
-          className={`min-w-0 flex-1 ${isToolRoute ? "" : "max-md:pb-20"}`}
+          className={`min-w-0 flex-1 rtl:[&_:is(h1,h2,h3,p,li)]:[unicode-bidi:plaintext] ${isToolRoute ? "" : "max-md:pb-20"}`}
         >
           {children}
         </main>

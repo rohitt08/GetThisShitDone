@@ -17,7 +17,7 @@ export interface UiMessages {
 
 export const MESSAGES: Record<string, UiMessages> = {
   en: {
-    searchEverything: "Search everything",
+    searchEverything: "Search",
     home: "Home",
     recent: "Recent",
     favorites: "Favorites",
@@ -34,7 +34,7 @@ export const MESSAGES: Record<string, UiMessages> = {
     language: "Language",
   },
   es: {
-    searchEverything: "Buscar todo",
+    searchEverything: "Buscar",
     home: "Inicio",
     recent: "Recientes",
     favorites: "Favoritos",
@@ -51,7 +51,7 @@ export const MESSAGES: Record<string, UiMessages> = {
     language: "Idioma",
   },
   fr: {
-    searchEverything: "Tout rechercher",
+    searchEverything: "Rechercher",
     home: "Accueil",
     recent: "Récents",
     favorites: "Favoris",
@@ -68,7 +68,7 @@ export const MESSAGES: Record<string, UiMessages> = {
     language: "Langue",
   },
   de: {
-    searchEverything: "Alles durchsuchen",
+    searchEverything: "Suchen",
     home: "Start",
     recent: "Zuletzt",
     favorites: "Favoriten",
@@ -85,7 +85,7 @@ export const MESSAGES: Record<string, UiMessages> = {
     language: "Sprache",
   },
   pt: {
-    searchEverything: "Pesquisar tudo",
+    searchEverything: "Pesquisar",
     home: "Início",
     recent: "Recentes",
     favorites: "Favoritos",
@@ -102,7 +102,7 @@ export const MESSAGES: Record<string, UiMessages> = {
     language: "Idioma",
   },
   hi: {
-    searchEverything: "सब खोजें",
+    searchEverything: "खोजें",
     home: "होम",
     recent: "हालिया",
     favorites: "पसंदीदा",
@@ -119,7 +119,7 @@ export const MESSAGES: Record<string, UiMessages> = {
     language: "भाषा",
   },
   zh: {
-    searchEverything: "搜索全部工具",
+    searchEverything: "搜索",
     home: "首页",
     recent: "最近",
     favorites: "收藏",
@@ -135,7 +135,7 @@ export const MESSAGES: Record<string, UiMessages> = {
     language: "语言",
   },
   ja: {
-    searchEverything: "すべて検索",
+    searchEverything: "検索",
     home: "ホーム",
     recent: "履歴",
     favorites: "お気に入り",
@@ -152,7 +152,7 @@ export const MESSAGES: Record<string, UiMessages> = {
     language: "言語",
   },
   ar: {
-    searchEverything: "ابحث في كل الأدوات",
+    searchEverything: "بحث",
     home: "الرئيسية",
     recent: "الأخيرة",
     favorites: "المفضلة",

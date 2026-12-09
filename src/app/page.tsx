@@ -61,18 +61,21 @@ export default function HomePage() {
       <div className="mx-auto w-full max-w-[1180px] px-4 py-6 md:px-10 md:py-10">
         <MobileCategoryStrip />
 
-        <section className="mb-8">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="local-note">Everything runs locally in your browser</span>
-            <span className="rounded-[4px] border border-[var(--edge)] bg-[var(--surface-2)] px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--ink-2)]">
-              {TOOL_COUNT} TOOLS · ZERO UPLOADS
+        <section className="mb-7">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="local-note">Runs in your browser · {TOOL_COUNT} tools</span>
+            <span className="rounded-full border border-[var(--edge)] bg-[var(--surface)] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[var(--ink-2)]">
+              Zero uploads
             </span>
           </div>
           <h1 className="mt-3 text-[36px] font-extrabold leading-[0.98] tracking-[-0.04em] text-[var(--ink)] sm:text-[44px] md:text-[56px]">
-            Local tools for files, data &amp; code
+            Local tools for files, data &amp;{" "}
+            <span data-cat="text" className="mark">
+              code
+            </span>
           </h1>
           <p className="mt-3 max-w-2xl text-[16px] font-medium leading-snug text-[var(--ink-2)] md:text-[18px]">
-            Drop a file or paste anything below to jump straight into a matching tool, or browse the directory. Nothing is uploaded.
+            Drop a file or paste anything below to jump straight into a matching tool, or browse the directory. Everything runs privately inside this browser.
           </p>
         </section>
 
@@ -102,7 +105,12 @@ export default function HomePage() {
                   className="card press group flex flex-col justify-between gap-3 p-4 no-underline"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <ToolIcon icon={cat.icon} category={cat.id} size="md" />
+                    <ToolIcon
+                      icon={cat.icon}
+                      category={cat.id}
+                      size="md"
+                      className="transition-transform duration-[var(--dur-fast)] ease-[var(--ease)] group-hover:-rotate-6"
+                    />
                     <span className="rounded-[3px] border border-[var(--edge)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[11px] font-bold text-[var(--ink-2)]">
                       {cat.count} tools
                     </span>
@@ -167,6 +175,27 @@ export default function HomePage() {
             </span>
           </Link>
         </section>
+
+        <footer className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--edge)] pt-6 text-[12.5px] text-[var(--ink-3)]">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="font-extrabold tracking-[-0.02em] text-[var(--ink)]">
+              {siteConfig.name}
+            </span>
+            <span>·</span>
+            <span>{siteConfig.copyright}</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-4 font-semibold">
+            <Link href="/privacy/" prefetch={false} className="text-[var(--ink-2)] no-underline hover:text-[var(--ink)]">
+              Privacy Center
+            </Link>
+            <Link href="/contact/" prefetch={false} className="text-[var(--ink-2)] no-underline hover:text-[var(--ink)]">
+              Contact
+            </Link>
+            <Link href="/settings/" prefetch={false} className="text-[var(--ink-2)] no-underline hover:text-[var(--ink)]">
+              Settings
+            </Link>
+          </div>
+        </footer>
       </div>
     </div>
     </>

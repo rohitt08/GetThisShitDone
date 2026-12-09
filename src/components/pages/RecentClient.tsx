@@ -158,7 +158,7 @@ export function RecentClient() {
                     <Button
                       size="sm"
                       variant="secondary"
-                      rightIcon={<ArrowRight className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />}
+                      rightIcon={<ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" strokeWidth={2.5} aria-hidden="true" />}
                       onClick={() => {
                         if (file.blob) {
                           const restored = new File([file.blob], file.name, {

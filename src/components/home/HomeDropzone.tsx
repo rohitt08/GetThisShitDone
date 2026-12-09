@@ -82,19 +82,34 @@ export function HomeDropzone() {
         className="min-h-[190px]"
       >
         {detected.length === 0 && !pastedText ? (
-          <div className="flex flex-col items-center">
-            <span
-              aria-hidden="true"
-              className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-[var(--r)] border border-[var(--edge)] bg-[var(--cat-tint)] text-[var(--ink)]"
-            >
-              <Upload className="h-5 w-5" strokeWidth={2.25} />
-            </span>
-            <p className="text-[16px] font-bold tracking-[-0.01em] text-[var(--ink)]">
+          <div className="flex w-full flex-col items-center">
+            <div className="mb-3 flex w-full items-center justify-between gap-2">
+              <span
+                aria-hidden="true"
+                className="inline-flex h-12 w-12 -rotate-3 items-center justify-center rounded-[var(--r)] border border-[var(--edge-strong)] bg-[var(--surface)] text-[var(--ink)] shadow-[var(--sh-sm)]"
+              >
+                <Upload className="h-5 w-5" strokeWidth={2.25} />
+              </span>
+              <span className="rounded-[4px] border border-[var(--edge)] bg-[var(--surface)] px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--ink-2)]">
+                Universal drop
+              </span>
+            </div>
+            <p className="text-[18px] font-extrabold tracking-[-0.02em] text-[var(--ink)]">
               Drop a file, paste text, or press Ctrl+O
             </p>
             <p className="mt-1 max-w-md text-[13px] text-[var(--ink-3)]">
-              Magic-byte and text detection automatically matches JSON, SQL, YAML, HTML, CSV, images, PDFs and binary files locally.
+              Magic-byte and text detection matches images, PDFs, JSON, SQL, YAML, CSV, archives, and binary files locally.
             </p>
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+              {["Image", "PDF", "JSON", "CSV", "SVG", "ZIP", "Code"].map((kind) => (
+                <span
+                  key={kind}
+                  className="rounded-[3px] border border-[var(--edge)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-[var(--ink-3)]"
+                >
+                  {kind}
+                </span>
+              ))}
+            </div>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
               <Button
                 size="sm"

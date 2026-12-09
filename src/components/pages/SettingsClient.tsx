@@ -1,13 +1,14 @@
 "use client";
 
-import { Check, Languages, Monitor, Moon, Sun, Trash2 } from "lucide-react";
+import { Laptop, Moon, Sun, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DesktopBreadcrumbBar } from "@/components/shell/AppShell";
-import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Input";
 import { ConfirmDialog } from "@/components/ui/Popover";
 import { Switch } from "@/components/ui/Toggle";
 import { toast } from "@/components/ui/Toaster";
+import { siteConfig } from "@/config/site";
 import { formatBytes } from "@/lib/file/clipboard";
 import { LOCALES, useLocale } from "@/lib/i18n/locales";
 import { clearAllLocalData } from "@/lib/storage/clear";
@@ -20,38 +21,30 @@ import { useThemeChoice, type ThemeChoice } from "@/lib/storage/theme";
 const THEME_CARDS: readonly {
   id: ThemeChoice;
   label: string;
-  caption: string;
   icon: typeof Sun;
-  previewBg: string;
-  previewSurface: string;
-  previewInk: string;
+  leftSwatch: string;
+  rightSwatch: string;
 }[] = [
   {
     id: "light",
     label: "LIGHT",
-    caption: "Warm archival paper & ink",
     icon: Sun,
-    previewBg: "#f7f5f0",
-    previewSurface: "#fdfcf9",
-    previewInk: "#2a2723",
+    leftSwatch: "#f4f0e8",
+    rightSwatch: "#111111",
   },
   {
     id: "dark",
     label: "DARK",
-    caption: "Warm obsidian surface",
     icon: Moon,
-    previewBg: "#161513",
-    previewSurface: "#1e1d1b",
-    previewInk: "#e6e2da",
+    leftSwatch: "#101010",
+    rightSwatch: "#f5f2ea",
   },
   {
     id: "system",
     label: "SYSTEM",
-    caption: "Follow OS appearance",
-    icon: Monitor,
-    previewBg: "linear-gradient(135deg, #f7f5f0 50%, #161513 50%)",
-    previewSurface: "#fdfcf9",
-    previewInk: "#2a2723",
+    icon: Laptop,
+    leftSwatch: "#f4f0e8",
+    rightSwatch: "#101010",
   },
 ];
 
@@ -60,7 +53,7 @@ type ClearTarget = "files" | "tools" | "favorites" | "all" | null;
 export function SettingsClient() {
   const { choice, setChoice } = useThemeChoice();
   const { locale, messages, setLocale } = useLocale();
-  const { preferences, setPreferences } = usePreferences();
+  const { preferences, setPreferences, toggleSidebarCollapsed } = usePreferences();
   const [confirmTarget, setConfirmTarget] = useState<ClearTarget>(null);
   const [summary, setSummary] = useState({
     favoritesCount: 0,
@@ -100,186 +93,291 @@ export function SettingsClient() {
     <div className="flex flex-col">
       <DesktopBreadcrumbBar backHref="/" backLabel="Home" eyebrow={messages.settings} />
 
-      <div className="mx-auto w-full max-w-4xl space-y-8 px-4 py-6 md:px-10 md:py-10">
-        <div>
-          <h1 className="text-[32px] font-extrabold tracking-[-0.03em] text-[var(--ink)]">
+      <div className="mx-auto w-full max-w-[1180px] px-4 pt-8 pb-24 md:px-10 md:pt-12">
+        <header className="mb-10 border-b border-[var(--edge)] pb-6">
+          <h1 className="text-[52px] font-extrabold leading-[0.86] tracking-[-0.05em] text-[var(--ink)] md:text-[80px]">
             {messages.settings}
           </h1>
-          <p className="mt-1 text-[14px] text-[var(--ink-3)]">
-            Theme, shell language, and local IndexedDB storage controls. Everything stays on your device.
+          <p className="mt-4 max-w-2xl text-[16px] font-medium text-[var(--ink-2)] md:text-[17px]">
+            Everything here is stored in this browser only. Nothing is synced or sent anywhere.
           </p>
-        </div>
+        </header>
 
-        {/* Theme Switcher */}
-        <section className="card space-y-4 p-5 md:p-6" aria-labelledby="settings-theme-heading">
-          <div>
-            <h2
-              id="settings-theme-heading"
-              className="text-[18px] font-bold tracking-[-0.02em] text-[var(--ink)]"
-            >
-              Appearance
-            </h2>
-            <p className="text-[13px] text-[var(--ink-3)]">
-              Saved locally in browser storage so theme applies before paint with zero flash.
-            </p>
-          </div>
-
-          <div
-            role="radiogroup"
-            aria-label="Theme choice"
-            className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+        <div className="divide-y divide-[var(--edge)]">
+          {/* 1. Theme */}
+          <section
+            aria-labelledby="settings-theme-heading"
+            className="grid items-start gap-4 pb-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10"
           >
-            {THEME_CARDS.map((card) => {
-              const Icon = card.icon;
-              const selected = choice === card.id;
-              return (
-                <button
-                  key={card.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => setChoice(card.id)}
-                  className={`card-flat press flex flex-col gap-3 p-3.5 text-left ${
-                    selected
-                      ? "border-[var(--ink)] shadow-[3px_3px_0_var(--cat)]"
-                      : "hover:border-[var(--edge-strong)]"
-                  }`}
-                >
-                  <div
-                    aria-hidden="true"
-                    className="flex h-16 w-full items-end justify-between rounded-[var(--r-sm)] border border-[var(--edge)] p-2"
-                    style={{ background: card.previewBg }}
-                  >
-                    <span
-                      className="h-6 w-14 rounded-[4px] border border-[var(--edge)]"
-                      style={{ backgroundColor: card.previewSurface }}
-                    />
-                    {selected ? (
-                      <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[var(--ink)] text-[var(--paper)]">
-                        <Check className="h-3 w-3" strokeWidth={3} />
-                      </span>
-                    ) : null}
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <div>
-                      <p className="font-mono text-[12px] font-extrabold text-[var(--ink)]">
-                        {card.label}
-                      </p>
-                      <p className="text-[12px] text-[var(--ink-3)]">{card.caption}</p>
-                    </div>
-                    <Icon className="h-4 w-4 text-[var(--ink-3)]" strokeWidth={2.25} aria-hidden="true" />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+            <div>
+              <h2
+                id="settings-theme-heading"
+                className="text-[18px] font-black uppercase leading-tight tracking-[-0.02em] text-[var(--ink)]"
+              >
+                Theme
+              </h2>
+              <p className="mt-1.5 text-[14px] text-[var(--ink-3)]">
+                Light is archival paper. Dark uses warm obsidian. System follows your device preference before paint.
+              </p>
+            </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line-soft)] pt-4">
-            <div className="flex items-center gap-2.5">
-              <Languages className="h-4 w-4 text-[var(--ink-3)]" strokeWidth={2.25} aria-hidden="true" />
-              <div>
-                <label htmlFor="settings-locale" className="block text-[13.5px] font-semibold text-[var(--ink)]">
-                  Shell {messages.language}
-                </label>
-                <p className="text-[12px] text-[var(--ink-3)]">
-                  Translates navigation and core UI chrome locally (persists across sessions).
-                </p>
+            <div
+              role="radiogroup"
+              aria-label="Theme choice"
+              className="flex flex-wrap items-center gap-3 md:justify-end"
+            >
+              {THEME_CARDS.map((card) => {
+                const Icon = card.icon;
+                const selected = choice === card.id;
+                return (
+                  <button
+                    key={card.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => setChoice(card.id)}
+                    className={`card press flex w-[118px] flex-col items-start gap-2 p-2.5 text-left ${
+                      selected
+                        ? "outline outline-[3px] outline-offset-2 outline-[var(--focus)]"
+                        : ""
+                    }`}
+                  >
+                    <div
+                      aria-hidden="true"
+                      className="flex h-12 w-full overflow-hidden rounded-[4px] border border-[var(--edge)]"
+                    >
+                      <span className="flex-1" style={{ backgroundColor: card.leftSwatch }} />
+                      <span className="flex-1" style={{ backgroundColor: card.rightSwatch }} />
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 text-[13px] font-black uppercase tracking-[-0.01em] text-[var(--ink)]">
+                      <Icon className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
+                      <span>{card.label}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* 2. Shell Language */}
+          <section
+            aria-labelledby="settings-lang-heading"
+            className="grid items-center gap-4 py-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10"
+          >
+            <div>
+              <h2
+                id="settings-lang-heading"
+                className="text-[18px] font-black uppercase leading-tight tracking-[-0.02em] text-[var(--ink)]"
+              >
+                Shell {messages.language}
+              </h2>
+              <p className="mt-1.5 text-[14px] text-[var(--ink-3)]">
+                Translates navigation and core UI chrome locally across 9 languages.
+              </p>
+            </div>
+
+            <div className="flex md:justify-end">
+              <div className="w-full max-w-[240px]">
+                <Select
+                  id="settings-locale"
+                  aria-label="Shell Language"
+                  value={locale.code}
+                  onChange={(e) => setLocale(e.target.value)}
+                >
+                  {LOCALES.map((loc) => (
+                    <option key={loc.code} value={loc.code}>
+                      {loc.nativeName} ({loc.label})
+                    </option>
+                  ))}
+                </Select>
               </div>
             </div>
-            <div className="w-48">
-              <Select
-                id="settings-locale"
-                value={locale.code}
-                onChange={(e) => setLocale(e.target.value)}
+          </section>
+
+          {/* 3. Recent Files */}
+          <section
+            aria-labelledby="settings-recent-files-heading"
+            className="grid items-center gap-4 py-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10"
+          >
+            <div>
+              <h2
+                id="settings-recent-files-heading"
+                className="text-[18px] font-black uppercase leading-tight tracking-[-0.02em] text-[var(--ink)]"
               >
-                {LOCALES.map((loc) => (
-                  <option key={loc.code} value={loc.code}>
-                    {loc.nativeName} ({loc.label})
-                  </option>
-                ))}
-              </Select>
-            </div>
-          </div>
-        </section>
-
-        {/* Privacy & Local Data */}
-        <section className="card space-y-5 p-5 md:p-6" aria-labelledby="settings-privacy-heading">
-          <div>
-            <h2
-              id="settings-privacy-heading"
-              className="text-[18px] font-bold tracking-[-0.02em] text-[var(--ink)]"
-            >
-              Local history &amp; files
-            </h2>
-            <p className="text-[13px] text-[var(--ink-3)]">
-              Stored strictly inside your browser&apos;s IndexedDB
-              {summary.usingMemory ? " (MemoryStore fallback active)" : ""}.
-            </p>
-          </div>
-
-          <div className="space-y-4 border-t border-[var(--line-soft)] pt-4">
-            <Switch
-              checked={preferences.rememberFiles}
-              onCheckedChange={(val) => void setPreferences({ rememberFiles: val })}
-              label="Remember recently opened files"
-              description="Stores file name, detected type and size for up to 24 files."
-            />
-
-            <Switch
-              checked={preferences.keepFileCopies}
-              onCheckedChange={(val) => void setPreferences({ keepFileCopies: val })}
-              label="Keep local copies of small files (≤ 25 MB)"
-              description="Disabled by default. Allows one-click file reopening from Recent."
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 border-t border-[var(--line-soft)] pt-4 sm:grid-cols-4">
-            <div className="card-flat p-3">
-              <p className="label">Favorites</p>
-              <p className="mt-1 font-mono text-[16px] font-bold text-[var(--ink)]">
-                {summary.favoritesCount}
+                Recent files
+              </h2>
+              <p className="mt-1.5 text-[14px] text-[var(--ink-3)]">
+                Remember file names, types, and sizes so they show up in{" "}
+                <Link
+                  href="/recent/"
+                  prefetch={false}
+                  className="font-semibold text-[var(--ink)] underline underline-offset-4"
+                >
+                  Recent
+                </Link>
+                .
               </p>
             </div>
-            <div className="card-flat p-3">
-              <p className="label">Recent tools</p>
-              <p className="mt-1 font-mono text-[16px] font-bold text-[var(--ink)]">
-                {summary.recentToolsCount}
-              </p>
-            </div>
-            <div className="card-flat p-3">
-              <p className="label">Recent files</p>
-              <p className="mt-1 font-mono text-[16px] font-bold text-[var(--ink)]">
-                {summary.recentFilesCount}
-              </p>
-            </div>
-            <div className="card-flat p-3">
-              <p className="label">File copies</p>
-              <p className="mt-1 font-mono text-[16px] font-bold text-[var(--ink)]">
-                {formatBytes(summary.totalFileBytes)}
-              </p>
-            </div>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 border-t border-[var(--line-soft)] pt-4">
-            <Button size="sm" variant="secondary" onClick={() => setConfirmTarget("files")}>
-              Clear recent files
-            </Button>
-            <Button size="sm" variant="secondary" onClick={() => setConfirmTarget("tools")}>
-              Clear recent tools
-            </Button>
-            <Button size="sm" variant="secondary" onClick={() => setConfirmTarget("favorites")}>
-              Clear favorites
-            </Button>
-            <Button
-              size="sm"
-              variant="danger"
-              leftIcon={<Trash2 className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />}
-              onClick={() => setConfirmTarget("all")}
-            >
-              Clear all local data
-            </Button>
-          </div>
-        </section>
+            <div className="flex flex-wrap items-center gap-3 md:justify-end">
+              <Switch
+                checked={preferences.rememberFiles}
+                onCheckedChange={(val) => void setPreferences({ rememberFiles: val })}
+                aria-label="Remember recently opened files"
+              />
+              <span className="font-mono text-[12px] font-semibold text-[var(--ink-3)]">
+                {preferences.rememberFiles ? "On" : "Off"} · {summary.recentFilesCount}
+              </span>
+              <button
+                type="button"
+                disabled={summary.recentFilesCount === 0}
+                onClick={() => setConfirmTarget("files")}
+                className="tactile inline-flex h-8 items-center gap-1.5 rounded-[var(--r-sm)] px-3 text-[13px] font-semibold disabled:opacity-45"
+              >
+                <Trash2 className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+                <span>Clear</span>
+              </button>
+            </div>
+          </section>
+
+          {/* 4. Keep Copies */}
+          <section
+            aria-labelledby="settings-copies-heading"
+            className="grid items-center gap-4 py-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10"
+          >
+            <div>
+              <h2
+                id="settings-copies-heading"
+                className="text-[18px] font-black uppercase leading-tight tracking-[-0.02em] text-[var(--ink)]"
+              >
+                Keep copies of recent files
+              </h2>
+              <p className="mt-1.5 text-[14px] text-[var(--ink-3)]">
+                Store small files (up to 25 MB) in IndexedDB for one-click reopening. Off by default.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3 md:justify-end">
+              <Switch
+                checked={preferences.keepFileCopies}
+                onCheckedChange={(val) => void setPreferences({ keepFileCopies: val })}
+                aria-label="Keep local copies of small files"
+              />
+              <span className="font-mono text-[12px] font-semibold text-[var(--ink-3)]">
+                {preferences.keepFileCopies ? "On" : "Off"} ({formatBytes(summary.totalFileBytes)})
+              </span>
+            </div>
+          </section>
+
+          {/* 5. Sidebar */}
+          <section
+            aria-labelledby="settings-sidebar-heading"
+            className="grid items-center gap-4 py-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10"
+          >
+            <div>
+              <h2
+                id="settings-sidebar-heading"
+                className="text-[18px] font-black uppercase leading-tight tracking-[-0.02em] text-[var(--ink)]"
+              >
+                Sidebar
+              </h2>
+              <p className="mt-1.5 text-[14px] text-[var(--ink-3)]">
+                Collapse the desktop sidebar to icons for more workspace width.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3 md:justify-end">
+              <Switch
+                checked={!preferences.sidebarCollapsed}
+                onCheckedChange={() => void toggleSidebarCollapsed()}
+                aria-label="Keep desktop sidebar expanded"
+              />
+              <span className="font-mono text-[12px] font-semibold text-[var(--ink-3)]">
+                {preferences.sidebarCollapsed ? "Collapsed" : "Expanded"}
+              </span>
+            </div>
+          </section>
+
+          {/* 6. Recently Used Tools & Favorites */}
+          <section
+            aria-labelledby="settings-history-heading"
+            className="grid items-center gap-4 py-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10"
+          >
+            <div>
+              <h2
+                id="settings-history-heading"
+                className="text-[18px] font-black uppercase leading-tight tracking-[-0.02em] text-[var(--ink)]"
+              >
+                History &amp; favorites
+              </h2>
+              <p className="mt-1.5 text-[14px] text-[var(--ink-3)]">
+                Tools opened ({summary.recentToolsCount}) and starred tools ({summary.favoritesCount}) stay locally on this device.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 md:justify-end">
+              <button
+                type="button"
+                disabled={summary.recentToolsCount === 0}
+                onClick={() => setConfirmTarget("tools")}
+                className="tactile inline-flex h-8 items-center gap-1.5 rounded-[var(--r-sm)] px-3 text-[13px] font-semibold disabled:opacity-45"
+              >
+                <Trash2 className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+                <span>Clear tool history</span>
+              </button>
+              <button
+                type="button"
+                disabled={summary.favoritesCount === 0}
+                onClick={() => setConfirmTarget("favorites")}
+                className="tactile inline-flex h-8 items-center gap-1.5 rounded-[var(--r-sm)] px-3 text-[13px] font-semibold disabled:opacity-45"
+              >
+                <Trash2 className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+                <span>Clear favorites</span>
+              </button>
+            </div>
+          </section>
+
+          {/* 7. Local Data Erase */}
+          <section
+            aria-labelledby="settings-data-heading"
+            className="grid items-start gap-4 pt-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10"
+          >
+            <div>
+              <h2
+                id="settings-data-heading"
+                className="text-[18px] font-black uppercase leading-tight tracking-[-0.02em] text-[var(--ink)]"
+              >
+                Local data
+              </h2>
+              <p className="mt-1.5 text-[14px] text-[var(--ink-3)]">
+                {formatBytes(summary.totalFileBytes)} cached file data
+                {summary.usingMemory ? " (MemoryStore fallback active)" : ""}.{" "}
+                <Link
+                  href="/privacy/"
+                  prefetch={false}
+                  className="font-semibold text-[var(--ink)] underline underline-offset-4"
+                >
+                  How your data is handled →
+                </Link>
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 md:justify-end">
+              <button
+                type="button"
+                onClick={() => setConfirmTarget("all")}
+                className="inline-flex h-8 items-center gap-1.5 rounded-[var(--r-sm)] border-2 border-[var(--danger)] bg-transparent px-3 text-[13px] font-bold text-[var(--danger)] transition-colors hover:bg-[var(--danger-soft)]"
+              >
+                <Trash2 className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
+                <span>Erase all local data</span>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <footer className="mt-12 border-t border-[var(--edge)] pt-5 text-[12.5px] font-medium text-[var(--ink-3)]">
+          {siteConfig.copyright}
+        </footer>
       </div>
 
       <ConfirmDialog
@@ -288,11 +386,11 @@ export function SettingsClient() {
         onConfirm={() => void executeClear()}
         title={
           confirmTarget === "all"
-            ? "Clear all local data?"
+            ? "Erase all local data?"
             : `Clear ${confirmTarget ?? "data"}?`
         }
-        description="This action permanently deletes the selected records from your browser's local IndexedDB storage."
-        confirmLabel="Clear"
+        description="This permanently deletes the selected records from your browser's local IndexedDB storage."
+        confirmLabel="Erase"
         tone="danger"
       />
     </div>

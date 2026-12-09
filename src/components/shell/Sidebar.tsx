@@ -138,7 +138,7 @@ function SidebarCategoryItem({
           </div>
 
           {expanded ? (
-            <ul className="mt-1 space-y-0.5 pb-1 pl-9 pr-2">
+            <ul className="mt-1 ml-[18px] space-y-0.5 border-l border-[var(--edge)] pb-1 pl-2.5 pr-1">
               {quickLinks.map((quick) => (
                 <li key={quick.href}>
                   <Link
@@ -278,8 +278,8 @@ export function Sidebar() {
                   collapsed ? "h-8 w-9 justify-center" : "gap-2.5 px-2.5 py-2 text-[13.5px]"
                 } ${
                   isActivePath("/")
-                    ? "bg-[var(--surface)] text-[var(--ink)] shadow-[var(--sh-sm)] border border-[var(--edge)]"
-                    : "text-[var(--ink-2)] hover:bg-[var(--hover)] hover:text-[var(--ink)]"
+                    ? "border border-[var(--edge)] bg-[var(--ink)] text-[var(--paper)] shadow-[var(--sh-sm)]"
+                    : "border border-transparent text-[var(--ink-2)] hover:bg-[var(--hover)] hover:text-[var(--ink)]"
                 }`}
               >
                 <Home className="h-4 w-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
@@ -298,8 +298,8 @@ export function Sidebar() {
                   collapsed ? "h-8 w-9 justify-center" : "gap-2.5 px-2.5 py-2 text-[13.5px]"
                 } ${
                   isActivePath("/recent/")
-                    ? "bg-[var(--surface)] text-[var(--ink)] shadow-[var(--sh-sm)] border border-[var(--edge)]"
-                    : "text-[var(--ink-2)] hover:bg-[var(--hover)] hover:text-[var(--ink)]"
+                    ? "border border-[var(--edge)] bg-[var(--ink)] text-[var(--paper)] shadow-[var(--sh-sm)]"
+                    : "border border-transparent text-[var(--ink-2)] hover:bg-[var(--hover)] hover:text-[var(--ink)]"
                 }`}
               >
                 <Clock className="h-4 w-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
@@ -320,8 +320,8 @@ export function Sidebar() {
                     : "justify-between gap-2 px-2.5 py-2 text-[13.5px]"
                 } ${
                   isActivePath("/favorites/")
-                    ? "bg-[var(--surface)] text-[var(--ink)] shadow-[var(--sh-sm)] border border-[var(--edge)]"
-                    : "text-[var(--ink-2)] hover:bg-[var(--hover)] hover:text-[var(--ink)]"
+                    ? "border border-[var(--edge)] bg-[var(--ink)] text-[var(--paper)] shadow-[var(--sh-sm)]"
+                    : "border border-transparent text-[var(--ink-2)] hover:bg-[var(--hover)] hover:text-[var(--ink)]"
                 }`}
               >
                 <span className="inline-flex items-center gap-2.5">
@@ -469,7 +469,7 @@ export function Sidebar() {
                 {messages.settings}
               </Link>
             </div>
-            <p className="px-1 text-[11px] font-medium text-[var(--ink-4)]">
+            <p className="px-1 text-[11px] font-medium text-[var(--ink-3)]">
               {siteConfig.copyright}
             </p>
           </>

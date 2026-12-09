@@ -24,7 +24,7 @@ export function MobileBottomNav() {
   const tabBase =
     "relative flex h-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold no-underline";
   const activeBar =
-    "after:absolute after:top-0 after:left-3 after:right-3 after:h-1 after:rounded-b-sm after:bg-[var(--ink)]";
+    "after:absolute after:top-0 after:left-3.5 after:right-3.5 after:h-1 after:rounded-b-[3px] after:bg-[var(--ink)]";
 
   return (
     <>
