@@ -9,9 +9,9 @@ export interface ToolIconProps {
 }
 
 const SIZE_CLASSES: Record<NonNullable<ToolIconProps["size"]>, { box: string; icon: string }> = {
-  sm: { box: "h-8 w-8 rounded-[var(--r-sm)]", icon: "h-4 w-4" },
-  md: { box: "h-10 w-10 rounded-[var(--r-sm)]", icon: "h-5 w-5" },
-  lg: { box: "h-14 w-14 rounded-[var(--r)]", icon: "h-7 w-7" },
+  sm: { box: "h-8 w-8 rounded-[var(--r)]", icon: "h-4 w-4" },
+  md: { box: "h-10 w-10 rounded-[var(--r)]", icon: "h-5 w-5" },
+  lg: { box: "h-12 w-12 rounded-[var(--r)]", icon: "h-6 w-6" },
 };
 
 export function ToolIcon({
@@ -26,9 +26,9 @@ export function ToolIcon({
     <span
       data-cat={category}
       aria-hidden="true"
-      className={`inline-flex shrink-0 items-center justify-center border-[1.5px] border-[var(--edge)] bg-[var(--cat)] text-[var(--on-cat)] shadow-[var(--sh-sm)] ${dims.box} ${className}`.trim()}
+      className={`inline-flex shrink-0 items-center justify-center border border-[var(--edge-strong)] bg-[var(--paper)] text-[var(--ink)] ${dims.box} ${className}`.trim()}
     >
-      <Icon className={dims.icon} strokeWidth={2.25} />
+      <Icon className={dims.icon} strokeWidth={1.75} />
     </span>
   );
 }

@@ -154,7 +154,7 @@ export default function PhotoEditorEngine({ initialFiles }: ToolEngineProps) {
           </div>
           <WorkbenchPane title="Live Canvas" className="lg:col-span-8">
             <div className="flex min-h-[340px] items-center justify-center bg-[var(--surface-2)] p-4">
-              <canvas ref={canvasRef} className="max-h-[460px] max-w-full border border-[var(--edge)] shadow-[var(--sh-sm)]" />
+              <canvas ref={canvasRef} className="max-h-[460px] max-w-full border border-[var(--edge)]" />
             </div>
           </WorkbenchPane>
         </div>

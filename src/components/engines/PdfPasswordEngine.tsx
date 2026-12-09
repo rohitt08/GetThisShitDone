@@ -127,7 +127,7 @@ export default function PdfPasswordEngine({ preset }: ToolEngineProps) {
           ) : null}
         </div>
         {outUrl ? (
-          <a href={outUrl} download={`${mode}-${fileName || "secured.pdf"}`} className="press inline-flex h-8 items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--cat)] px-3 text-[12.5px] font-bold text-[var(--on-cat)] no-underline">
+          <a href={outUrl} download={`${mode}-${fileName || "secured.pdf"}`} className="inline-flex h-8 items-center gap-1.5 rounded-[var(--r)] border border-[var(--accent)] bg-[var(--accent)] px-3 text-[12.5px] font-semibold text-[var(--accent-fg)] no-underline hover:bg-[var(--accent-hover)]">
             <Download className="h-3.5 w-3.5" aria-hidden="true" /> Download PDF
           </a>
         ) : null}
@@ -157,7 +157,7 @@ export default function PdfPasswordEngine({ preset }: ToolEngineProps) {
       </div>
 
       {mode === "unlock" || mode === "change" ? (
-        <p className="rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--warning-soft)] px-3.5 py-2 text-[12px] font-medium text-[var(--ink)]">
+        <p className="rounded-[var(--r)] border border-[var(--edge)] bg-[var(--warning-soft)] px-3.5 py-2 text-[12px] font-medium text-[var(--ink)]">
           Note: Browser-local decryption renders pages via PDF.js into flattened images, which removes selectable text and links.
         </p>
       ) : null}

@@ -108,7 +108,7 @@ export default function DiffCheckerEngine({ preset, initialText }: ToolEnginePro
               setRight(SAMPLES[mode].right);
             }}
           >
-            <Sparkles className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+            <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             Sample
           </Button>
           <Button
@@ -120,7 +120,7 @@ export default function DiffCheckerEngine({ preset, initialText }: ToolEnginePro
             }}
             disabled={!left && !right}
           >
-            <ArrowLeftRight className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+            <ArrowLeftRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             Swap
           </Button>
           <Button
@@ -132,7 +132,7 @@ export default function DiffCheckerEngine({ preset, initialText }: ToolEnginePro
             }}
             disabled={!left && !right}
           >
-            <Trash2 className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+            <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             Clear
           </Button>
           <CopyButton value={diffResult?.unifiedPatch ?? ""} disabled={!diffResult} label="Copy patch" />

@@ -85,7 +85,7 @@ export default function PlaceholderImageEngine() {
               <option value="svg">SVG Vector</option>
             </Select>
             <Button variant="primary" onClick={handleDownload}>
-              <Download className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+              <Download className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               Download {format.toUpperCase()}
             </Button>
           </div>

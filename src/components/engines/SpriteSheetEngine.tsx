@@ -130,7 +130,7 @@ export default function SpriteSheetEngine({ initialFiles }: ToolEngineProps) {
         </div>
         <div className="flex items-center gap-1.5">
           <Button size="sm" variant="secondary" onClick={handleLoadSample}>
-            <Sparkles className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+            <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             Sample Sprites
           </Button>
           <Button size="sm" variant="ghost" onClick={() => {
@@ -140,8 +140,8 @@ export default function SpriteSheetEngine({ initialFiles }: ToolEngineProps) {
             Clear
           </Button>
           {sheetUrl ? (
-            <a href={sheetUrl} download="sprite-sheet.png" className="press inline-flex h-8 items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--cat)] px-3 text-[12.5px] font-bold text-[var(--on-cat)] no-underline">
-              <Download className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+            <a href={sheetUrl} download="sprite-sheet.png" className="inline-flex h-8 items-center gap-1.5 rounded-[var(--r)] border border-[var(--accent)] bg-[var(--accent)] px-3 text-[12.5px] font-semibold text-[var(--accent-fg)] no-underline hover:bg-[var(--accent-hover)]">
+              <Download className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               Download PNG
             </a>
           ) : null}

@@ -54,7 +54,7 @@ export function Kbd({ combo, className = "" }: KbdProps) {
       {keys.map((token, idx) => (
         <kbd
           key={`${token}-${idx}`}
-          className="inline-flex min-w-[20px] items-center justify-center rounded-[3px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-1 py-0.5 font-mono text-[10.5px] font-bold leading-none text-[var(--ink-2)] shadow-[1.5px_1.5px_0_var(--shadow-color)]"
+          className="inline-flex min-w-[20px] items-center justify-center rounded-[var(--r-xs)] border border-[var(--edge-strong)] bg-[var(--paper)] px-1.5 py-0.5 font-mono text-[10.5px] font-medium leading-none text-[var(--ink-2)]"
         >
           {formatToken(token, isMac)}
         </kbd>

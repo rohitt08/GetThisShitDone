@@ -157,11 +157,11 @@ export default function CodeToImageEngine({ initialText }: ToolEngineProps) {
         </div>
         <div className="flex items-center gap-1.5">
           <Button size="sm" variant="secondary" onClick={() => setCode(SAMPLE_CODE)}>
-            <Sparkles className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+            <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             Sample
           </Button>
           <Button size="sm" variant="primary" onClick={handleExportPng} disabled={!code.trim() || exporting}>
-            <Download className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+            <Download className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             Export 2x PNG
           </Button>
         </div>
@@ -178,7 +178,7 @@ export default function CodeToImageEngine({ initialText }: ToolEngineProps) {
           />
         </WorkbenchPane>
 
-        <div className="flex items-center justify-center rounded-[var(--r-lg)] border border-[var(--edge)] p-6 overflow-x-auto" style={{ background: theme.background, padding: `${Math.min(48, padding)}px` }}>
+        <div className="flex items-center justify-center rounded-[var(--r)] border border-[var(--edge)] p-6 overflow-x-auto" style={{ background: theme.background, padding: `${Math.min(48, padding)}px` }}>
           <div className="w-full rounded-[12px] p-4 shadow-xl" style={{ background: theme.cardBg, color: theme.text }}>
             <div className="mb-3 flex items-center justify-between">
               <div className="flex items-center gap-1.5">

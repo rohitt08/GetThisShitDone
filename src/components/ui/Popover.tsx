@@ -73,7 +73,7 @@ export function Popover({
       {open ? (
         <div
           role="dialog"
-          className={`glass-floating anim-pop absolute top-[calc(100%+8px)] z-50 min-w-[240px] rounded-[var(--r-lg)] p-3.5 ${
+          className={`studio-panel absolute top-[calc(100%+8px)] z-50 min-w-[240px] p-3.5 ${
             align === "end" ? "end-0" : "start-0"
           } ${className}`.trim()}
         >
@@ -143,7 +143,7 @@ export function Tooltip({
             <span
               role="tooltip"
               style={{ top: coords.top, left: coords.left }}
-              className={`pointer-events-none fixed z-[100] whitespace-nowrap rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--ink)] px-2 py-1 text-[11.5px] font-semibold text-[var(--paper)] shadow-[var(--sh)] ${transformClass}`}
+              className={`pointer-events-none fixed z-[100] whitespace-nowrap rounded-[var(--r)] border border-[var(--edge-strong)] bg-[var(--ink)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--paper)] ${transformClass}`}
             >
               {content}
             </span>,
@@ -241,13 +241,13 @@ export function Dialog({
         e.preventDefault();
         onClose();
       }}
-      className={`glass-floating anim-pop m-auto rounded-[var(--r-lg)] p-0 text-[var(--ink)] ${maxWidthClass} ${className}`.trim()}
+      className={`studio-panel m-auto p-0 text-[var(--ink)] ${maxWidthClass} ${className}`.trim()}
     >
       {!hideHeader && (title || description) ? (
         <div className="flex items-start justify-between gap-3 border-b border-[var(--edge)] px-5 py-4">
           <div>
             {title ? (
-              <h2 id={titleId} className="text-[16px] font-bold tracking-[-0.02em]">
+              <h2 id={titleId} className="font-display text-[16px] font-bold tracking-[-0.02em]">
                 {title}
               </h2>
             ) : null}
@@ -263,7 +263,7 @@ export function Dialog({
             aria-label="Close dialog"
             onClick={onClose}
           >
-            <X className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
+            <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           </IconButton>
         </div>
       ) : null}
@@ -423,7 +423,7 @@ export function BottomSheet({
         onClose();
       }}
       style={dragOffset > 0 ? { transform: `translateY(${dragOffset}px)` } : undefined}
-      className={`glass-floating fixed inset-x-0 bottom-0 top-auto m-0 max-h-[82dvh] w-full max-w-none rounded-t-[var(--r-lg)] rounded-b-none p-0 text-[var(--ink)] ${className}`.trim()}
+      className={`studio-panel fixed inset-x-0 bottom-0 top-auto m-0 max-h-[82dvh] w-full max-w-none rounded-t-[var(--r)] rounded-b-none p-0 text-[var(--ink)] ${className}`.trim()}
     >
       <div
         onTouchStart={onTouchStart}
@@ -436,7 +436,7 @@ export function BottomSheet({
           className="mb-2.5 h-1 w-10 rounded-full bg-[var(--edge-strong)]"
         />
         <div className="flex w-full items-center justify-between gap-2">
-          <h2 id={titleId} className="text-[15px] font-bold tracking-[-0.02em]">
+          <h2 id={titleId} className="font-display text-[15px] font-bold tracking-[-0.02em]">
             {title}
           </h2>
           <IconButton
@@ -445,7 +445,7 @@ export function BottomSheet({
             aria-label="Close sheet"
             onClick={onClose}
           >
-            <X className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
+            <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           </IconButton>
         </div>
       </div>

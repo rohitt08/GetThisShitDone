@@ -72,7 +72,7 @@ export default function SvgToolsEngine({ initialFiles, initialText }: ToolEngine
       <ToolActionBar>
         <div className="flex items-center gap-2">
           <Button size="sm" variant="secondary" onClick={() => setSvgInput(SAMPLE_SVG)}>
-            <Sparkles className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+            <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             Sample
           </Button>
           <select aria-label="PNG export scale" value={scale} onChange={(e) => setScale(Number(e.target.value) || 2)} className="field h-8 px-2 text-[12px]">
@@ -84,7 +84,7 @@ export default function SvgToolsEngine({ initialFiles, initialText }: ToolEngine
         <div className="flex items-center gap-1.5">
           {opt.ok ? <CopyButton value={opt.data.optimized} label="Copy Optimized SVG" /> : null}
           <Button size="sm" variant="primary" disabled={!opt.ok} onClick={() => void exportPng()}>
-            <Download className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+            <Download className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             Export PNG
           </Button>
         </div>

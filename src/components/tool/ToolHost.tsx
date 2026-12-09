@@ -63,9 +63,9 @@ export function ToolLoadingPill() {
     <div className="flex min-h-[240px] items-center justify-center p-8">
       <div
         role="status"
-        className="card-flat inline-flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-semibold text-[var(--ink-2)]"
+        className="studio-card inline-flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-medium text-[var(--ink-2)]"
       >
-        <Loader2 className="h-4 w-4 animate-spin" strokeWidth={2.5} aria-hidden="true" />
+        <Loader2 className="h-4 w-4 animate-spin text-[var(--accent-ink)]" strokeWidth={1.75} aria-hidden="true" />
         <span>Loading tool…</span>
       </div>
     </div>
@@ -104,9 +104,9 @@ function ToolHostInner({ toolId }: { toolId: string }) {
         <div>
           <Link
             href="/developer/"
-            className="tactile inline-flex h-9 items-center gap-2 rounded-[var(--r-sm)] px-3.5 text-[13px] font-semibold no-underline"
+            className="inline-flex h-9 items-center gap-2 rounded-[var(--r)] border border-[var(--edge-strong)] bg-[var(--surface)] px-3.5 text-[13px] font-medium text-[var(--ink)] no-underline hover:border-[var(--accent)]"
           >
-            <ArrowLeft className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             <span>Back to Developer tools</span>
           </Link>
         </div>

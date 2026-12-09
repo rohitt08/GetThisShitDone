@@ -84,15 +84,15 @@ export function ResultCard({
 
   return (
     <div
-      className={`card flex flex-col justify-between gap-2 p-4 ${
-        highlight ? "border-[var(--edge-strong)] bg-[var(--cat-tint)]" : ""
+      className={`studio-card flex flex-col justify-between gap-2 p-4 ${
+        highlight ? "border-[var(--accent)] bg-[var(--accent-soft)]" : ""
       } ${className}`.trim()}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <p className="label">{label}</p>
           <p
-            className={`mt-1 break-all text-[22px] font-extrabold leading-tight tracking-[-0.02em] tabular-nums text-[var(--ink)] ${
+            className={`mt-1 break-all font-display text-[22px] font-bold leading-tight tracking-[-0.02em] tabular-nums text-[var(--ink)] ${
               monospace ? "font-mono text-[19px]" : ""
             }`}
           >
@@ -198,9 +198,9 @@ export function CalcLayout({
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {/* Left Inputs Panel */}
-        <section aria-label={inputsTitle} className="card flex flex-col gap-4 p-5">
+        <section aria-label={inputsTitle} className="studio-panel flex flex-col gap-4 p-5">
           <div className="flex items-center justify-between gap-2 border-b border-[var(--line-soft)] pb-3">
-            <h2 className="text-[15px] font-bold tracking-[-0.015em] text-[var(--ink)]">
+            <h2 className="font-display text-[15px] font-bold tracking-[-0.015em] text-[var(--ink)]">
               {inputsTitle}
             </h2>
           </div>

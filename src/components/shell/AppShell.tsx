@@ -4,18 +4,16 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, type ReactNode } from "react";
-import { StatusPill } from "@/components/ui/StatusPill";
 import { Toaster } from "@/components/ui/Toaster";
 import { useHotkey } from "@/lib/hooks/useHotkey";
 import { uiActions } from "@/lib/hooks/useUi";
 import { stripLocale } from "@/lib/i18n/locales";
-import { useThemeChoice } from "@/lib/storage/theme";
-import { applyTheme, getThemeChoice } from "@/lib/storage/theme";
+import { applyTheme, getThemeChoice, useThemeChoice } from "@/lib/storage/theme";
+import { AppFooter } from "./AppFooter";
 import { CommandPalette } from "./CommandPalette";
-import { MobileBottomNav } from "./MobileBottomNav";
-import { MobileTopBar } from "./MobileTopBar";
+import { NavDrawer } from "./NavDrawer";
 import { ShortcutsModal } from "./ShortcutsModal";
-import { Sidebar } from "./Sidebar";
+import { TopNav } from "./TopNav";
 
 export interface BreadcrumbHeaderProps {
   backHref?: string;
@@ -32,32 +30,40 @@ export function DesktopBreadcrumbBar({
   eyebrow,
 }: BreadcrumbHeaderProps) {
   return (
-    <header className="hidden h-[56px] w-full shrink-0 items-center justify-between gap-4 border-b border-[var(--edge)] bg-[var(--surface)] px-6 md:flex">
-      <div className="flex items-center gap-3 text-[13px] font-semibold">
+    <div className="hidden h-10 w-full shrink-0 items-center justify-between gap-4 border-b border-[var(--line-soft)] bg-[var(--paper)] px-4 sm:px-6 lg:px-8 md:flex">
+      <div className="flex items-center gap-3 text-[12.5px] font-medium">
         {backHref ? (
           <>
             <Link
               href={backHref}
               prefetch={false}
-              className="inline-flex items-center gap-1.5 text-[var(--ink-2)] no-underline transition-colors hover:text-[var(--ink)]"
+              className="inline-flex items-center gap-1.5 text-[var(--ink-2)] no-underline transition-colors hover:text-[var(--accent-ink)]"
             >
-              <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" strokeWidth={2.5} aria-hidden="true" />
+              <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" strokeWidth={1.75} aria-hidden="true" />
               <span>{backLabel}</span>
             </Link>
-            <span aria-hidden="true" className="h-4 w-px bg-[var(--edge)]" />
+            <span aria-hidden="true" className="h-3.5 w-px bg-[var(--edge-strong)]" />
           </>
         ) : null}
-        <span className="font-mono text-[12px] font-semibold text-[var(--ink-3)]">
+        <span className="font-mono text-[11.5px] font-medium text-[var(--ink-3)]">
           {eyebrow}
         </span>
       </div>
-      <StatusPill />
-    </header>
+    </div>
   );
 }
 
 export interface AppShellProps {
   children: ReactNode;
+}
+
+/**
+ * Isolates App Router's Flight/Segment `{children}` slot behind a function fiber
+ * so Concurrent React never replays `<main>` (HostComponent) if `{children}`
+ * resolves mid-reconciliation during static hydration.
+ */
+function MainOutlet({ children }: { children: ReactNode }) {
+  return <>{children}</>;
 }
 
 export function AppShell({ children }: AppShellProps) {
@@ -83,27 +89,26 @@ export function AppShell({ children }: AppShellProps) {
   }, []);
 
   return (
-    <div className="flex min-h-dvh w-full bg-[var(--paper)] text-[var(--ink)]">
+    <div className="flex min-h-dvh w-full flex-col bg-[var(--paper)] text-[var(--ink)]">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[300] focus:rounded-[var(--r-sm)] focus:border focus:border-[var(--edge)] focus:bg-[var(--ink)] focus:px-3 focus:py-2 focus:text-[13px] focus:font-bold focus:text-[var(--paper)]"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[300] focus:rounded-[var(--r)] focus:border focus:border-[var(--accent)] focus:bg-[var(--accent)] focus:px-3 focus:py-2 focus:text-[13px] focus:font-semibold focus:text-[var(--accent-fg)]"
       >
         Skip to content
       </a>
 
-      <Sidebar />
+      <TopNav />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        {isToolRoute ? null : <MobileTopBar />}
-        <main
-          id="main-content"
-          className={`min-w-0 flex-1 rtl:[&_:is(h1,h2,h3,p,li)]:[unicode-bidi:plaintext] ${isToolRoute ? "" : "max-md:pb-20"}`}
-        >
-          {children}
-        </main>
-      </div>
+      <main
+        id="main-content"
+        className="min-w-0 flex-1 rtl:[&_:is(h1,h2,h3,p,li)]:[unicode-bidi:plaintext]"
+      >
+        <MainOutlet>{children}</MainOutlet>
+      </main>
 
-      {isToolRoute ? null : <MobileBottomNav />}
+      {isToolRoute ? null : <AppFooter />}
+
+      <NavDrawer />
       <CommandPalette />
       <ShortcutsModal />
       <Toaster />

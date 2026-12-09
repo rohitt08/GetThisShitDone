@@ -15,20 +15,23 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: "tactile-primary font-semibold",
-  secondary: "tactile font-semibold",
+  primary:
+    "border border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)] font-semibold hover:bg-[var(--accent-hover)] hover:border-[var(--accent-hover)]",
+  secondary:
+    "border border-[var(--edge-strong)] bg-[var(--surface)] text-[var(--ink)] font-medium hover:border-[var(--accent)] hover:bg-[var(--surface-hover)]",
   ghost:
-    "border border-transparent bg-transparent text-[var(--ink-2)] font-semibold hover:bg-[var(--hover)] hover:text-[var(--ink)]",
-  cat: "border border-[var(--edge)] bg-[var(--cat)] text-[var(--on-cat)] font-semibold shadow-[var(--sh-sm)] hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-[var(--sh)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none",
+    "border border-transparent bg-transparent text-[var(--ink-2)] font-medium hover:bg-[var(--surface)] hover:text-[var(--ink)]",
+  cat:
+    "border border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--ink)] font-medium hover:bg-[var(--accent)] hover:text-[var(--accent-fg)]",
   danger:
-    "border border-[var(--edge)] bg-[var(--danger)] text-[var(--accent-fg)] font-semibold shadow-[var(--sh-sm)] hover:opacity-95 active:translate-y-[1px]",
+    "border border-[var(--danger)] bg-[var(--danger)] text-[var(--danger-fg)] font-semibold hover:opacity-90",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: "h-8 px-2.5 text-[12.5px] gap-1.5 rounded-[var(--r-sm)]",
-  md: "h-9 px-3.5 text-[13px] gap-2 rounded-[var(--r-sm)]",
+  sm: "h-8 px-2.5 text-[12.5px] gap-1.5 rounded-[var(--r)]",
+  md: "h-9 px-3.5 text-[13px] gap-2 rounded-[var(--r)]",
   lg: "h-11 px-5 text-[14px] gap-2 rounded-[var(--r)]",
-  icon: "h-8 w-8 p-0 rounded-[var(--r-sm)]",
+  icon: "h-8 w-8 p-0 rounded-[var(--r)]",
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
@@ -51,11 +54,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       type={type}
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center whitespace-nowrap transition-[transform,box-shadow,background-color,border-color,color] duration-[var(--dur-fast)] ease-[var(--ease)] disabled:cursor-not-allowed disabled:opacity-50 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`.trim()}
+      className={`inline-flex items-center justify-center whitespace-nowrap transition-[background-color,border-color,color,opacity] duration-[var(--dur-fast)] ease-[var(--ease)] disabled:cursor-not-allowed disabled:opacity-55 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`.trim()}
       {...rest}
     >
       {loading ? (
-        <Loader2 className="h-4 w-4 animate-spin" strokeWidth={2.5} aria-hidden="true" />
+        <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} aria-hidden="true" />
       ) : (
         leftIcon
       )}
@@ -73,10 +76,10 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
 }
 
 const ICON_SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: "h-8 w-8 rounded-[var(--r-sm)]",
-  md: "h-9 w-9 rounded-[var(--r-sm)]",
+  sm: "h-8 w-8 rounded-[var(--r)]",
+  md: "h-9 w-9 rounded-[var(--r)]",
   lg: "h-10 w-10 rounded-[var(--r)]",
-  icon: "h-8 w-8 rounded-[var(--r-sm)]",
+  icon: "h-8 w-8 rounded-[var(--r)]",
 };
 
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
@@ -97,8 +100,8 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
         ref={ref}
         type={type}
         aria-pressed={active}
-        className={`inline-flex shrink-0 items-center justify-center transition-[transform,box-shadow,background-color,border-color,color] duration-[var(--dur-fast)] ease-[var(--ease)] disabled:cursor-not-allowed disabled:opacity-50 ${VARIANT_CLASSES[variant]} ${ICON_SIZE_CLASSES[size]} ${
-          active ? "bg-[var(--cat)] text-[var(--on-cat)] border-[var(--edge-strong)]" : ""
+        className={`inline-flex shrink-0 items-center justify-center transition-[background-color,border-color,color,opacity] duration-[var(--dur-fast)] ease-[var(--ease)] disabled:cursor-not-allowed disabled:opacity-55 ${VARIANT_CLASSES[variant]} ${ICON_SIZE_CLASSES[size]} ${
+          active ? "!border-[var(--accent)] !bg-[var(--accent)] !text-[var(--accent-fg)]" : ""
         } ${className}`.trim()}
         {...rest}
       >

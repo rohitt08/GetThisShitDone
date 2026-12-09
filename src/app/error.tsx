@@ -21,7 +21,7 @@ export default function GlobalError({
       <div>
         <Link
           href="/"
-          className="tactile inline-flex h-9 items-center rounded-[var(--r-sm)] px-4 text-[13px] font-semibold no-underline"
+          className="inline-flex h-9 items-center rounded-[var(--r)] border border-[var(--edge-strong)] bg-[var(--surface)] px-4 text-[13px] font-medium text-[var(--ink)] no-underline hover:border-[var(--accent)]"
         >
           Return Home
         </Link>

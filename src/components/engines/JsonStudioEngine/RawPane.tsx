@@ -57,7 +57,7 @@ export function RawPane({
         actions={
           meta && !hasError ? (
             <span className="inline-flex items-center gap-1 rounded-[3px] border border-[var(--edge)] bg-[var(--success-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--success)]">
-              <CheckCircle2 className="h-3 w-3" strokeWidth={2.5} aria-hidden="true" />
+              <CheckCircle2 className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
               <span>Valid {meta.isJsonLines ? "JSONL" : "JSON"}</span>
             </span>
           ) : null

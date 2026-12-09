@@ -126,7 +126,7 @@ export function FileOpenButton({
         size={size}
         disabled={disabled}
         onClick={() => inputRef.current?.click()}
-        leftIcon={<FolderOpen className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />}
+        leftIcon={<FolderOpen className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />}
         className={className}
       >
         {label}
@@ -193,7 +193,7 @@ export function DownloadButton({
       size={size}
       disabled={isDisabled}
       onClick={handleClick}
-      leftIcon={<Download className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />}
+      leftIcon={<Download className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />}
       className={className}
     >
       {label}

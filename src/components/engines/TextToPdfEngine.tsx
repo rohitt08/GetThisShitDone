@@ -73,14 +73,14 @@ export default function TextToPdfEngine({ preset, initialText }: ToolEngineProps
         </div>
         <div className="flex items-center gap-1.5">
           <Button size="sm" variant="secondary" onClick={() => setContent(SAMPLES[source])}>
-            <Sparkles className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+            <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             Sample
           </Button>
           <Button size="sm" variant="ghost" onClick={() => setContent("")} disabled={!content}>
             Clear
           </Button>
           <Button size="sm" variant="primary" onClick={() => void handleGeneratePdf()} disabled={busy || !content.trim()}>
-            <Download className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+            <Download className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             {busy ? "Generating…" : "Download PDF"}
           </Button>
         </div>

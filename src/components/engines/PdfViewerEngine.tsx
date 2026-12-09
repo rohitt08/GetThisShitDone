@@ -89,7 +89,7 @@ export default function PdfViewerEngine() {
           ) : null}
         </div>
         {pageUrl ? (
-          <a href={pageUrl} download={`${fileName.replace(/\.pdf$/i, "") || "page"}-p${pageNum}.png`} className="press inline-flex h-8 items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--cat)] px-3 text-[12.5px] font-bold text-[var(--on-cat)] no-underline">
+          <a href={pageUrl} download={`${fileName.replace(/\.pdf$/i, "") || "page"}-p${pageNum}.png`} className="inline-flex h-8 items-center gap-1.5 rounded-[var(--r)] border border-[var(--accent)] bg-[var(--accent)] px-3 text-[12.5px] font-semibold text-[var(--accent-fg)] no-underline hover:bg-[var(--accent-hover)]">
             <Camera className="h-3.5 w-3.5" aria-hidden="true" />
             Capture Page PNG
           </a>
@@ -103,7 +103,7 @@ export default function PdfViewerEngine() {
         <WorkbenchPane title={`${fileName} — Page ${pageNum} of ${totalPages}`}>
           <div className="flex max-h-[720px] justify-center overflow-auto bg-[var(--surface-2)] p-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={pageUrl} alt={`PDF page ${pageNum}`} className="border border-[var(--edge)] bg-white shadow-[var(--sh-sm)]" />
+            <img src={pageUrl} alt={`PDF page ${pageNum}`} className="border border-[var(--edge)] bg-white" />
           </div>
         </WorkbenchPane>
       )}

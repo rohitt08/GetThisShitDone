@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-test("Static export smoke route renders cleanly across viewports", async ({ page, viewport }) => {
+test("Static export smoke route renders cleanly across viewports", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("h1")).toHaveText("Local tools for files, data & code");
   await expect(page).toHaveTitle(/UniKit — the local toolbox/);
   await expect(page.locator('meta[name="google-site-verification"]')).toHaveAttribute(
     "content",
-    "dPE5qJ_OK3sBN3DXkdt1XBfmySHr-boOaxjioh2xATc"
+    "_ngi0HtzhodHMSgzesG2aOErWwS2cLXpm5LHp6eQ4XY"
   );
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
     "content",
@@ -18,7 +18,7 @@ test("Static export smoke route renders cleanly across viewports", async ({ page
   await expect(page).toHaveTitle(/Developer tools — UniKit/);
   await expect(page.locator('meta[name="google-site-verification"]')).toHaveAttribute(
     "content",
-    "dPE5qJ_OK3sBN3DXkdt1XBfmySHr-boOaxjioh2xATc"
+    "_ngi0HtzhodHMSgzesG2aOErWwS2cLXpm5LHp6eQ4XY"
   );
 
   // Verify SEO, canonical, OpenGraph & Twitter Card metadata reference UniKit / unikit.site
@@ -64,21 +64,18 @@ test("Static export smoke route renders cleanly across viewports", async ({ page
   const manifest = await manifestRes.json();
   expect(manifest.short_name).toBe("UniKit");
 
-  // Verify owner copyright notice in desktop sidebar footer or mobile Browse drawer
-  if (viewport && viewport.width >= 768) {
-    await expect(
-      page
-        .getByRole("complementary", { name: "Primary sidebar" })
-        .getByText("© 2026 UniKit · All Rights Reserved")
-    ).toBeVisible();
-  } else {
-    await page
-      .getByRole("navigation", { name: "Mobile navigation" })
-      .getByRole("button", { name: "Browse", exact: true })
-      .click();
-    await expect(
-      page.getByRole("dialog", { name: "Browse categories" }).getByText("© 2026 UniKit · All Rights Reserved")
-    ).toBeVisible();
-    await page.keyboard.press("Escape");
-  }
+  // Verify owner copyright notice in global footer and navigation drawer
+  await expect(
+    page
+      .getByRole("contentinfo")
+      .getByText("© 2026 UniKit · All Rights Reserved")
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Browse categories" }).click();
+  await expect(
+    page
+      .getByRole("dialog", { name: "Browse categories" })
+      .getByText("© 2026 UniKit · All Rights Reserved")
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
 });

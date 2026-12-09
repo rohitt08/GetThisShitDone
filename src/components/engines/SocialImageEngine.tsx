@@ -134,7 +134,7 @@ export default function SocialImageEngine({ preset, initialFiles }: ToolEnginePr
           <input aria-label="Start gradient" type="color" value={bgStart} onChange={(e) => setBgStart(e.target.value)} className="h-8 w-10 rounded border border-[var(--edge)]" />
           <input aria-label="End gradient" type="color" value={bgEnd} onChange={(e) => setBgEnd(e.target.value)} className="h-8 w-10 rounded border border-[var(--edge)]" />
           <Button size="sm" variant="primary" onClick={() => void handleDownload()}>
-            <Download className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+            <Download className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             Export {dims.w}×{dims.h} PNG
           </Button>
         </div>
@@ -174,7 +174,7 @@ export default function SocialImageEngine({ preset, initialFiles }: ToolEnginePr
             <div className="flex min-h-[260px] items-center justify-center bg-[var(--surface-2)] p-4">
               {previewUrl ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
-                <img src={previewUrl} alt="Social graphic preview" className="max-h-[420px] max-w-full rounded border border-[var(--edge)] object-contain shadow-[var(--sh-sm)]" />
+                <img src={previewUrl} alt="Social graphic preview" className="max-h-[420px] max-w-full rounded border border-[var(--edge)] object-contain" />
               ) : null}
             </div>
           </WorkbenchPane>

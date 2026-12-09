@@ -105,14 +105,14 @@ export default function CodePlaygroundEngine({
             onChange={setFocus}
           />
           <Button size="sm" variant="primary" onClick={handleRerun}>
-            <Play className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
+            <Play className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             Run
           </Button>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
           <Button size="sm" variant="secondary" onClick={handleResetSample}>
-            <Sparkles className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+            <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             Sample
           </Button>
           <Button
@@ -125,7 +125,7 @@ export default function CodePlaygroundEngine({
               setLogs([]);
             }}
           >
-            <RotateCcw className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+            <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             Clear
           </Button>
           <CopyButton value={activeCode} label={`Copy ${focus.toUpperCase()}`} />
@@ -163,11 +163,11 @@ export default function CodePlaygroundEngine({
           <section aria-label="Console output" className="card overflow-hidden">
             <div className="flex items-center justify-between border-b border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2">
               <div className="flex items-center gap-2 text-[12.5px] font-bold text-[var(--ink)]">
-                <Terminal className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+                <Terminal className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 Console ({logs.length})
               </div>
               <Button size="sm" variant="ghost" onClick={() => setLogs([])} disabled={logs.length === 0}>
-                <Trash2 className="h-3 w-3" strokeWidth={2.25} aria-hidden="true" />
+                <Trash2 className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
                 Clear
               </Button>
             </div>

@@ -24,22 +24,27 @@ export function FavoritesClient() {
     <div className="flex flex-col">
       <DesktopBreadcrumbBar backHref="/" backLabel="Home" eyebrow="Favorites" />
 
-      <div className="mx-auto w-full max-w-[1180px] px-4 py-6 md:px-10 md:py-10">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <h1 className="text-[32px] font-extrabold tracking-[-0.03em] text-[var(--ink)]">
-              Favorites
-            </h1>
-            <span className="rounded-full border border-[var(--edge)] bg-[var(--surface-2)] px-2.5 py-0.5 font-mono text-[12px] font-bold text-[var(--ink-2)]">
-              {tools.length}
-            </span>
+      <div className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--edge)] pb-5">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2.5">
+              <h1 className="font-display text-[28px] font-bold tracking-[-0.025em] text-[var(--ink)] md:text-[32px]">
+                Favorites
+              </h1>
+              <span className="rounded-[var(--r-xs)] border border-[var(--edge-strong)] bg-[var(--surface)] px-2 py-0.5 font-mono text-[12px] font-medium text-[var(--ink)]">
+                {tools.length}
+              </span>
+            </div>
+            <p className="text-[14px] text-[var(--ink-3)]">
+              Starred tools stay pinned here and inside your navigation directory across sessions.
+            </p>
           </div>
 
           {tools.length > 0 ? (
             <Button
               size="sm"
               variant="secondary"
-              leftIcon={<Trash2 className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />}
+              leftIcon={<Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />}
               onClick={() => setConfirmOpen(true)}
             >
               Clear favorites
@@ -47,31 +52,27 @@ export function FavoritesClient() {
           ) : null}
         </div>
 
-        <p className="mt-1.5 text-[14px] text-[var(--ink-3)]">
-          Starred tools stay pinned here and in your sidebar across sessions.
-        </p>
-
         {tools.length === 0 ? (
-          <div className="card-flat stripes mt-8 flex flex-col items-center p-10 text-center">
+          <div className="studio-card mt-8 flex flex-col items-center p-10 text-center">
             <span
               aria-hidden="true"
-              className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface)] text-[var(--ink-3)]"
+              className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-[var(--r)] border border-[var(--edge-strong)] bg-[var(--paper)] text-[var(--ink-3)]"
             >
-              <Star className="h-5 w-5" strokeWidth={2.25} />
+              <Star className="h-5 w-5" strokeWidth={1.75} />
             </span>
-            <p className="text-[16px] font-bold text-[var(--ink)]">No favorite tools yet</p>
+            <p className="font-display text-[16px] font-bold text-[var(--ink)]">No favorite tools yet</p>
             <p className="mt-1 max-w-md text-[13.5px] text-[var(--ink-3)]">
               Click the star on any tool card or inside a tool header to pin it here.
             </p>
             <Link
               href="/"
-              className="tactile-primary mt-5 inline-flex h-9 items-center rounded-[var(--r-sm)] px-4 text-[13px] font-semibold no-underline"
+              className="mt-5 inline-flex h-9 items-center rounded-[var(--r)] border border-[var(--accent)] bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--accent-fg)] no-underline hover:bg-[var(--accent-hover)]"
             >
               Explore toolbox
             </Link>
           </div>
         ) : (
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {tools.map((tool) => (
               <ToolCard
                 key={tool.id}

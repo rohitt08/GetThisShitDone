@@ -2,8 +2,10 @@ import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-li
 import { afterEach, describe, expect, it, vi } from "vitest";
 import DocumentGeneratorEngine from "@/components/engines/DocumentGeneratorEngine";
 import { ContactClient } from "@/components/pages/ContactClient";
+import { PrivacyClient } from "@/components/pages/PrivacyClient";
+import { SettingsClient } from "@/components/pages/SettingsClient";
 import { CommandPalette } from "@/components/shell/CommandPalette";
-import { Sidebar } from "@/components/shell/Sidebar";
+import { DirectoryList } from "@/components/shell/NavDrawer";
 import { ToolShell } from "@/components/tool";
 import { useObjectUrl } from "@/lib/hooks/useObjectUrl";
 import { uiActions } from "@/lib/hooks/useUi";
@@ -17,21 +19,25 @@ vi.mock("next/navigation", () => ({
 
 describe("Navigation, Document INR PDF export, CommandPalette & Object URLs", () => {
   afterEach(() => {
-    uiActions.closePalette();
+    act(() => {
+      uiActions.closePalette();
+    });
     vi.restoreAllMocks();
   });
 
   it("unmounts CommandPalette when closed and renders ARIA groups when open", async () => {
-    const { container } = render(<CommandPalette />);
+    const { container, unmount } = render(<CommandPalette />);
     expect(container).toBeEmptyDOMElement();
 
-    act(() => {
+    await act(async () => {
       uiActions.openPalette();
+      await Promise.resolve();
     });
     await waitFor(() => {
       expect(screen.getByRole("combobox", { name: "Search tools, categories, recent files" })).toBeInTheDocument();
       expect(screen.getAllByRole("group").length).toBeGreaterThan(0);
     });
+    unmount();
   });
 
   it("routes ToolShell breadcrumbs, back button, and related footer to the tool's own category", () => {
@@ -111,8 +117,8 @@ describe("Navigation, Document INR PDF export, CommandPalette & Object URLs", ()
     );
   });
 
-  it("renders Career in Sidebar with count 1 and working expand/collapse arrow", async () => {
-    render(<Sidebar />);
+  it("renders Career in DirectoryList with count 1 and working expand/collapse arrow", async () => {
+    render(<DirectoryList />);
     const careerLink = screen.getByRole("link", { name: /Career/i });
     expect(careerLink).toHaveTextContent("1");
 
@@ -145,5 +151,28 @@ describe("Navigation, Document INR PDF export, CommandPalette & Object URLs", ()
       "aria-expanded",
       "false"
     );
+  });
+
+  it("renders upgraded PrivacyClient capability checks and SettingsClient rows", async () => {
+    const { unmount } = render(<PrivacyClient />);
+    expect(
+      screen.getByRole("heading", { level: 1, name: /Your files/i })
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText("Web Workers")).toBeInTheDocument();
+      expect(screen.getByText("Web Crypto")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /Erase local data/i })).toBeInTheDocument();
+    });
+    unmount();
+
+    render(<SettingsClient />);
+    expect(screen.getByRole("radio", { name: /LIGHT/i })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: /DARK/i })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: /SYSTEM/i })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Shell Language" })).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "Keep navigation directory comfortable" })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /Erase all local data/i })).toBeInTheDocument();
+    });
   });
 });

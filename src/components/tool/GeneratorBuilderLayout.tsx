@@ -100,9 +100,9 @@ export function GeneratorBuilderLayout({
   return (
     <ToolPage wide={wide} className={className}>
       {/* Builder Configuration Card */}
-      <section aria-label={controlsTitle} className="card flex flex-col gap-4 p-5">
+      <section aria-label={controlsTitle} className="studio-panel flex flex-col gap-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line-soft)] pb-3">
-          <h2 className="text-[15px] font-bold tracking-[-0.015em] text-[var(--ink)]">
+          <h2 className="font-display text-[15px] font-bold tracking-[-0.015em] text-[var(--ink)]">
             {controlsTitle}
           </h2>
 
@@ -121,7 +121,7 @@ export function GeneratorBuilderLayout({
                 disabled={generateDisabled}
                 onClick={onGenerate}
                 leftIcon={
-                  <RefreshCw className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
+                  <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 }
               >
                 {generateLabel}
@@ -149,15 +149,15 @@ export function GeneratorBuilderLayout({
       <section
         aria-label={outputTitle}
         aria-live="polite"
-        className="card overflow-hidden"
+        className="studio-panel overflow-hidden"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--edge)] bg-[var(--surface-2)] px-4 py-2.5">
           <div className="flex items-center gap-2">
-            <h2 className="text-[13.5px] font-bold tracking-[-0.01em] text-[var(--ink)]">
+            <h2 className="font-display text-[13px] font-semibold uppercase tracking-[0.03em] text-[var(--ink)]">
               {outputTitle}
             </h2>
             {outputBadge ? (
-              <span className="rounded-[4px] border border-[var(--edge)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums text-[var(--ink-2)]">
+              <span className="rounded-[var(--r-xs)] border border-[var(--edge)] bg-[var(--paper)] px-1.5 py-0.5 font-mono text-[10.5px] font-medium tabular-nums text-[var(--ink-2)]">
                 {outputBadge}
               </span>
             ) : null}
@@ -212,7 +212,7 @@ export function GeneratorBuilderLayout({
             ))}
           </ul>
         ) : (
-          <div className="stripes p-8 text-center">
+          <div className="bg-[var(--paper)] p-8 text-center">
             <p className="text-[13.5px] font-medium text-[var(--ink-3)]">
               {emptyMessage}
             </p>

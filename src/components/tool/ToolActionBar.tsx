@@ -87,7 +87,7 @@ export function ToolActionBar({
           variant="secondary"
           disabled={!hydrated}
           onClick={onSample}
-          leftIcon={<FileText className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />}
+          leftIcon={<FileText className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />}
         >
           {sampleLabel}
         </Button>
@@ -110,7 +110,7 @@ export function ToolActionBar({
           variant="secondary"
           disabled={!hydrated || swapDisabled}
           onClick={onSwap}
-          leftIcon={<ArrowLeftRight className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />}
+          leftIcon={<ArrowLeftRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />}
         >
           {swapLabel}
         </Button>
@@ -122,7 +122,7 @@ export function ToolActionBar({
           variant="ghost"
           disabled={!hydrated}
           onClick={onReset}
-          leftIcon={<RotateCcw className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />}
+          leftIcon={<RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />}
         >
           {resetLabel}
         </Button>
@@ -134,7 +134,7 @@ export function ToolActionBar({
           variant="ghost"
           disabled={!hydrated || clearDisabled}
           onClick={onClear}
-          leftIcon={<X className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />}
+          leftIcon={<X className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />}
         >
           {clearLabel}
         </Button>

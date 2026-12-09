@@ -34,15 +34,15 @@ export function WorkbenchPane({
   return (
     <section
       aria-label={`${title} panel`}
-      className={`card flex min-h-[260px] min-w-0 flex-col overflow-hidden ${className}`.trim()}
+      className={`studio-panel flex min-h-[260px] min-w-0 flex-col overflow-hidden ${className}`.trim()}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2">
+      <div className="flex min-h-[40px] flex-wrap items-center justify-between gap-2 border-b border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-1.5">
         <div className="flex items-center gap-2">
-          <h2 className="text-[12.5px] font-bold tracking-[-0.01em] text-[var(--ink)]">
+          <h2 className="font-display text-[12px] font-semibold uppercase tracking-[0.03em] text-[var(--ink)]">
             {title}
           </h2>
           {badge ? (
-            <span className="rounded-[4px] border border-[var(--edge)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums text-[var(--ink-2)]">
+            <span className="rounded-[var(--r-xs)] border border-[var(--edge)] bg-[var(--paper)] px-1.5 py-0.5 font-mono text-[10.5px] font-medium tabular-nums text-[var(--ink-2)]">
               {badge}
             </span>
           ) : null}
@@ -64,7 +64,7 @@ export function WorkbenchPane({
 
 const LOG_LEVEL_CLASS: Record<WorkbenchLogEntry["level"], string> = {
   log: "bg-[var(--surface-2)] text-[var(--ink-2)]",
-  info: "bg-[var(--cat-tint)] text-[var(--ink)]",
+  info: "bg-[var(--accent-soft)] text-[var(--accent-ink)]",
   warn: "bg-[var(--warning-soft)] text-[var(--warning)]",
   error: "bg-[var(--danger-soft)] text-[var(--danger)]",
 };
@@ -79,15 +79,15 @@ export function WorkbenchConsole({
   title?: string;
 }) {
   return (
-    <section aria-label={title} aria-live="polite" className="card-flat overflow-hidden">
+    <section aria-label={title} aria-live="polite" className="studio-panel overflow-hidden">
       <div className="flex items-center justify-between gap-2 border-b border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2">
         <div className="flex items-center gap-2">
           <Terminal
             className="h-3.5 w-3.5 text-[var(--ink-3)]"
-            strokeWidth={2.5}
+            strokeWidth={1.75}
             aria-hidden="true"
           />
-          <span className="text-[12px] font-bold text-[var(--ink)]">{title}</span>
+          <span className="font-display text-[12px] font-semibold uppercase tracking-[0.03em] text-[var(--ink)]">{title}</span>
           <span className="font-mono text-[11px] tabular-nums text-[var(--ink-3)]">
             {logs.length}
           </span>
@@ -98,7 +98,7 @@ export function WorkbenchConsole({
             variant="ghost"
             disabled={logs.length === 0}
             onClick={onClear}
-            leftIcon={<Trash2 className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />}
+            leftIcon={<Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />}
           >
             Clear console
           </Button>
@@ -117,7 +117,7 @@ export function WorkbenchConsole({
               className="flex items-start gap-2.5 px-3.5 py-2 font-mono text-[12px]"
             >
               <span
-                className={`mt-0.5 shrink-0 rounded-[4px] border border-[var(--edge)] px-1.5 py-0.5 text-[10px] font-bold uppercase ${LOG_LEVEL_CLASS[entry.level]}`}
+                className={`mt-0.5 shrink-0 rounded-[var(--r-xs)] border border-[var(--edge)] px-1.5 py-0.5 text-[10px] font-medium uppercase ${LOG_LEVEL_CLASS[entry.level]}`}
               >
                 {entry.level}
               </span>

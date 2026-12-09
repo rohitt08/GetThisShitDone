@@ -158,7 +158,7 @@ export default function PdfStudioEngine({ preset }: ToolEngineProps) {
             {busy ? "Working..." : `Export PDF (${slots.length}p)`}
           </Button>
           {outUrl ? (
-            <a href={outUrl} download={`edited-${fileName || "document.pdf"}`} className="press inline-flex h-8 items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--cat)] px-3 text-[12.5px] font-bold text-[var(--on-cat)] no-underline">
+            <a href={outUrl} download={`edited-${fileName || "document.pdf"}`} className="inline-flex h-8 items-center gap-1.5 rounded-[var(--r)] border border-[var(--accent)] bg-[var(--accent)] px-3 text-[12.5px] font-semibold text-[var(--accent-fg)] no-underline hover:bg-[var(--accent-hover)]">
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               Download
             </a>

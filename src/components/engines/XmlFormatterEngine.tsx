@@ -114,7 +114,7 @@ export default function XmlFormatterEngine({
                 {meta ? (
                   <div className="card-flat flex flex-wrap items-center justify-between gap-2 bg-[var(--success-soft)] px-3.5 py-2.5">
                     <div className="flex items-center gap-2 text-[13px] font-bold text-[var(--success)]">
-                      <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={2.5} aria-hidden="true" />
+                      <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       <span>Well-formed XML document</span>
                     </div>
                     <span className="font-mono text-[11.5px] text-[var(--ink-2)]">
@@ -129,7 +129,7 @@ export default function XmlFormatterEngine({
                   value={output}
                   placeholder="Enter XML on the left to validate well-formedness…"
                   spellCheck={false}
-                  className="min-h-[220px] flex-1 rounded-[var(--r-sm)]"
+                  className="min-h-[220px] flex-1 rounded-[var(--r)]"
                 />
               </div>
             )

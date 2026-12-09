@@ -80,7 +80,7 @@ export default function QrGeneratorEngine({ preset, initialText }: ToolEnginePro
           {svgStr ? <Button size="sm" variant="secondary" onClick={() => downloadFile(svgStr, "qr.svg")}>Download SVG</Button> : null}
           {pngUrl ? (
             <Button size="sm" variant="primary" onClick={() => downloadFile(pngUrl, "qr.png", true)}>
-              <Download className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+              <Download className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               Download PNG
             </Button>
           ) : null}
@@ -117,7 +117,7 @@ export default function QrGeneratorEngine({ preset, initialText }: ToolEnginePro
           <div className="flex min-h-[260px] items-center justify-center bg-[var(--surface-2)] p-6">
             {pngUrl ? (
               /* eslint-disable-next-line @next/next/no-img-element */
-              <img src={pngUrl} alt="Generated QR code" className="h-56 w-56 rounded border border-[var(--edge)] shadow-[var(--sh-sm)]" />
+              <img src={pngUrl} alt="Generated QR code" className="h-56 w-56 rounded border border-[var(--edge)]" />
             ) : null}
           </div>
         </WorkbenchPane>

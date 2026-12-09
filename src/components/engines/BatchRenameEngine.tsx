@@ -73,7 +73,7 @@ export default function BatchRenameEngine({ initialFiles }: ToolEngineProps) {
           <Checkbox checked={rule.addIndex} onCheckedChange={(v) => setRule({ ...rule, addIndex: v })} label="Number (-001)" />
         </div>
         <Button size="sm" variant="primary" disabled={mapped.length === 0 || busy} onClick={() => void exportZip()}>
-          <Download className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+          <Download className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
           Download Renamed ZIP
         </Button>
       </ToolActionBar>

@@ -29,7 +29,7 @@ test.describe("Phase 4 Parity, Responsive, Zero-Upload & Offline QA", () => {
       { path: "/favorites/", expectedHeading: /^Favorites$/ },
       { path: "/recent/", expectedHeading: /^Recent$/ },
       { path: "/settings/", expectedHeading: /^Settings$/ },
-      { path: "/privacy/", expectedHeading: /^Privacy/i },
+      { path: "/privacy/", expectedHeading: /^Your files stay here\.?$/i },
       { path: "/contact/", expectedHeading: /^Contact/i },
     ];
 
@@ -137,7 +137,7 @@ test.describe("Phase 4 Parity, Responsive, Zero-Upload & Offline QA", () => {
       .locator("h1")
       .first()
       .evaluate((el) => getComputedStyle(el).fontSize);
-    expect(heroFontSize).toBe(width >= 1024 ? "80px" : width >= 768 ? "64px" : "48px");
+    expect(heroFontSize).toBe(width >= 768 ? "34px" : "28px");
 
     // Verify Featured cards also never clip horizontally on tablet/desktop/mobile
     const featuredCardsClipped = await page
@@ -145,7 +145,7 @@ test.describe("Phase 4 Parity, Responsive, Zero-Upload & Offline QA", () => {
       .evaluateAll((els) =>
         els.some((el) => {
           const rect = el.getBoundingClientRect();
-          const card = el.closest(".card")?.getBoundingClientRect();
+          const card = el.closest(".studio-card-interactive")?.getBoundingClientRect();
           return card ? rect.right > card.right + 1 : false;
         })
       );
@@ -154,7 +154,7 @@ test.describe("Phase 4 Parity, Responsive, Zero-Upload & Offline QA", () => {
     if (width >= 1440) {
       await expect(page.getByTestId("category-tools-grid")).toHaveCSS(
         "grid-template-columns",
-        /^\d+(?:\.\d+)?px \d+(?:\.\d+)?px \d+(?:\.\d+)?px \d+(?:\.\d+)?px$/
+        /^\d+(?:\.\d+)?px \d+(?:\.\d+)?px \d+(?:\.\d+)?px$/
       );
       const featuredHeading = page.getByRole("heading", { name: "Featured" });
       await expect(featuredHeading).toBeVisible();
@@ -183,7 +183,7 @@ test.describe("Phase 4 Parity, Responsive, Zero-Upload & Offline QA", () => {
     await page.goto("/developer/", { waitUntil: "networkidle" });
     await checkOverflow("/developer/ dark");
     const darkBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(darkBg).toBe("rgb(22, 21, 19)");
+    expect(darkBg).toBe("rgb(23, 20, 18)");
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, `developer-${tag}-dark.png`),
       fullPage: false,
@@ -234,7 +234,7 @@ test.describe("Phase 4 Parity, Responsive, Zero-Upload & Offline QA", () => {
 
     // 1. Keyboard `/` search filter on /developer/ (after client hydration)
     await page.goto("/developer/", { waitUntil: "networkidle" });
-    await expect(page.getByRole("button", { name: "Collapse sidebar" })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Browse categories" })).toBeEnabled();
     await page.keyboard.press("/");
     const catSearch = page.locator("#cat-search");
     await expect(catSearch).toBeFocused();

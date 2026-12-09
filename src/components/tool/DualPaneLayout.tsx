@@ -145,7 +145,7 @@ export function DualPaneLayout({
 
   return (
     <ToolPage wide={wide} className={className}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="studio-card flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
         <div className="flex min-w-0 flex-wrap items-center gap-2">{controls}</div>
         <ToolActionBar
           onSample={onSample}
@@ -164,7 +164,11 @@ export function DualPaneLayout({
       {extraInput ? <div>{extraInput}</div> : null}
       <ToolErrorBanner error={normalizedError} onRetry={onRetryError} onDismiss={onDismissError} />
 
-      <div className={`grid grid-cols-1 gap-4 ${stacked ? "" : "md:grid-cols-2"}`.trim()}>
+      <div
+        className={`studio-panel grid grid-cols-1 overflow-hidden divide-y divide-[var(--edge-strong)] ${
+          stacked ? "" : "md:grid-cols-2 md:divide-y-0 md:divide-x"
+        }`.trim()}
+      >
         <section
           aria-label={`${inputLabel} panel`}
           data-active={dragging ? "true" : undefined}
@@ -180,21 +184,21 @@ export function DualPaneLayout({
           }
           onDrop={handleDrop}
           onPaste={handlePaste}
-          className={`card flex min-w-0 flex-col overflow-hidden ${
-            dragging ? "border-[var(--focus)] ring-2 ring-[var(--focus)]" : ""
+          className={`flex min-w-0 flex-col ${
+            dragging ? "ring-2 ring-inset ring-[var(--accent)]" : ""
           }`.trim()}
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2">
+          <div className="flex min-h-[40px] flex-wrap items-center justify-between gap-2 border-b border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-1.5">
             <div className="flex items-center gap-2">
               {renderInput ? (
-                <span className="text-[12.5px] font-bold tracking-[-0.01em] text-[var(--ink)]">{inputLabel}</span>
+                <span className="font-display text-[12px] font-semibold uppercase tracking-[0.03em] text-[var(--ink)]">{inputLabel}</span>
               ) : (
-                <label htmlFor={inputId} className="text-[12.5px] font-bold tracking-[-0.01em] text-[var(--ink)]">
+                <label htmlFor={inputId} className="font-display text-[12px] font-semibold uppercase tracking-[0.03em] text-[var(--ink)]">
                   {inputLabel}
                 </label>
               )}
               {showStats ? (
-                <span className="font-mono text-[11px] tabular-nums text-[var(--ink-3)]">
+                <span className="rounded-[var(--r-xs)] border border-[var(--edge)] bg-[var(--paper)] px-1.5 py-0.5 font-mono text-[10.5px] tabular-nums text-[var(--ink-3)]">
                   {inLines} {inLines === 1 ? "line" : "lines"} · {formatBytes(inBytes)}
                 </span>
               ) : null}
@@ -204,7 +208,7 @@ export function DualPaneLayout({
               {copyInput ? <CopyButton value={inputValue} disabled={!inputValue} /> : null}
             </div>
           </div>
-          <div className="flex min-h-[280px] flex-1 flex-col bg-[var(--field)]">
+          <div className="flex min-h-[296px] flex-1 flex-col bg-[var(--field)]">
             {renderInput ? (
               renderInput()
             ) : (
@@ -216,7 +220,7 @@ export function DualPaneLayout({
                 placeholder={inputPlaceholder}
                 aria-invalid={normalizedError ? true : undefined}
                 spellCheck={false}
-                className="min-h-[280px] flex-1 rounded-none border-0 shadow-none focus:shadow-none"
+                className="min-h-[296px] flex-1 rounded-none border-0 shadow-none focus:shadow-none"
               />
             )}
           </div>
@@ -225,24 +229,24 @@ export function DualPaneLayout({
         <section
           aria-label={`${outputLabel} panel`}
           aria-live="polite"
-          className="card flex min-w-0 flex-col overflow-hidden"
+          className="flex min-w-0 flex-col"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2">
+          <div className="flex min-h-[40px] flex-wrap items-center justify-between gap-2 border-b border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-1.5">
             <div className="flex flex-wrap items-center gap-2">
               {renderOutput ? (
-                <span className="text-[12.5px] font-bold tracking-[-0.01em] text-[var(--ink)]">{outputLabel}</span>
+                <span className="font-display text-[12px] font-semibold uppercase tracking-[0.03em] text-[var(--ink)]">{outputLabel}</span>
               ) : (
-                <label htmlFor={outputId} className="text-[12.5px] font-bold tracking-[-0.01em] text-[var(--ink)]">
+                <label htmlFor={outputId} className="font-display text-[12px] font-semibold uppercase tracking-[0.03em] text-[var(--ink)]">
                   {outputLabel}
                 </label>
               )}
               {showStats ? (
-                <span className="font-mono text-[11px] tabular-nums text-[var(--ink-3)]">
+                <span className="rounded-[var(--r-xs)] border border-[var(--edge)] bg-[var(--paper)] px-1.5 py-0.5 font-mono text-[10.5px] tabular-nums text-[var(--ink-3)]">
                   {outLines} {outLines === 1 ? "line" : "lines"} · {formatBytes(outBytes)}
                 </span>
               ) : null}
               {deltaText ? (
-                <span className="rounded-[4px] border border-[var(--edge)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums text-[var(--ink-2)]">
+                <span className="rounded-[var(--r-xs)] border border-[var(--accent)] bg-[var(--accent-soft)] px-1.5 py-0.5 font-mono text-[10.5px] font-medium tabular-nums text-[var(--accent-ink)]">
                   {deltaText}
                 </span>
               ) : null}
@@ -262,7 +266,7 @@ export function DualPaneLayout({
               ) : null}
             </div>
           </div>
-          <div className="flex min-h-[280px] flex-1 flex-col bg-[var(--field)]">
+          <div className="flex min-h-[296px] flex-1 flex-col bg-[var(--field)]">
             {renderOutput ? (
               renderOutput()
             ) : (
@@ -273,7 +277,7 @@ export function DualPaneLayout({
                 value={outputValue}
                 placeholder={outputPlaceholder}
                 spellCheck={false}
-                className="min-h-[280px] flex-1 rounded-none border-0 bg-[var(--surface)] shadow-none focus:shadow-none"
+                className="min-h-[296px] flex-1 rounded-none border-0 bg-[var(--paper)] shadow-none focus:shadow-none"
               />
             )}
           </div>

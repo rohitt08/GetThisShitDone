@@ -173,15 +173,15 @@ export default function FaviconGeneratorEngine({ preset, initialFiles }: ToolEng
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <Button size="sm" variant="secondary" onClick={() => { setSourceMode("text"); setLetter("UK"); setBgColor("#4D6FFF"); setFgColor("#FFFFFF"); }}>
-            <Sparkles className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+            <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             Sample
           </Button>
           <Button size="sm" variant="secondary" onClick={() => void handleDownloadIco()} disabled={busy}>
-            <Download className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+            <Download className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             Download .ICO
           </Button>
           <Button size="sm" variant="primary" onClick={() => void handleDownloadBundleZip()} disabled={busy}>
-            <Download className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+            <Download className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             Download Full ZIP Pack
           </Button>
         </div>

@@ -18,14 +18,14 @@ export default function OfflinePage() {
     <div className="flex flex-col">
       <DesktopBreadcrumbBar backHref="/" backLabel="Home" eyebrow="Offline" />
 
-      <div className="mx-auto w-full max-w-2xl px-4 py-12 md:px-10">
-        <div className="card stripes space-y-4 p-6 md:p-8">
+      <div className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6">
+        <div className="studio-panel space-y-4 p-6 md:p-8">
           <div className="flex items-center gap-3">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--orange)] text-[var(--on-cat)]">
-              <WifiOff className="h-5 w-5" strokeWidth={2.25} aria-hidden="true" />
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--r)] border border-[var(--edge-strong)] bg-[var(--paper)] text-[var(--accent-ink)]">
+              <WifiOff className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </span>
             <div>
-              <h1 className="text-[24px] font-extrabold tracking-[-0.03em] text-[var(--ink)]">
+              <h1 className="font-display text-[22px] font-bold tracking-[-0.02em] text-[var(--ink)]">
                 You are offline
               </h1>
               <p className="text-[13.5px] text-[var(--ink-3)]">
@@ -38,7 +38,7 @@ export default function OfflinePage() {
           </p>
           <Link
             href="/"
-            className="tactile-primary inline-flex h-9 items-center rounded-[var(--r-sm)] px-4 text-[13px] font-semibold no-underline"
+            className="inline-flex h-9 items-center rounded-[var(--r)] border border-[var(--accent)] bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--accent-fg)] no-underline hover:bg-[var(--accent-hover)]"
           >
             Go to Home
           </Link>

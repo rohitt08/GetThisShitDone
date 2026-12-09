@@ -56,7 +56,7 @@ export default function MarkdownEditorEngine({ initialFiles, initialText }: Tool
       <ToolActionBar>
         <div className="flex items-center gap-1.5">
           <Button size="sm" variant="secondary" onClick={() => setMarkdown(SAMPLE_MD)}>
-            <Sparkles className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+            <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             Sample
           </Button>
           <Button size="sm" variant="ghost" onClick={() => setMarkdown("")} disabled={!markdown}>
@@ -66,7 +66,7 @@ export default function MarkdownEditorEngine({ initialFiles, initialText }: Tool
         <div className="flex items-center gap-1.5">
           <CopyButton value={safeHtml} label="Copy HTML" />
           <Button size="sm" variant="primary" onClick={downloadHtml}>
-            <Download className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+            <Download className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             Export HTML
           </Button>
         </div>

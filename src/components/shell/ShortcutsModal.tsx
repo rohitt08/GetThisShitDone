@@ -30,7 +30,7 @@ export function ShortcutsModal() {
             className="flex items-center justify-between gap-4 py-3"
           >
             <div>
-              <p className="text-[13.5px] font-semibold text-[var(--ink)]">
+              <p className="font-display text-[13.5px] font-semibold text-[var(--ink)]">
                 {item.label}
               </p>
               <p className="text-[12px] text-[var(--ink-3)]">{item.note}</p>

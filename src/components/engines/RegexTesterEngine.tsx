@@ -116,7 +116,7 @@ export default function RegexTesterEngine({ preset, initialText }: ToolEnginePro
 
   return (
     <ToolPage wide>
-      <div className="flex flex-col gap-3 rounded-[var(--r-lg)] border border-[var(--edge)] bg-[var(--surface)] p-3.5 shadow-[var(--sh-sm)]">
+      <div className="flex flex-col gap-3 rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface)] p-3.5">
         <div className="flex flex-wrap items-center gap-2">
           <div className="min-w-[220px] flex-1">
             <Input
@@ -138,10 +138,10 @@ export default function RegexTesterEngine({ preset, initialText }: ToolEnginePro
                   type="button"
                   aria-pressed={active}
                   onClick={() => toggleFlag(f)}
-                  className={`h-9 w-8 rounded-[var(--r-sm)] border font-mono text-[12.5px] font-bold transition-colors ${
+                  className={`h-9 w-8 rounded-[var(--r)] border font-mono text-[12.5px] font-semibold transition-colors ${
                     active
-                      ? "border-[var(--edge-strong)] bg-[var(--cat)] text-[var(--on-cat)]"
-                      : "border-[var(--edge)] bg-[var(--surface-2)] text-[var(--ink-2)] hover:text-[var(--ink)]"
+                      ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
+                      : "border-[var(--edge-strong)] bg-[var(--surface-2)] text-[var(--ink-2)] hover:text-[var(--ink)]"
                   }`}
                 >
                   {f}
@@ -173,7 +173,7 @@ export default function RegexTesterEngine({ preset, initialText }: ToolEnginePro
                 setText(DEFAULT_SAMPLE);
               }}
             >
-              <Sparkles className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+              <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               Sample
             </Button>
             <Button
@@ -184,7 +184,7 @@ export default function RegexTesterEngine({ preset, initialText }: ToolEnginePro
               }}
               disabled={!text}
             >
-              <Trash2 className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+              <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               Clear
             </Button>
           </div>
@@ -225,8 +225,10 @@ export default function RegexTesterEngine({ preset, initialText }: ToolEnginePro
                   seg.matched ? (
                     <mark
                       key={seg.key}
-                      className={`rounded-[3px] px-0.5 text-[var(--ink)] ${
-                        (seg.idx ?? 0) % 2 === 1 ? "bg-[var(--cat-tint)] outline outline-1 outline-[var(--cat)]" : "bg-[var(--yellow)]"
+                      className={`rounded-[var(--r-xs)] px-0.5 ${
+                        (seg.idx ?? 0) % 2 === 1
+                          ? "bg-[var(--accent-soft)] text-[var(--ink)] outline outline-1 outline-[var(--accent)]"
+                          : "bg-[var(--accent)] text-[var(--accent-fg)]"
                       }`}
                     >
                       {seg.text}
@@ -265,7 +267,7 @@ export default function RegexTesterEngine({ preset, initialText }: ToolEnginePro
                   {runData.matches.map((m) => (
                     <div
                       key={`${m.matchNumber}-${m.start}`}
-                      className="rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--surface-2)] p-2.5 text-[12px]"
+                      className="rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface-2)] p-2.5 text-[12px]"
                     >
                       <div className="flex items-center justify-between font-bold text-[var(--ink)]">
                         <span>Match {m.matchNumber}</span>

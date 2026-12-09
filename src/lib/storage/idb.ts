@@ -154,8 +154,39 @@ function runTx<T>(
           const tx = db.transaction(store, mode);
           const os = tx.objectStore(store);
           const req = executor(os);
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => reject(req.error ?? new Error("IDB request error"));
+          let settled = false;
+          if (mode === "readwrite") {
+            let result!: T;
+            req.onsuccess = () => {
+              result = req.result;
+            };
+            tx.oncomplete = () => {
+              if (!settled) {
+                settled = true;
+                resolve(result);
+              }
+            };
+            tx.onabort = () => {
+              if (!settled) {
+                settled = true;
+                reject(tx.error ?? new Error("IDB transaction aborted"));
+              }
+            };
+            tx.onerror = () => {
+              if (!settled) {
+                settled = true;
+                reject(tx.error ?? new Error("IDB transaction error"));
+              }
+            };
+          } else {
+            req.onsuccess = () => resolve(req.result);
+          }
+          req.onerror = () => {
+            if (!settled) {
+              settled = true;
+              reject(req.error ?? new Error("IDB request error"));
+            }
+          };
         } catch (err) {
           reject(err);
         }

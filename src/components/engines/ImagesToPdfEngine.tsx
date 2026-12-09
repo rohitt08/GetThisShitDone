@@ -160,7 +160,7 @@ export default function ImagesToPdfEngine() {
             <option value="48">Wide Margin</option>
           </Select>
           <Button size="sm" variant="secondary" onClick={() => void handleSample()}>
-            <FilePlus2 className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+            <FilePlus2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             Sample Images
           </Button>
           {items.length > 0 ? (
@@ -174,7 +174,7 @@ export default function ImagesToPdfEngine() {
             {busy ? "Building PDF..." : `Create PDF (${items.length})`}
           </Button>
           {outUrl ? (
-            <a href={outUrl} download="unikit-images.pdf" className="press inline-flex h-8 items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--cat)] px-3 text-[12.5px] font-bold text-[var(--on-cat)] no-underline">
+            <a href={outUrl} download="unikit-images.pdf" className="inline-flex h-8 items-center gap-1.5 rounded-[var(--r)] border border-[var(--accent)] bg-[var(--accent)] px-3 text-[12.5px] font-semibold text-[var(--accent-fg)] no-underline hover:bg-[var(--accent-hover)]">
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               Download ({formatBytes(outSize)})
             </a>

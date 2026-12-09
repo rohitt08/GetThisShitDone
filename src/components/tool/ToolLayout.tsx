@@ -38,13 +38,13 @@ export function RailButton({
         aria-pressed={active}
         disabled={disabled}
         onClick={onClick}
-        className={`inline-flex h-10 w-10 items-center justify-center rounded-[var(--r-sm)] border transition-[color,background-color,border-color,box-shadow] duration-[var(--dur-fast)] ease-[var(--ease)] disabled:cursor-not-allowed disabled:opacity-50 ${
+        className={`inline-flex h-10 w-10 items-center justify-center rounded-[var(--r)] border transition-colors duration-[var(--dur-fast)] ease-[var(--ease)] disabled:cursor-not-allowed disabled:opacity-50 ${
           active
-            ? "border-[var(--edge-strong)] bg-[var(--cat)] text-[var(--on-cat)] shadow-[var(--sh-sm)]"
-            : "border-transparent bg-transparent text-[var(--ink-2)] hover:border-[var(--edge)] hover:bg-[var(--hover)] hover:text-[var(--ink)]"
+            ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
+            : "border-transparent bg-transparent text-[var(--ink-2)] hover:border-[var(--edge-strong)] hover:bg-[var(--paper)] hover:text-[var(--ink)]"
         }`}
       >
-        <Icon className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
+        <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
       </button>
     </Tooltip>
   );
@@ -53,8 +53,8 @@ export function RailButton({
 const STAGE_SURFACE_CLASS: Record<NonNullable<ToolLayoutProps["stageSurface"]>, string> = {
   plain: "",
   checker: "checker",
-  "grid-paper": "grid-paper",
-  stripes: "stripes",
+  "grid-paper": "bg-[var(--paper)]",
+  stripes: "bg-[var(--surface)]",
 };
 
 export interface ToolLayoutProps {
@@ -184,7 +184,7 @@ export function ToolLayout({
         />
 
         <div
-          className={`flex min-h-0 flex-1 flex-col rounded-[var(--r-lg)] ${STAGE_SURFACE_CLASS[stageSurface]}`.trim()}
+          className={`flex min-h-0 flex-1 flex-col rounded-[var(--r)] ${STAGE_SURFACE_CLASS[stageSurface]}`.trim()}
         >
           {children}
         </div>
@@ -196,8 +196,8 @@ export function ToolLayout({
           aria-label={inspectorTitle}
           className="flex w-[288px] shrink-0 flex-col border-s border-[var(--edge)] bg-[var(--surface)] lg:w-[304px]"
         >
-          <div className="flex items-center justify-between border-b border-[var(--edge)] px-4 py-3">
-            <h2 className="text-[13.5px] font-bold tracking-[-0.01em] text-[var(--ink)]">
+          <div className="flex items-center justify-between border-b border-[var(--edge)] bg-[var(--surface-2)] px-4 py-2.5">
+            <h2 className="font-display text-[13px] font-semibold uppercase tracking-[0.03em] text-[var(--ink)]">
               {inspectorTitle}
             </h2>
           </div>
@@ -228,20 +228,20 @@ export function ToolLayout({
                       aria-pressed={active}
                       disabled={item.disabled}
                       onClick={() => onRailChange?.(item.id)}
-                      className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[var(--r-sm)] border px-2.5 text-[12px] font-semibold ${
+                      className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[var(--r)] border px-2.5 text-[12px] font-medium ${
                         active
-                          ? "border-[var(--edge-strong)] bg-[var(--cat)] text-[var(--on-cat)]"
-                          : "border-[var(--edge)] bg-[var(--surface-2)] text-[var(--ink-2)]"
+                          ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
+                          : "border-[var(--edge-strong)] bg-[var(--paper)] text-[var(--ink-2)]"
                       }`}
                     >
-                      <Icon className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+                      <Icon className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                       <span>{item.label}</span>
                     </button>
                   );
                 })}
               </div>
             ) : (
-              <span className="text-[12.5px] font-semibold text-[var(--ink-3)]">
+              <span className="text-[12.5px] font-medium text-[var(--ink-3)]">
                 Local studio
               </span>
             )}
@@ -255,7 +255,7 @@ export function ToolLayout({
                   leftIcon={
                     <SlidersHorizontal
                       className="h-3.5 w-3.5"
-                      strokeWidth={2.5}
+                      strokeWidth={1.75}
                       aria-hidden="true"
                     />
                   }

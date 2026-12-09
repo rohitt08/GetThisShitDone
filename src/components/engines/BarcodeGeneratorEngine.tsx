@@ -69,7 +69,7 @@ export default function BarcodeGeneratorEngine({ preset }: ToolEngineProps) {
         <div className="flex items-center gap-1.5">
           {svgMarkup ? <CopyButton value={svgMarkup} label="Copy SVG" /> : null}
           <Button size="sm" variant="primary" disabled={!svgMarkup} onClick={downloadSvg}>
-            <Download className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+            <Download className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             Download SVG
           </Button>
         </div>

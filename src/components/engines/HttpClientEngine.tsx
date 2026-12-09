@@ -98,7 +98,7 @@ export default function HttpClientEngine({ preset, initialText }: ToolEngineProp
 
   return (
     <ToolPage wide>
-      <div className="flex flex-wrap items-center gap-2 rounded-[var(--r-lg)] border border-[var(--edge)] bg-[var(--surface)] p-3 shadow-[var(--sh-sm)]">
+      <div className="flex flex-wrap items-center gap-2 rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface)] p-3">
         <Select
           aria-label="HTTP method"
           value={method}
@@ -119,7 +119,7 @@ export default function HttpClientEngine({ preset, initialText }: ToolEngineProp
           />
         </div>
         <Button variant="primary" onClick={() => void handleSend()} disabled={busy}>
-          <Send className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+          <Send className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
           {busy ? "Sending…" : "Send"}
         </Button>
         <SegmentedControl
@@ -142,7 +142,7 @@ export default function HttpClientEngine({ preset, initialText }: ToolEngineProp
           actions={
             <div className="flex items-center gap-1.5">
               <Button size="sm" variant="secondary" onClick={() => setCurlInput(SAMPLE_CURL)}>
-                <Sparkles className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+                <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 Sample
               </Button>
               <Button size="sm" variant="primary" onClick={handleImportCurl}>
@@ -173,7 +173,7 @@ export default function HttpClientEngine({ preset, initialText }: ToolEngineProp
                 variant="secondary"
                 onClick={() => setHeaders([...headers, { key: "", value: "", enabled: true }])}
               >
-                <Plus className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+                <Plus className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 Add
               </Button>
             }
@@ -218,7 +218,7 @@ export default function HttpClientEngine({ preset, initialText }: ToolEngineProp
                     aria-label="Delete header"
                     onClick={() => setHeaders(headers.filter((_, i) => i !== idx))}
                   >
-                    <Trash2 className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+                    <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                   </Button>
                 </div>
               ))}

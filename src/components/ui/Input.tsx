@@ -41,7 +41,7 @@ export function Field({
     <div className={`flex flex-col gap-1.5 ${className}`.trim()}>
       <label
         htmlFor={id}
-        className="text-[12.5px] font-semibold leading-snug text-[var(--ink)]"
+        className="text-[12.5px] font-medium leading-snug text-[var(--ink)]"
       >
         {label}
       </label>
@@ -148,7 +148,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
       </select>
       <ChevronDown
         className="pointer-events-none absolute right-2.5 h-4 w-4 text-[var(--ink-3)]"
-        strokeWidth={2.5}
+        strokeWidth={1.75}
         aria-hidden="true"
       />
     </div>
@@ -216,7 +216,7 @@ export function ColorInput({
       data-invalid={ariaInvalid ? "true" : undefined}
       className={`field flex h-9 items-center gap-2 px-2 ${className}`.trim()}
     >
-      <label className="relative inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-[4px] border border-[var(--edge-strong)]">
+      <label className="relative inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-[var(--r)] border border-[var(--edge-strong)]">
         <span
           aria-hidden="true"
           className="h-full w-full"

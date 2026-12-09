@@ -96,12 +96,12 @@ export default function MockDataEngine({ preset }: ToolEngineProps) {
                   ))}
                 </Select>
                 <Button size="icon" variant="ghost" aria-label="Remove field" onClick={() => setFields(fields.filter((_, i) => i !== idx))}>
-                  <Trash2 className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+                  <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 </Button>
               </div>
             ))}
             <Button size="sm" variant="secondary" onClick={() => setFields([...fields, { name: `col_${fields.length + 1}`, type: "company" }])}>
-              <Plus className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+              <Plus className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               Add Field
             </Button>
           </div>

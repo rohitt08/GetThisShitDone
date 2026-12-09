@@ -112,7 +112,7 @@ export default function EncryptorEngine({ preset, initialFiles, initialText }: T
                     <a
                       href={fileDownloadUrl}
                       download={fileDownloadName}
-                      className="press inline-flex h-9 items-center rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--mint)] px-3 text-[13px] font-bold text-[var(--on-cat)] no-underline"
+                      className="inline-flex h-9 items-center rounded-[var(--r)] border border-[var(--accent)] bg-[var(--accent)] px-3 text-[13px] font-semibold text-[var(--accent-fg)] no-underline hover:bg-[var(--accent-hover)]"
                     >
                       Download {fileDownloadName}
                     </a>

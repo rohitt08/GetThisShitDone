@@ -68,7 +68,7 @@ export default function CronHelperEngine({ initialText }: ToolEngineProps) {
           >
             <div className="space-y-1 font-mono text-[12.5px]">
               {result.data.nextRunsIso.map((iso, i) => (
-                <div key={iso} className="flex items-center gap-3 rounded-[var(--r-sm)] bg-[var(--surface-2)] px-3 py-1.5">
+                <div key={iso} className="flex items-center gap-3 rounded-[var(--r)] bg-[var(--surface-2)] px-3 py-1.5">
                   <span className="w-6 text-[var(--ink-3)]">#{i + 1}</span>
                   <span>{iso}</span>
                 </div>

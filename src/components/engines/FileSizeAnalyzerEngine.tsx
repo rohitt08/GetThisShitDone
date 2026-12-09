@@ -65,7 +65,7 @@ export default function FileSizeAnalyzerEngine({ initialFiles }: ToolEngineProps
                       <span className="font-mono">{formatBytes(item.bytes)} ({pct}%)</span>
                     </div>
                     <div className="h-2 rounded-full bg-[var(--surface-2)]">
-                      <div className="h-2 rounded-full bg-[var(--cat)]" style={{ width: `${Math.max(2, pct)}%` }} />
+                      <div className="h-2 rounded-full bg-[var(--accent)]" style={{ width: `${Math.max(2, pct)}%` }} />
                     </div>
                   </div>
                 );

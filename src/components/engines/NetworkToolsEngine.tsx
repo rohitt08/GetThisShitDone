@@ -150,7 +150,7 @@ export default function NetworkToolsEngine({ preset, initialText }: ToolEnginePr
         <InspectorSection title="Split Subnets" badge={`${splitRes.data.length}`} copyValue={splitRes.data.join("\n")}>
           <div className="grid grid-cols-1 gap-1.5 font-mono text-[12.5px] sm:grid-cols-2 lg:grid-cols-4">
             {splitRes.data.map((sub) => (
-              <div key={sub} className="rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--surface-2)] px-2.5 py-1.5">
+              <div key={sub} className="rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface-2)] px-2.5 py-1.5">
                 {sub}
               </div>
             ))}
@@ -162,7 +162,7 @@ export default function NetworkToolsEngine({ preset, initialText }: ToolEnginePr
         <InspectorSection title="Minimal CIDR Blocks" badge={`${rangeRes.data.length}`} copyValue={rangeRes.data.join("\n")}>
           <div className="space-y-1.5 font-mono text-[13px]">
             {rangeRes.data.map((c) => (
-              <div key={c} className="rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--surface-2)] px-3 py-1.5">
+              <div key={c} className="rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface-2)] px-3 py-1.5">
                 {c}
               </div>
             ))}

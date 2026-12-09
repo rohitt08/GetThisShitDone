@@ -78,7 +78,7 @@ export default function LatexEditorEngine({ initialText }: ToolEngineProps) {
         <div className="flex items-center gap-1.5">
           <CopyButton value={`$$${tex}$$`} label="Copy LaTeX" />
           <Button size="sm" variant="primary" onClick={handleExportSvg}>
-            <Download className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+            <Download className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             Export SVG
           </Button>
         </div>

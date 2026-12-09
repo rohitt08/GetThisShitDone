@@ -41,9 +41,9 @@ export function RecentClient() {
     <div className="flex flex-col">
       <DesktopBreadcrumbBar backHref="/" backLabel="Home" eyebrow="Recent" />
 
-      <div className="mx-auto w-full max-w-[1180px] space-y-10 px-4 py-6 md:px-10 md:py-10">
-        <div>
-          <h1 className="text-[32px] font-extrabold tracking-[-0.03em] text-[var(--ink)]">
+      <div className="mx-auto w-full max-w-[1280px] space-y-8 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <div className="border-b border-[var(--edge)] pb-5">
+          <h1 className="font-display text-[28px] font-bold tracking-[-0.025em] text-[var(--ink)] md:text-[32px]">
             Recent
           </h1>
           <p className="mt-1 text-[14px] text-[var(--ink-3)]">
@@ -56,7 +56,7 @@ export function RecentClient() {
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2
               id="recent-tools-heading"
-              className="text-[20px] font-extrabold tracking-[-0.02em] text-[var(--ink)]"
+              className="font-display text-[20px] font-bold tracking-[-0.02em] text-[var(--ink)]"
             >
               Recent tools ({toolEntries.length})
             </h2>
@@ -64,7 +64,7 @@ export function RecentClient() {
               <Button
                 size="sm"
                 variant="secondary"
-                leftIcon={<Trash2 className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />}
+                leftIcon={<Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />}
                 onClick={() => setClearToolsOpen(true)}
               >
                 Clear tools
@@ -73,21 +73,21 @@ export function RecentClient() {
           </div>
 
           {toolEntries.length === 0 ? (
-            <div className="card-flat stripes flex flex-col items-center p-8 text-center">
-              <Clock className="mb-2 h-5 w-5 text-[var(--ink-3)]" strokeWidth={2.25} aria-hidden="true" />
-              <p className="text-[15px] font-bold text-[var(--ink)]">No recent tools yet</p>
+            <div className="studio-card flex flex-col items-center p-8 text-center">
+              <Clock className="mb-2 h-5 w-5 text-[var(--ink-3)]" strokeWidth={1.75} aria-hidden="true" />
+              <p className="font-display text-[15px] font-bold text-[var(--ink)]">No recent tools yet</p>
               <p className="mt-1 text-[13px] text-[var(--ink-3)]">
                 Tools you open appear here automatically for quick resumption.
               </p>
               <Link
                 href="/"
-                className="tactile mt-4 inline-flex h-8 items-center rounded-[var(--r-sm)] px-3 text-[12.5px] font-semibold no-underline"
+                className="mt-4 inline-flex h-8 items-center rounded-[var(--r)] border border-[var(--edge-strong)] bg-[var(--paper)] px-3 text-[12.5px] font-medium text-[var(--ink)] no-underline hover:border-[var(--accent)]"
               >
                 Explore toolbox
               </Link>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {toolEntries.map(({ rec, tool }) => (
                 <div key={tool.id} className="flex flex-col gap-1.5">
                   <ToolCard
@@ -110,7 +110,7 @@ export function RecentClient() {
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2
               id="recent-files-heading"
-              className="text-[20px] font-extrabold tracking-[-0.02em] text-[var(--ink)]"
+              className="font-display text-[20px] font-bold tracking-[-0.02em] text-[var(--ink)]"
             >
               Recent files ({recentFiles.length})
             </h2>
@@ -118,7 +118,7 @@ export function RecentClient() {
               <Button
                 size="sm"
                 variant="secondary"
-                leftIcon={<Trash2 className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />}
+                leftIcon={<Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />}
                 onClick={() => setClearFilesOpen(true)}
               >
                 Clear files
@@ -127,14 +127,14 @@ export function RecentClient() {
           </div>
 
           {recentFiles.length === 0 ? (
-            <div className="card-flat stripes p-6 text-center">
-              <p className="text-[14px] font-bold text-[var(--ink)]">No recent files recorded</p>
+            <div className="studio-card p-6 text-center">
+              <p className="font-display text-[14px] font-bold text-[var(--ink)]">No recent files recorded</p>
               <p className="mt-1 text-[13px] text-[var(--ink-3)]">
                 Drop a file on Home or inside any tool when file history is enabled in Settings.
               </p>
             </div>
           ) : (
-            <div className="card divide-y divide-[var(--line-soft)] overflow-hidden">
+            <div className="studio-panel divide-y divide-[var(--edge)] overflow-hidden">
               {recentFiles.map((file) => {
                 const targetTool = getTool(file.toolId);
                 return (
@@ -143,9 +143,9 @@ export function RecentClient() {
                     className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
                   >
                     <div className="flex min-w-0 items-center gap-3">
-                      <FileText className="h-4 w-4 shrink-0 text-[var(--ink-3)]" strokeWidth={2.25} aria-hidden="true" />
+                      <FileText className="h-4 w-4 shrink-0 text-[var(--ink-3)]" strokeWidth={1.75} aria-hidden="true" />
                       <div className="min-w-0">
-                        <p className="truncate text-[13.5px] font-bold text-[var(--ink)]">
+                        <p className="truncate font-display text-[13.5px] font-semibold text-[var(--ink)]">
                           {file.name}
                         </p>
                         <p className="font-mono text-[11.5px] text-[var(--ink-3)]">
@@ -158,7 +158,7 @@ export function RecentClient() {
                     <Button
                       size="sm"
                       variant="secondary"
-                      rightIcon={<ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" strokeWidth={2.5} aria-hidden="true" />}
+                      rightIcon={<ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" strokeWidth={1.75} aria-hidden="true" />}
                       onClick={() => {
                         if (file.blob) {
                           const restored = new File([file.blob], file.name, {

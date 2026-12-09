@@ -109,7 +109,7 @@ export default function ZipToolEngine({ preset, initialFiles }: ToolEngineProps)
           <div className="flex items-center gap-3">
             <div className="w-40"><Slider label={`Deflate (${level})`} value={level} min={0} max={9} onChange={setLevel} /></div>
             <Button size="sm" variant="primary" disabled={packFiles.length === 0 || busy} onClick={() => void handleCreateZip()}>
-              <Download className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+              <Download className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               Create & Download ZIP
             </Button>
           </div>

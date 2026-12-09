@@ -16,3 +16,15 @@
 /pdf.worker.min.mjs
   Content-Type: application/javascript; charset=utf-8
   Cache-Control: public, max-age=86400
+
+/settings/*
+  X-Robots-Tag: noindex, follow
+
+/favorites/*
+  X-Robots-Tag: noindex, follow
+
+/recent/*
+  X-Robots-Tag: noindex, follow
+
+/offline/*
+  X-Robots-Tag: noindex, nofollow

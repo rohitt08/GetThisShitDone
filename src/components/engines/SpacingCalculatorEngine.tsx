@@ -26,7 +26,7 @@ export default function SpacingCalculatorEngine() {
             {steps.map((s) => (
               <div key={s.token} className="flex items-center gap-3 text-[12px]">
                 <code className="w-24 font-mono font-bold">{s.token}</code>
-                <div className="h-3 rounded bg-[var(--cat)]" style={{ width: `${Math.min(180, s.px)}px` }} />
+                <div className="h-3 rounded-[var(--r-xs)] bg-[var(--accent)]" style={{ width: `${Math.min(180, s.px)}px` }} />
                 <span className="font-mono text-[var(--ink-3)]">{s.px}px / {s.rem}rem</span>
               </div>
             ))}

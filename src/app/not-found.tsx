@@ -9,17 +9,17 @@ export default function NotFound() {
     <div className="flex flex-col">
       <DesktopBreadcrumbBar backHref="/" backLabel="Home" eyebrow="404 · Not Found" />
 
-      <div className="mx-auto w-full max-w-3xl px-4 py-10 md:px-10 md:py-16">
-        <div className="card stripes space-y-5 p-6 md:p-8">
+      <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 md:py-16">
+        <div className="studio-panel space-y-5 p-6 md:p-8">
           <div className="flex items-center gap-3">
-            <span className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--yellow)] text-[var(--on-cat)]">
-              <SearchX className="h-5 w-5" strokeWidth={2.5} aria-hidden="true" />
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--r)] border border-[var(--edge-strong)] bg-[var(--paper)] text-[var(--accent-ink)]">
+              <SearchX className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </span>
             <div>
-              <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--ink-3)]">
+              <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--ink-3)]">
                 404 · Route not found
               </p>
-              <h1 className="text-[28px] font-extrabold tracking-[-0.03em] text-[var(--ink)]">
+              <h1 className="font-display text-[26px] font-bold tracking-[-0.025em] text-[var(--ink)]">
                 Page or tool not found
               </h1>
             </div>
@@ -47,9 +47,9 @@ export default function NotFound() {
           <div>
             <Link
               href="/"
-              className="tactile-primary inline-flex h-9 items-center gap-2 rounded-[var(--r-sm)] px-4 text-[13px] font-semibold no-underline"
+              className="inline-flex h-9 items-center gap-2 rounded-[var(--r)] border border-[var(--accent)] bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--accent-fg)] no-underline hover:bg-[var(--accent-hover)]"
             >
-              <ArrowLeft className="h-4 w-4 rtl:rotate-180" strokeWidth={2.5} aria-hidden="true" />
+              <ArrowLeft className="h-4 w-4 rtl:rotate-180" strokeWidth={1.75} aria-hidden="true" />
               <span>Return Home</span>
             </Link>
           </div>

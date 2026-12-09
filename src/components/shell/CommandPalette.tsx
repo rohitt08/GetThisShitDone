@@ -89,7 +89,7 @@ function OpenCommandPalette() {
         section: "Navigation",
         label: "Home",
         hint: "Universal dropzone & categories",
-        icon: <Home className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />,
+        icon: <Home className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />,
         onSelect: () => go("/"),
       },
       {
@@ -97,7 +97,7 @@ function OpenCommandPalette() {
         section: "Navigation",
         label: "Recent",
         hint: "Recently used tools & files",
-        icon: <Clock className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />,
+        icon: <Clock className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />,
         onSelect: () => go("/recent/"),
       },
       {
@@ -105,7 +105,7 @@ function OpenCommandPalette() {
         section: "Navigation",
         label: "Favorites",
         hint: "Starred tools",
-        icon: <Star className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />,
+        icon: <Star className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />,
         onSelect: () => go("/favorites/"),
       },
       {
@@ -113,7 +113,7 @@ function OpenCommandPalette() {
         section: "Navigation",
         label: "Settings",
         hint: "Theme & local storage preferences",
-        icon: <Settings className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />,
+        icon: <Settings className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />,
         onSelect: () => go("/settings/"),
       },
       {
@@ -121,7 +121,7 @@ function OpenCommandPalette() {
         section: "Navigation",
         label: "Privacy Center",
         hint: "Zero-upload architecture details",
-        icon: <Shield className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />,
+        icon: <Shield className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />,
         onSelect: () => go("/privacy/"),
       },
       {
@@ -129,7 +129,7 @@ function OpenCommandPalette() {
         section: "Navigation",
         label: "Keyboard shortcuts",
         hint: "View global shortcut directory",
-        icon: <Keyboard className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />,
+        icon: <Keyboard className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />,
         kbd: "shift+?",
         onSelect: () => {
           closePalette();
@@ -158,9 +158,9 @@ function OpenCommandPalette() {
           <span
             data-cat="career"
             aria-hidden="true"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--r-sm)] border-[1.5px] border-[var(--edge)] bg-[var(--cat)] text-[var(--on-cat)]"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--r)] border border-[var(--edge-strong)] bg-[var(--paper)] text-[var(--ink)]"
           >
-            <CAREER_PROMO.icon className="h-4 w-4" strokeWidth={2.25} />
+            <CAREER_PROMO.icon className="h-4 w-4" strokeWidth={1.75} />
           </span>
         ),
         onSelect: () => go(CAREER_PROMO.href),
@@ -236,7 +236,7 @@ function OpenCommandPalette() {
         section: "Recent files",
         label: file.name,
         hint: `${file.format.toUpperCase()} · ${formatBytes(file.size)}`,
-        icon: <FileText className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />,
+        icon: <FileText className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />,
         onSelect: () => go("/recent/"),
       });
     }
@@ -323,8 +323,8 @@ function OpenCommandPalette() {
       maxWidthClass="w-[min(94vw,720px)] mt-[11vh] mb-auto max-md:mt-3"
       className="overflow-hidden"
     >
-      <div className="flex h-16 items-center gap-3 border-b border-[var(--edge)] px-5">
-        <Search className="h-5 w-5 shrink-0 text-[var(--ink-3)]" strokeWidth={2.25} aria-hidden="true" />
+      <div className="flex h-14 items-center gap-3 border-b border-[var(--edge)] bg-[var(--field)] px-4">
+        <Search className="h-5 w-5 shrink-0 text-[var(--ink-3)]" strokeWidth={1.75} aria-hidden="true" />
         <input
           ref={inputRef}
           type="text"
@@ -340,7 +340,7 @@ function OpenCommandPalette() {
           }}
           onKeyDown={onInputKeyDown}
           placeholder="Search tools, categories, recent files…"
-          className="min-w-0 flex-1 bg-transparent text-[17px] font-medium text-[var(--ink)] outline-none placeholder:text-[var(--ink-4)] md:text-[18px]"
+          className="min-w-0 flex-1 bg-transparent text-[15px] font-medium text-[var(--ink)] outline-none placeholder:text-[var(--ink-4)]"
         />
         <Kbd combo="esc" />
       </div>
@@ -352,8 +352,8 @@ function OpenCommandPalette() {
         className="max-h-[min(60vh,460px)] overflow-y-auto p-2"
       >
         {items.length === 0 ? (
-          <div className="stripes rounded-[var(--r)] border border-[var(--edge)] p-8 text-center">
-            <p className="text-[14px] font-bold text-[var(--ink)]">
+          <div className="studio-card p-8 text-center">
+            <p className="font-display text-[14px] font-semibold text-[var(--ink)]">
               No matches for &ldquo;{query}&rdquo;
             </p>
             <p className="mt-1 text-[12.5px] text-[var(--ink-3)]">
@@ -367,10 +367,10 @@ function OpenCommandPalette() {
               <div key={group.section} role="group" aria-labelledby={groupId}>
                 <div
                   id={groupId}
-                  className="flex items-center gap-1.5 px-2.5 pt-2.5 pb-1 text-[11px] font-bold uppercase tracking-[0.04em] text-[var(--ink-3)]"
+                  className="label flex items-center gap-1.5 px-2.5 pt-2.5 pb-1"
                 >
                   {group.section === "Favorites" ? (
-                    <Star className="h-3 w-3" strokeWidth={2.5} aria-hidden="true" />
+                    <Star className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
                   ) : null}
                   <span>{group.section}</span>
                 </div>
@@ -385,22 +385,22 @@ function OpenCommandPalette() {
                       aria-selected={active}
                       onMouseEnter={() => setActiveIndex(flatIdx)}
                       onClick={item.onSelect}
-                      className={`flex h-12 w-full items-center gap-3 rounded-[var(--r-sm)] border-2 px-2.5 text-start ${
+                      className={`flex h-12 w-full items-center gap-3 rounded-[var(--r)] border px-2.5 text-start transition-colors ${
                         active
-                          ? "border-[var(--edge)] bg-[var(--yellow)] text-[var(--on-cat)]"
-                          : "border-transparent text-[var(--ink)] hover:bg-[var(--hover)]"
+                          ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
+                          : "border-transparent text-[var(--ink)] hover:bg-[var(--surface-2)]"
                       }`}
                     >
                       <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center">
                         {item.icon}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[14.5px] font-bold leading-tight">
+                        <span className="block truncate font-display text-[14px] font-semibold leading-tight">
                           {item.label}
                         </span>
                         <span
                           className={`block truncate text-[12px] ${
-                            active ? "text-[var(--on-cat)] opacity-75" : "text-[var(--ink-3)]"
+                            active ? "text-[var(--accent-fg)] opacity-85" : "text-[var(--ink-3)]"
                           }`}
                         >
                           {item.hint}
@@ -409,7 +409,7 @@ function OpenCommandPalette() {
                       {item.kbd ? (
                         <Kbd combo={item.kbd} />
                       ) : active ? (
-                        <CornerDownLeft className="h-4 w-4 shrink-0" strokeWidth={2.5} aria-hidden="true" />
+                        <CornerDownLeft className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       ) : null}
                     </button>
                   );
@@ -425,7 +425,7 @@ function OpenCommandPalette() {
         ) : null}
       </div>
 
-      <div className="flex h-11 items-center justify-between border-t border-[var(--edge)] bg-[var(--surface-2)] px-5 text-[12px] font-semibold text-[var(--ink-3)]">
+      <div className="flex h-10 items-center justify-between border-t border-[var(--edge)] bg-[var(--surface-2)] px-4 text-[12px] font-medium text-[var(--ink-3)]">
         <div className="flex items-center gap-3">
           <span>↑ ↓ navigate</span>
           <span>↵ open</span>

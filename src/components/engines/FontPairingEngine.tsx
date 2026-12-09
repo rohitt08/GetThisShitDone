@@ -39,7 +39,7 @@ export default function FontPairingEngine() {
           <p style={{ fontFamily: pair.body }} className="text-[16px] leading-relaxed text-[var(--ink-2)]">
             Great typography balances strong visual hierarchy in display headlines with effortless line-height and scannable contrast in body copy. Everything in this specimen preview renders natively with crisp system font stacks.
           </p>
-          <pre style={{ fontFamily: pair.mono }} className="rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--surface-2)] p-3 text-[13px]">
+          <pre style={{ fontFamily: pair.mono }} className="rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface-2)] p-3 text-[13px]">
             {`const localFirst = true; // Fast & private`}
           </pre>
         </div>

@@ -8,7 +8,6 @@ import { Select } from "@/components/ui/Input";
 import { ConfirmDialog } from "@/components/ui/Popover";
 import { Switch } from "@/components/ui/Toggle";
 import { toast } from "@/components/ui/Toaster";
-import { siteConfig } from "@/config/site";
 import { formatBytes } from "@/lib/file/clipboard";
 import { LOCALES, useLocale } from "@/lib/i18n/locales";
 import { clearAllLocalData } from "@/lib/storage/clear";
@@ -29,22 +28,22 @@ const THEME_CARDS: readonly {
     id: "light",
     label: "LIGHT",
     icon: Sun,
-    leftSwatch: "#f4f0e8",
-    rightSwatch: "#111111",
+    leftSwatch: "#F5F2EB",
+    rightSwatch: "#EA580C",
   },
   {
     id: "dark",
     label: "DARK",
     icon: Moon,
-    leftSwatch: "#101010",
-    rightSwatch: "#f5f2ea",
+    leftSwatch: "#171412",
+    rightSwatch: "#EA580C",
   },
   {
     id: "system",
     label: "SYSTEM",
     icon: Laptop,
-    leftSwatch: "#f4f0e8",
-    rightSwatch: "#101010",
+    leftSwatch: "#F5F2EB",
+    rightSwatch: "#171412",
   },
 ];
 
@@ -93,12 +92,12 @@ export function SettingsClient() {
     <div className="flex flex-col">
       <DesktopBreadcrumbBar backHref="/" backLabel="Home" eyebrow={messages.settings} />
 
-      <div className="mx-auto w-full max-w-[1180px] px-4 pt-8 pb-24 md:px-10 md:pt-12">
-        <header className="mb-10 border-b border-[var(--edge)] pb-6">
-          <h1 className="text-[52px] font-extrabold leading-[0.86] tracking-[-0.05em] text-[var(--ink)] md:text-[80px]">
+      <div className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <header className="mb-8 border-b border-[var(--edge)] pb-5">
+          <h1 className="font-display text-[28px] font-bold leading-tight tracking-[-0.025em] text-[var(--ink)] md:text-[32px]">
             {messages.settings}
           </h1>
-          <p className="mt-4 max-w-2xl text-[16px] font-medium text-[var(--ink-2)] md:text-[17px]">
+          <p className="mt-1.5 max-w-2xl text-[14.5px] text-[var(--ink-2)]">
             Everything here is stored in this browser only. Nothing is synced or sent anywhere.
           </p>
         </header>
@@ -112,12 +111,12 @@ export function SettingsClient() {
             <div>
               <h2
                 id="settings-theme-heading"
-                className="text-[18px] font-black uppercase leading-tight tracking-[-0.02em] text-[var(--ink)]"
+                className="font-display text-[16px] font-bold uppercase tracking-[0.02em] text-[var(--ink)]"
               >
                 Theme
               </h2>
               <p className="mt-1.5 text-[14px] text-[var(--ink-3)]">
-                Light is archival paper. Dark uses warm obsidian. System follows your device preference before paint.
+                Light uses warm studio stone. Dark uses matte charcoal. System follows your device preference before paint.
               </p>
             </div>
 
@@ -136,21 +135,21 @@ export function SettingsClient() {
                     role="radio"
                     aria-checked={selected}
                     onClick={() => setChoice(card.id)}
-                    className={`card press flex w-[118px] flex-col items-start gap-2 p-2.5 text-left ${
+                    className={`studio-card-interactive flex w-[116px] flex-col items-start gap-2 p-2.5 text-left ${
                       selected
-                        ? "outline outline-[3px] outline-offset-2 outline-[var(--focus)]"
+                        ? "!border-[var(--accent)] ring-1 ring-[var(--accent)]"
                         : ""
                     }`}
                   >
                     <div
                       aria-hidden="true"
-                      className="flex h-12 w-full overflow-hidden rounded-[4px] border border-[var(--edge)]"
+                      className="flex h-10 w-full overflow-hidden rounded-[var(--r-xs)] border border-[var(--edge-strong)]"
                     >
                       <span className="flex-1" style={{ backgroundColor: card.leftSwatch }} />
                       <span className="flex-1" style={{ backgroundColor: card.rightSwatch }} />
                     </div>
-                    <span className="inline-flex items-center gap-1.5 text-[13px] font-black uppercase tracking-[-0.01em] text-[var(--ink)]">
-                      <Icon className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
+                    <span className="inline-flex items-center gap-1.5 font-display text-[12px] font-bold uppercase tracking-[0.02em] text-[var(--ink)]">
+                      <Icon className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                       <span>{card.label}</span>
                     </span>
                   </button>
@@ -162,12 +161,12 @@ export function SettingsClient() {
           {/* 2. Shell Language */}
           <section
             aria-labelledby="settings-lang-heading"
-            className="grid items-center gap-4 py-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10"
+            className="grid items-center gap-4 py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10"
           >
             <div>
               <h2
                 id="settings-lang-heading"
-                className="text-[18px] font-black uppercase leading-tight tracking-[-0.02em] text-[var(--ink)]"
+                className="font-display text-[16px] font-bold uppercase tracking-[0.02em] text-[var(--ink)]"
               >
                 Shell {messages.language}
               </h2>
@@ -197,12 +196,12 @@ export function SettingsClient() {
           {/* 3. Recent Files */}
           <section
             aria-labelledby="settings-recent-files-heading"
-            className="grid items-center gap-4 py-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10"
+            className="grid items-center gap-4 py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10"
           >
             <div>
               <h2
                 id="settings-recent-files-heading"
-                className="text-[18px] font-black uppercase leading-tight tracking-[-0.02em] text-[var(--ink)]"
+                className="font-display text-[16px] font-bold uppercase tracking-[0.02em] text-[var(--ink)]"
               >
                 Recent files
               </h2>
@@ -211,7 +210,7 @@ export function SettingsClient() {
                 <Link
                   href="/recent/"
                   prefetch={false}
-                  className="font-semibold text-[var(--ink)] underline underline-offset-4"
+                  className="font-medium text-[var(--accent-ink)] underline underline-offset-4"
                 >
                   Recent
                 </Link>
@@ -225,16 +224,16 @@ export function SettingsClient() {
                 onCheckedChange={(val) => void setPreferences({ rememberFiles: val })}
                 aria-label="Remember recently opened files"
               />
-              <span className="font-mono text-[12px] font-semibold text-[var(--ink-3)]">
+              <span className="font-mono text-[12px] font-medium text-[var(--ink-3)]">
                 {preferences.rememberFiles ? "On" : "Off"} · {summary.recentFilesCount}
               </span>
               <button
                 type="button"
                 disabled={summary.recentFilesCount === 0}
                 onClick={() => setConfirmTarget("files")}
-                className="tactile inline-flex h-8 items-center gap-1.5 rounded-[var(--r-sm)] px-3 text-[13px] font-semibold disabled:opacity-45"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[var(--r)] border border-[var(--edge-strong)] bg-[var(--surface)] px-3 text-[12.5px] font-medium text-[var(--ink)] hover:border-[var(--accent)] disabled:opacity-45"
               >
-                <Trash2 className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+                <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 <span>Clear</span>
               </button>
             </div>
@@ -243,12 +242,12 @@ export function SettingsClient() {
           {/* 4. Keep Copies */}
           <section
             aria-labelledby="settings-copies-heading"
-            className="grid items-center gap-4 py-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10"
+            className="grid items-center gap-4 py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10"
           >
             <div>
               <h2
                 id="settings-copies-heading"
-                className="text-[18px] font-black uppercase leading-tight tracking-[-0.02em] text-[var(--ink)]"
+                className="font-display text-[16px] font-bold uppercase tracking-[0.02em] text-[var(--ink)]"
               >
                 Keep copies of recent files
               </h2>
@@ -263,26 +262,26 @@ export function SettingsClient() {
                 onCheckedChange={(val) => void setPreferences({ keepFileCopies: val })}
                 aria-label="Keep local copies of small files"
               />
-              <span className="font-mono text-[12px] font-semibold text-[var(--ink-3)]">
+              <span className="font-mono text-[12px] font-medium text-[var(--ink-3)]">
                 {preferences.keepFileCopies ? "On" : "Off"} ({formatBytes(summary.totalFileBytes)})
               </span>
             </div>
           </section>
 
-          {/* 5. Sidebar */}
+          {/* 5. Navigation Directory Density */}
           <section
             aria-labelledby="settings-sidebar-heading"
-            className="grid items-center gap-4 py-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10"
+            className="grid items-center gap-4 py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10"
           >
             <div>
               <h2
                 id="settings-sidebar-heading"
-                className="text-[18px] font-black uppercase leading-tight tracking-[-0.02em] text-[var(--ink)]"
+                className="font-display text-[16px] font-bold uppercase tracking-[0.02em] text-[var(--ink)]"
               >
-                Sidebar
+                Navigation density
               </h2>
               <p className="mt-1.5 text-[14px] text-[var(--ink-3)]">
-                Collapse the desktop sidebar to icons for more workspace width.
+                Switch the category navigation drawer between comfortable and compact row padding.
               </p>
             </div>
 
@@ -290,10 +289,10 @@ export function SettingsClient() {
               <Switch
                 checked={!preferences.sidebarCollapsed}
                 onCheckedChange={() => void toggleSidebarCollapsed()}
-                aria-label="Keep desktop sidebar expanded"
+                aria-label="Keep navigation directory comfortable"
               />
-              <span className="font-mono text-[12px] font-semibold text-[var(--ink-3)]">
-                {preferences.sidebarCollapsed ? "Collapsed" : "Expanded"}
+              <span className="font-mono text-[12px] font-medium text-[var(--ink-3)]">
+                {preferences.sidebarCollapsed ? "Compact" : "Comfortable"}
               </span>
             </div>
           </section>
@@ -301,12 +300,12 @@ export function SettingsClient() {
           {/* 6. Recently Used Tools & Favorites */}
           <section
             aria-labelledby="settings-history-heading"
-            className="grid items-center gap-4 py-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10"
+            className="grid items-center gap-4 py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10"
           >
             <div>
               <h2
                 id="settings-history-heading"
-                className="text-[18px] font-black uppercase leading-tight tracking-[-0.02em] text-[var(--ink)]"
+                className="font-display text-[16px] font-bold uppercase tracking-[0.02em] text-[var(--ink)]"
               >
                 History &amp; favorites
               </h2>
@@ -315,23 +314,23 @@ export function SettingsClient() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 md:justify-end">
+            <div className="flex flex-wrap items-center gap-2 md:justify-end">
               <button
                 type="button"
                 disabled={summary.recentToolsCount === 0}
                 onClick={() => setConfirmTarget("tools")}
-                className="tactile inline-flex h-8 items-center gap-1.5 rounded-[var(--r-sm)] px-3 text-[13px] font-semibold disabled:opacity-45"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[var(--r)] border border-[var(--edge-strong)] bg-[var(--surface)] px-3 text-[12.5px] font-medium text-[var(--ink)] hover:border-[var(--accent)] disabled:opacity-45"
               >
-                <Trash2 className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+                <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 <span>Clear tool history</span>
               </button>
               <button
                 type="button"
                 disabled={summary.favoritesCount === 0}
                 onClick={() => setConfirmTarget("favorites")}
-                className="tactile inline-flex h-8 items-center gap-1.5 rounded-[var(--r-sm)] px-3 text-[13px] font-semibold disabled:opacity-45"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[var(--r)] border border-[var(--edge-strong)] bg-[var(--surface)] px-3 text-[12.5px] font-medium text-[var(--ink)] hover:border-[var(--accent)] disabled:opacity-45"
               >
-                <Trash2 className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+                <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 <span>Clear favorites</span>
               </button>
             </div>
@@ -340,12 +339,12 @@ export function SettingsClient() {
           {/* 7. Local Data Erase */}
           <section
             aria-labelledby="settings-data-heading"
-            className="grid items-start gap-4 pt-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10"
+            className="grid items-start gap-4 pt-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10"
           >
             <div>
               <h2
                 id="settings-data-heading"
-                className="text-[18px] font-black uppercase leading-tight tracking-[-0.02em] text-[var(--ink)]"
+                className="font-display text-[16px] font-bold uppercase tracking-[0.02em] text-[var(--ink)]"
               >
                 Local data
               </h2>
@@ -355,7 +354,7 @@ export function SettingsClient() {
                 <Link
                   href="/privacy/"
                   prefetch={false}
-                  className="font-semibold text-[var(--ink)] underline underline-offset-4"
+                  className="font-medium text-[var(--accent-ink)] underline underline-offset-4"
                 >
                   How your data is handled →
                 </Link>
@@ -366,18 +365,14 @@ export function SettingsClient() {
               <button
                 type="button"
                 onClick={() => setConfirmTarget("all")}
-                className="inline-flex h-8 items-center gap-1.5 rounded-[var(--r-sm)] border-2 border-[var(--danger)] bg-transparent px-3 text-[13px] font-bold text-[var(--danger)] transition-colors hover:bg-[var(--danger-soft)]"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[var(--r)] border border-[var(--danger)] bg-[var(--danger-soft)] px-3 text-[12.5px] font-semibold text-[var(--danger)] transition-opacity hover:opacity-85"
               >
-                <Trash2 className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
+                <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 <span>Erase all local data</span>
               </button>
             </div>
           </section>
         </div>
-
-        <footer className="mt-12 border-t border-[var(--edge)] pt-5 text-[12.5px] font-medium text-[var(--ink-3)]">
-          {siteConfig.copyright}
-        </footer>
       </div>
 
       <ConfirmDialog

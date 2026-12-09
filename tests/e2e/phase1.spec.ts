@@ -1,37 +1,36 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Phase 1 design tokens and responsive app shell", () => {
-  test("verifies light/dark CSS tokens and developer category tint", async ({ page }) => {
+  test("verifies light/dark 60-30-10 CSS tokens and surfaces", async ({ page }) => {
     await page.goto("/developer/");
 
     const lightTokens = await page.evaluate(() => {
       const root = getComputedStyle(document.documentElement);
-      const devScope = document.querySelector('[data-cat="developer"]');
-      const devStyle = devScope ? getComputedStyle(devScope) : null;
       return {
-        paper: root.getPropertyValue("--paper").trim(),
-        cat: devStyle?.getPropertyValue("--cat").trim() ?? "",
+        paper: root.getPropertyValue("--paper").trim().toUpperCase(),
+        surface: root.getPropertyValue("--surface").trim().toUpperCase(),
+        accent: root.getPropertyValue("--accent").trim().toUpperCase(),
       };
     });
 
-    expect(lightTokens.paper).toBe("#f7f5f0");
-    expect(lightTokens.cat).toBe("#d2c9f0");
+    expect(lightTokens.paper).toBe("#F5F2EB");
+    expect(lightTokens.surface).toBe("#EAE4D7");
+    expect(lightTokens.accent).toBe("#EA580C");
 
     const lightBg = await page.evaluate(
       () => getComputedStyle(document.body).backgroundColor
     );
-    expect(lightBg).toBe("rgb(247, 245, 240)");
+    expect(lightBg).toBe("rgb(245, 242, 235)");
 
-    const devBg = await page.evaluate(() => {
+    const surfaceBg = await page.evaluate(() => {
       const el = document.createElement("div");
-      el.setAttribute("data-cat", "developer");
-      el.style.backgroundColor = "var(--cat)";
+      el.className = "studio-card";
       document.body.appendChild(el);
       const color = getComputedStyle(el).backgroundColor;
       el.remove();
       return color;
     });
-    expect(devBg).toBe("rgb(210, 201, 240)");
+    expect(surfaceBg).toBe("rgb(234, 228, 215)");
 
     // Switch to dark mode via /settings/ and verify persistence across reload
     await page.goto("/settings/");
@@ -39,13 +38,13 @@ test.describe("Phase 1 design tokens and responsive app shell", () => {
     const darkBg = await page.evaluate(
       () => getComputedStyle(document.body).backgroundColor
     );
-    expect(darkBg).toBe("rgb(22, 21, 19)");
+    expect(darkBg).toBe("rgb(23, 20, 18)");
 
     await page.reload();
     const persistedDarkBg = await page.evaluate(
       () => getComputedStyle(document.body).backgroundColor
     );
-    expect(persistedDarkBg).toBe("rgb(22, 21, 19)");
+    expect(persistedDarkBg).toBe("rgb(23, 20, 18)");
 
     await page.getByRole("radio", { name: /LIGHT/i }).click();
   });
@@ -87,37 +86,49 @@ test.describe("Phase 1 design tokens and responsive app shell", () => {
     expect(errors).toEqual([]);
   });
 
-  test("persists desktop 248px -> 64px sidebar collapse across reload", async ({
+  test("persists navigation density toggle across reload and opens desktop directory drawer", async ({
     page,
     viewport,
   }) => {
-    test.skip(!viewport || viewport.width < 768, "Desktop/tablet sidebar test only");
+    test.skip(!viewport || viewport.width < 768, "Desktop/tablet header & drawer test only");
 
     await page.goto("/developer/");
-    const sidebar = page.getByRole("complementary", { name: "Primary sidebar" });
-    await expect(sidebar).toBeVisible();
-    await expect(sidebar).toHaveCSS("width", "248px");
+    await page.getByRole("button", { name: "Browse categories" }).click();
+    const drawer = page.getByRole("dialog", { name: "Browse categories" });
+    await expect(drawer).toBeVisible();
+    await drawer.getByRole("button", { name: "Expand Career tools" }).click();
+    await expect(drawer.getByRole("link", { name: "ATS Keyword Matcher" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(drawer).toBeHidden();
 
-    await page.getByRole("button", { name: "Collapse sidebar" }).click();
-    await expect(sidebar).toHaveAttribute("data-collapsed", "true");
-    await expect(sidebar).toHaveCSS("width", "64px");
+    await page.goto("/settings/");
+    const densitySwitch = page.getByRole("switch", {
+      name: "Keep navigation directory comfortable",
+    });
+    await expect(densitySwitch).toHaveAttribute("aria-checked", "true");
+    await densitySwitch.click();
+    await expect(densitySwitch).toHaveAttribute("aria-checked", "false");
 
     await page.reload();
-    await expect(sidebar).toHaveAttribute("data-collapsed", "true");
-    await expect(sidebar).toHaveCSS("width", "64px");
+    await expect(
+      page.getByRole("switch", { name: "Keep navigation directory comfortable" })
+    ).toHaveAttribute("aria-checked", "false");
+    await page
+      .getByRole("switch", { name: "Keep navigation directory comfortable" })
+      .click();
   });
 
-  test("renders MobileBottomNav and Browse BottomSheet cleanly on 390px mobile", async ({
+  test("renders TopNav and Browse drawer cleanly on 390px mobile", async ({
     page,
     viewport,
   }) => {
     test.skip(!viewport || viewport.width >= 768, "Mobile navigation test only");
 
     await page.goto("/developer/");
-    const mobileNav = page.getByRole("navigation", { name: "Mobile navigation" });
-    await expect(mobileNav).toBeVisible();
+    const browseBtn = page.getByRole("button", { name: "Browse categories" });
+    await expect(browseBtn).toBeVisible();
 
-    await mobileNav.getByRole("button", { name: "Browse" }).click();
+    await browseBtn.click();
     await expect(page.getByRole("heading", { name: "Browse categories" })).toBeVisible();
 
     await page.keyboard.press("Escape");

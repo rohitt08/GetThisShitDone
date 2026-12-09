@@ -116,7 +116,7 @@ export function WorkbenchStudioLayout<T extends string = string>({
 
         <div className="flex flex-wrap items-center gap-2">
           {draftSavedLabel ? (
-            <span className="rounded-[4px] border border-[var(--edge)] bg-[var(--surface-2)] px-2 py-0.5 text-[11px] font-semibold text-[var(--ink-3)]">
+            <span className="rounded-[var(--r-xs)] border border-[var(--edge)] bg-[var(--paper)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-3)]">
               {draftSavedLabel}
             </span>
           ) : null}
@@ -145,7 +145,7 @@ export function WorkbenchStudioLayout<T extends string = string>({
               onClick={primaryAction.onClick}
               leftIcon={
                 primaryAction.icon ?? (
-                  <Play className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
+                  <Play className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 )
               }
             >

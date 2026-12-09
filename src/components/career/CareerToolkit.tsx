@@ -1,7 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import { Briefcase, Calculator, CheckCircle2, FileCheck2, FileText } from "lucide-react";
 import { DesktopBreadcrumbBar } from "@/components/shell/AppShell";
 import { CopyButton, Input, InspectorMetricGrid, SegmentedControl, Textarea, ToolActionBar, WorkbenchPane } from "@/components/tool";
@@ -31,21 +30,15 @@ function extractTerms(text: string): string[] {
 
 type CareerTab = "ats" | "comp" | "bio";
 
-function CareerTabSync({ onSelectTab }: { onSelectTab: (tab: CareerTab) => void }) {
-  const searchParams = useSearchParams();
-
-  useEffect(() => {
-    const requested = searchParams.get("tab");
-    if (requested === "ats" || requested === "comp" || requested === "bio") {
-      onSelectTab(requested);
-    }
-  }, [onSelectTab, searchParams]);
-
-  return null;
-}
-
 export function CareerToolkit() {
   const [tab, setTab] = useState<CareerTab>("ats");
+
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("tab");
+    if (requested === "ats" || requested === "comp" || requested === "bio") {
+      setTab(requested);
+    }
+  }, []);
   const [resume, setResume] = useState(SAMPLE_RESUME);
   const [jobDesc, setJobDesc] = useState(SAMPLE_JD);
 
@@ -86,19 +79,16 @@ export function CareerToolkit() {
 
   return (
     <div className="min-w-0">
-      <Suspense fallback={null}>
-        <CareerTabSync onSelectTab={setTab} />
-      </Suspense>
       <DesktopBreadcrumbBar backHref="/" backLabel="Home" eyebrow="Career Toolkit" />
-      <div className="mx-auto max-w-[1160px] space-y-6 px-4 py-6 pb-12 sm:px-6">
+      <div className="mx-auto max-w-[1280px] space-y-6 px-4 py-6 pb-12 sm:px-6 lg:px-8">
 
-      <header className="space-y-2">
-        <p className="inline-flex items-center gap-1.5 font-mono text-[11.5px] font-semibold text-[var(--ink-3)]">
-          <Briefcase className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+      <header className="studio-panel space-y-2 p-5 md:p-6">
+        <p className="inline-flex items-center gap-1.5 font-mono text-[11.5px] font-medium text-[var(--ink-3)]">
+          <Briefcase className="h-3.5 w-3.5 text-[var(--accent-ink)]" strokeWidth={1.75} aria-hidden="true" />
           <span>Private local career workspace · zero uploads</span>
         </p>
-        <h1 className="font-display text-[32px] font-extrabold leading-[1.08] tracking-[-0.03em] text-[var(--ink)]">
-          Career & Resume Toolkit
+        <h1 className="font-display text-[28px] font-bold leading-tight tracking-[-0.025em] text-[var(--ink)] md:text-[34px]">
+          Career &amp; Resume Toolkit
         </h1>
         <p className="max-w-2xl text-[14.5px] leading-relaxed text-[var(--ink-2)]">
           Match your resume against job descriptions, compare job offers, and format career headlines directly in your browser.
@@ -118,8 +108,8 @@ export function CareerToolkit() {
         />
         {tab === "ats" ? (
           <Button size="sm" variant="secondary" onClick={() => { setResume(SAMPLE_RESUME); setJobDesc(SAMPLE_JD); }}>
-            <FileText className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
-            Load Sample Resume & JD
+            <FileText className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+            Load Sample Resume &amp; JD
           </Button>
         ) : null}
       </ToolActionBar>
@@ -155,9 +145,9 @@ export function CareerToolkit() {
                   {atsStats.matched.map((term) => (
                     <span
                       key={term}
-                      className="inline-flex items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--success)] bg-[var(--success-soft)] px-2.5 py-1 font-mono text-[12px] font-semibold text-[var(--ink)]"
+                      className="inline-flex items-center gap-1.5 rounded-[var(--r)] border border-[var(--success)] bg-[var(--success-soft)] px-2.5 py-1 font-mono text-[12px] font-medium text-[var(--ink)]"
                     >
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[var(--success)]" strokeWidth={2.25} aria-hidden="true" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[var(--success)]" strokeWidth={1.75} aria-hidden="true" />
                       {term}
                     </span>
                   ))}
@@ -174,7 +164,7 @@ export function CareerToolkit() {
                   {atsStats.missing.slice(0, 30).map((term) => (
                     <span
                       key={term}
-                      className="inline-flex items-center rounded-[var(--r-sm)] border border-[var(--warning)] bg-[var(--warning-soft)] px-2.5 py-1 font-mono text-[12px] font-semibold text-[var(--ink)]"
+                      className="inline-flex items-center rounded-[var(--r)] border border-[var(--warning)] bg-[var(--warning-soft)] px-2.5 py-1 font-mono text-[12px] font-medium text-[var(--ink)]"
                     >
                       {term}
                     </span>
@@ -186,7 +176,7 @@ export function CareerToolkit() {
         </div>
       ) : tab === "comp" ? (
         <div className="space-y-4">
-          <div className="card grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="studio-panel grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5">
             <div>
               <label htmlFor="comp-base" className="text-[12px] font-semibold">Base Salary ($)</label>
               <Input id="comp-base" type="number" value={String(baseSalary)} onChange={(e) => setBaseSalary(Number(e.target.value) || 0)} className="mt-1 font-mono" />
@@ -218,13 +208,13 @@ export function CareerToolkit() {
             ]}
           />
           <p className="flex items-center gap-2 text-[12px] text-[var(--ink-3)]">
-            <Calculator className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+            <Calculator className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             Target bonus contributes ${Math.round(compStats.bonusAmt).toLocaleString()}/yr before tax.
           </p>
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="card grid grid-cols-1 gap-3 p-4 sm:grid-cols-2">
+          <div className="studio-panel grid grid-cols-1 gap-3 p-4 sm:grid-cols-2">
             <div>
               <label htmlFor="bio-role" className="text-[12px] font-semibold">Primary Role / Title</label>
               <Input id="bio-role" value={roleTitle} onChange={(e) => setRoleTitle(e.target.value)} className="mt-1" />
@@ -248,7 +238,7 @@ export function CareerToolkit() {
             </WorkbenchPane>
           </div>
           <p className="flex items-center gap-2 text-[12px] text-[var(--ink-3)]">
-            <FileCheck2 className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+            <FileCheck2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             Headline stays well inside LinkedIn&apos;s 220-character mobile truncation limit.
           </p>
         </div>

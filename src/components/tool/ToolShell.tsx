@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 import { IconButton } from "@/components/ui/Button";
 import { Popover } from "@/components/ui/Popover";
-import { StatusPill } from "@/components/ui/StatusPill";
 import { toast } from "@/components/ui/Toaster";
 import { ToolIcon } from "@/components/ui/ToolIcon";
 import { uiActions } from "@/lib/hooks/useUi";
@@ -26,9 +25,9 @@ export { ToolActions, useSyncToolStatus, useToolStatus };
 export type { ToolStatusState, ToolStatusTone };
 
 const TONE_DOT_CLASS: Record<ToolStatusTone, string> = {
-  ready: "bg-[var(--mint)]",
-  success: "bg-[var(--mint)]",
-  busy: "bg-[var(--cat)]",
+  ready: "bg-[var(--success)]",
+  success: "bg-[var(--success)]",
+  busy: "bg-[var(--accent)]",
   warning: "bg-[var(--warning)]",
   error: "bg-[var(--danger)]",
 };
@@ -43,19 +42,19 @@ function ToolStatusFooter() {
       <div className="flex items-center gap-2" aria-live="polite">
         {isBusy ? (
           <Loader2
-            className="h-3 w-3 animate-spin text-[var(--ink-2)]"
-            strokeWidth={2.5}
+            className="h-3 w-3 animate-spin text-[var(--accent-ink)]"
+            strokeWidth={1.75}
             aria-hidden="true"
           />
         ) : (
           <span
             aria-hidden="true"
-            className={`inline-block h-2 w-2 rounded-full border border-[var(--edge-strong)] ${TONE_DOT_CLASS[tone]}`}
+            className={`inline-block h-2 w-2 rounded-full ${TONE_DOT_CLASS[tone]}`}
           />
         )}
         <span>{status.text}</span>
       </div>
-      <span>Runs in this browser · nothing uploaded</span>
+      <span className="font-mono text-[11px]">Runs in this browser · nothing uploaded</span>
     </footer>
   );
 }
@@ -81,42 +80,42 @@ export function ToolShell({ tool, children, className = "" }: ToolShellProps) {
     <ToolShellProvider actionsTarget={actionsTarget}>
       <div
         data-cat={tool.category}
-        className={`flex min-h-dvh flex-col bg-[var(--paper)] ${className}`.trim()}
+        className={`flex min-h-[calc(100dvh-var(--header-height))] flex-col bg-[var(--paper)] ${className}`.trim()}
       >
-        {/* 56px Workspace Header */}
-        <header className="sticky top-0 z-10 flex h-[56px] w-full shrink-0 items-center gap-2 border-b border-[var(--edge)] bg-[var(--surface)] px-2 md:gap-3 md:px-4">
+        {/* Workspace Sub-Header Toolbar */}
+        <header className="sticky top-[var(--header-height)] z-10 flex h-[52px] w-full shrink-0 items-center gap-2.5 border-b border-[var(--edge)] bg-[var(--paper)] px-3 md:gap-3 md:px-6">
           <Link
             href={categoryPath}
             aria-label={`Back to ${category.title}`}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--r-sm)] text-[var(--ink-2)] no-underline hover:bg-[var(--hover)] hover:text-[var(--ink)] md:hidden"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--r)] border border-[var(--edge-strong)] bg-[var(--surface)] text-[var(--ink-2)] no-underline hover:border-[var(--accent)] hover:text-[var(--ink)] md:hidden"
           >
-            <ArrowLeft className="h-4 w-4 rtl:rotate-180" strokeWidth={2.5} aria-hidden="true" />
+            <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" strokeWidth={1.75} aria-hidden="true" />
           </Link>
 
           <ToolIcon
             icon={tool.icon}
             category={tool.category}
-            size="md"
+            size="sm"
             className="max-md:hidden"
           />
 
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-[var(--ink-3)] max-md:hidden">
+            <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--ink-3)] max-md:hidden">
               <Link
                 href={categoryPath}
-                className="text-[var(--ink-3)] no-underline hover:text-[var(--ink)]"
+                className="font-mono uppercase tracking-wider text-[var(--accent-ink)] no-underline hover:underline"
               >
                 {category.name}
               </Link>
             </div>
-            <h1 className="truncate text-[17px] font-bold leading-[1.25] tracking-[-0.02em] text-[var(--ink)]">
+            <h1 className="truncate font-display text-[16px] font-bold leading-tight tracking-[-0.02em] text-[var(--ink)]">
               {tool.name}
             </h1>
           </div>
 
           <IconButton
             size="sm"
-            variant="ghost"
+            variant="secondary"
             active={favorited}
             aria-label={favorited ? "Remove from favorites" : "Add to favorites"}
             onClick={() => {
@@ -127,7 +126,7 @@ export function ToolShell({ tool, children, className = "" }: ToolShellProps) {
           >
             <Star
               className={`h-4 w-4 ${favorited ? "fill-current" : ""}`}
-              strokeWidth={2.25}
+              strokeWidth={1.75}
               aria-hidden="true"
             />
           </IconButton>
@@ -140,9 +139,9 @@ export function ToolShell({ tool, children, className = "" }: ToolShellProps) {
               <button
                 {...props}
                 type="button"
-                className="tactile inline-flex h-8 items-center gap-1.5 rounded-[var(--r-sm)] px-2.5 text-[12.5px] font-semibold"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[var(--r)] border border-[var(--edge-strong)] bg-[var(--surface)] px-2.5 text-[12.5px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--surface-hover)]"
               >
-                <Waypoints className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+                <Waypoints className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 <span className="max-sm:hidden">Related</span>
               </button>
             )}
@@ -155,7 +154,7 @@ export function ToolShell({ tool, children, className = "" }: ToolShellProps) {
                     <Link
                       href={`/tools/${rel.id}/`}
                       onClick={() => setRelatedOpen(false)}
-                      className="flex items-center gap-2.5 rounded-[var(--r-sm)] px-2 py-1.5 text-[13px] font-semibold text-[var(--ink)] no-underline hover:bg-[var(--hover)]"
+                      className="flex items-center gap-2.5 rounded-[var(--r)] px-2 py-1.5 text-[13px] font-medium text-[var(--ink)] no-underline hover:bg-[var(--surface-2)]"
                     >
                       <ToolIcon icon={rel.icon} category={rel.category} size="sm" />
                       <span className="truncate">{rel.name}</span>
@@ -163,11 +162,11 @@ export function ToolShell({ tool, children, className = "" }: ToolShellProps) {
                   </li>
                 ))}
               </ul>
-              <div className="mt-2.5 border-t border-[var(--line-soft)] pt-2">
+              <div className="mt-2.5 border-t border-[var(--edge)] pt-2">
                 <Link
                   href={categoryPath}
                   onClick={() => setRelatedOpen(false)}
-                  className="block text-[12px] font-bold text-[var(--ink-2)] no-underline hover:text-[var(--ink)]"
+                  className="block text-[12px] font-semibold text-[var(--accent-ink)] no-underline hover:underline"
                 >
                   All {category.name} tools <span className="rtl:inline-block rtl:rotate-180">→</span>
                 </Link>
@@ -181,8 +180,6 @@ export function ToolShell({ tool, children, className = "" }: ToolShellProps) {
             className="ms-auto flex items-center gap-1.5 empty:hidden"
           />
 
-          <StatusPill className="max-md:hidden" />
-
           <IconButton
             size="sm"
             variant="ghost"
@@ -190,24 +187,24 @@ export function ToolShell({ tool, children, className = "" }: ToolShellProps) {
             onClick={uiActions.openPalette}
             className="md:hidden"
           >
-            <Search className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
+            <Search className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           </IconButton>
         </header>
 
         {/* Optional Hint Banner */}
         {tool.hint && !hintDismissed ? (
-          <div className="flex items-center justify-between gap-3 border-b border-[var(--edge)] bg-[var(--cat)] px-4 py-2 text-[12.5px] font-semibold text-[var(--on-cat)]">
+          <div className="flex items-center justify-between gap-3 border-b border-[var(--edge)] border-l-2 border-l-[var(--accent)] bg-[var(--surface)] px-4 py-2 text-[12.5px] font-medium text-[var(--ink)] md:px-6">
             <div className="flex items-center gap-2">
-              <Lightbulb className="h-4 w-4 shrink-0" strokeWidth={2.5} aria-hidden="true" />
+              <Lightbulb className="h-4 w-4 shrink-0 text-[var(--accent-ink)]" strokeWidth={1.75} aria-hidden="true" />
               <span>{tool.hint}</span>
             </div>
             <button
               type="button"
               aria-label="Dismiss hint"
               onClick={() => setHintDismissed(true)}
-              className="inline-flex h-6 w-6 items-center justify-center rounded-[4px] hover:bg-[var(--active)]"
+              className="inline-flex h-6 w-6 items-center justify-center rounded-[var(--r)] hover:bg-[var(--surface-2)]"
             >
-              <X className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
+              <X className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
         ) : null}
@@ -215,9 +212,26 @@ export function ToolShell({ tool, children, className = "" }: ToolShellProps) {
         {/* Fluid Workspace */}
         <div className="flex min-h-0 flex-1 flex-col">{children}</div>
 
-        <p className="border-t border-[var(--line-soft)] bg-[var(--paper-2)] px-4 py-1 text-[11.5px] text-[var(--ink-3)]">
-          {tool.description}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-[var(--line-soft)] bg-[var(--surface)] px-4 py-2 text-[11.5px] text-[var(--ink-3)] md:px-6">
+          <p className="min-w-0">
+            {tool.description}
+          </p>
+          {related.length > 0 ? (
+            <nav aria-label="Related tool links" className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+              <span>Related:</span>
+              {related.slice(0, 4).map((rel) => (
+                <Link
+                  key={rel.id}
+                  href={`/tools/${rel.id}/`}
+                  prefetch={false}
+                  className="font-medium text-[var(--accent-ink)] no-underline hover:underline"
+                >
+                  {rel.name}
+                </Link>
+              ))}
+            </nav>
+          ) : null}
+        </div>
 
         {/* Desktop 28px Status Footer */}
         <ToolStatusFooter />

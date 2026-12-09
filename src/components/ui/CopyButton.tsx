@@ -61,9 +61,9 @@ export function CopyButton({
       aria-label={iconOnly ? (copied ? copiedLabel : label) : undefined}
       leftIcon={
         copied ? (
-          <Check className="h-3.5 w-3.5 text-[var(--success)]" strokeWidth={2.75} aria-hidden="true" />
+          <Check className="h-3.5 w-3.5 text-[var(--success)]" strokeWidth={1.75} aria-hidden="true" />
         ) : (
-          <Copy className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
+          <Copy className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
         )
       }
       className={className}

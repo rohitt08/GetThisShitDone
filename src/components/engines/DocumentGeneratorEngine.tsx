@@ -132,7 +132,7 @@ export default function DocumentGeneratorEngine({ preset }: ToolEngineProps) {
           </Select>
         </div>
         <Button size="sm" variant="primary" onClick={() => void handleExportPdf()}>
-          <Download className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+          <Download className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
           Download PDF
         </Button>
       </ToolActionBar>
@@ -156,7 +156,7 @@ export default function DocumentGeneratorEngine({ preset }: ToolEngineProps) {
             <div className="flex items-center justify-between">
               <span className="text-[12.5px] font-bold">Line Items</span>
               <Button size="sm" variant="secondary" onClick={() => setItems([...items, { description: "New service", qty: 1, rate: 100 }])}>
-                <Plus className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+                <Plus className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 Add Item
               </Button>
             </div>
@@ -196,7 +196,7 @@ export default function DocumentGeneratorEngine({ preset }: ToolEngineProps) {
                   className="w-24 font-mono"
                 />
                 <Button size="icon" variant="ghost" aria-label="Remove item" onClick={() => setItems(items.filter((_, i) => i !== idx))}>
-                  <Trash2 className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+                  <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 </Button>
               </div>
             ))}

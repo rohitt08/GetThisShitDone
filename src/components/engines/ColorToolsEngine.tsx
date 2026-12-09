@@ -25,7 +25,7 @@ export default function ColorToolsEngine({ initialText }: ToolEngineProps) {
             type="color"
             value={result.ok ? result.data.hex : "#4D6FFF"}
             onChange={(e) => setColorInput(e.target.value)}
-            className="h-10 w-14 cursor-pointer rounded-[var(--r-sm)] border border-[var(--edge)] bg-transparent p-0.5"
+            className="h-10 w-14 cursor-pointer rounded-[var(--r)] border border-[var(--edge)] bg-transparent p-0.5"
           />
           <div className="min-w-[200px] flex-1">
             <Input
@@ -46,7 +46,7 @@ export default function ColorToolsEngine({ initialText }: ToolEngineProps) {
       {result.ok ? (
         <>
           <div
-            className="h-16 w-full rounded-[var(--r)] border border-[var(--edge)] shadow-[var(--sh-sm)]"
+            className="h-16 w-full rounded-[var(--r)] border border-[var(--edge)]"
             style={{ backgroundColor: result.data.hex }}
           />
           <InspectorMetricGrid
@@ -76,7 +76,7 @@ export default function ColorToolsEngine({ initialText }: ToolEngineProps) {
                         type="button"
                         onClick={() => setColorInput(hex)}
                         aria-label={`Select color ${hex}`}
-                        className="h-10 w-full rounded-[var(--r-sm)] border border-[var(--edge)]"
+                        className="h-10 w-full rounded-[var(--r)] border border-[var(--edge)]"
                         style={{ backgroundColor: hex }}
                       />
                       <span className="font-mono text-[10.5px] font-semibold">{hex}</span>

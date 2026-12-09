@@ -39,14 +39,14 @@ export function InspectorSection({
   className = "",
 }: InspectorSectionProps) {
   return (
-    <section aria-label={title} className={`card overflow-hidden ${className}`.trim()}>
+    <section aria-label={title} className={`studio-panel overflow-hidden ${className}`.trim()}>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--edge)] bg-[var(--surface-2)] px-4 py-2.5">
         <div className="flex items-center gap-2">
-          <h2 className="text-[13.5px] font-bold tracking-[-0.01em] text-[var(--ink)]">
+          <h2 className="font-display text-[13px] font-semibold uppercase tracking-[0.03em] text-[var(--ink)]">
             {title}
           </h2>
           {badge ? (
-            <span className="rounded-[3px] border border-[var(--edge)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums text-[var(--ink-2)]">
+            <span className="rounded-[var(--r-xs)] border border-[var(--edge)] bg-[var(--paper)] px-1.5 py-0.5 font-mono text-[10.5px] font-medium tabular-nums text-[var(--ink-2)]">
               {badge}
             </span>
           ) : null}
@@ -160,28 +160,28 @@ export function InspectorValidatorLayout({
         <div
           role="status"
           aria-live="polite"
-          className={`card-flat flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 ${
+          className={`flex flex-wrap items-center justify-between gap-2 rounded-[var(--r)] border px-4 py-2.5 ${
             validation.valid
-              ? "border-[var(--edge)] bg-[var(--success-soft)]"
-              : "border-[var(--edge)] bg-[var(--danger-soft)]"
+              ? "border-[var(--success)] bg-[var(--success-soft)]"
+              : "border-[var(--danger)] bg-[var(--danger-soft)]"
           }`}
         >
           <div className="flex items-center gap-2">
             {validation.valid ? (
               <CheckCircle2
                 className="h-4 w-4 shrink-0 text-[var(--success)]"
-                strokeWidth={2.5}
+                strokeWidth={1.75}
                 aria-hidden="true"
               />
             ) : (
               <AlertCircle
                 className="h-4 w-4 shrink-0 text-[var(--danger)]"
-                strokeWidth={2.5}
+                strokeWidth={1.75}
                 aria-hidden="true"
               />
             )}
             <span
-              className={`text-[13px] font-bold ${
+              className={`text-[13px] font-semibold ${
                 validation.valid ? "text-[var(--success)]" : "text-[var(--danger)]"
               }`}
             >

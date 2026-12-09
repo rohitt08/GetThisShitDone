@@ -36,13 +36,13 @@ export function Switch({
       aria-label={ariaLabelProp ?? (!label ? "Toggle switch" : undefined)}
       disabled={disabled}
       onClick={() => onCheckedChange(!checked)}
-      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-[var(--r-sm)] border border-[var(--edge-strong)] transition-colors duration-[var(--dur-fast)] ease-[var(--ease)] disabled:cursor-not-allowed disabled:opacity-50 ${
-        checked ? "bg-[var(--cat)]" : "bg-[var(--surface-2)]"
+      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-[var(--r)] border border-[var(--edge-strong)] transition-colors duration-[var(--dur-fast)] ease-[var(--ease)] disabled:cursor-not-allowed disabled:opacity-50 ${
+        checked ? "border-[var(--accent)] bg-[var(--accent)]" : "bg-[var(--surface-2)]"
       }`}
     >
       <span
         aria-hidden="true"
-        className={`inline-block h-4 w-4 rounded-[3px] border border-[var(--edge)] bg-[var(--ink)] transition-transform duration-[var(--dur-fast)] ease-[var(--ease)] ${
+        className={`inline-block h-4 w-4 rounded-[var(--r-xs)] border border-[var(--edge-strong)] bg-[var(--paper)] transition-transform duration-[var(--dur-fast)] ease-[var(--ease)] ${
           checked ? "translate-x-[22px]" : "translate-x-[3px]"
         }`}
       />
@@ -99,13 +99,13 @@ export function Checkbox({
         aria-checked={checked}
         disabled={disabled}
         onClick={() => onCheckedChange(!checked)}
-        className={`inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[4px] border transition-colors duration-[var(--dur-fast)] ease-[var(--ease)] disabled:cursor-not-allowed disabled:opacity-50 ${
+        className={`inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[var(--r-xs)] border transition-colors duration-[var(--dur-fast)] ease-[var(--ease)] disabled:cursor-not-allowed disabled:opacity-50 ${
           checked
-            ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
-            : "border-[var(--edge-strong)] bg-[var(--field)] text-transparent hover:border-[var(--ink)]"
+            ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
+            : "border-[var(--edge-strong)] bg-[var(--field)] text-transparent hover:border-[var(--accent)]"
         }`}
       >
-        <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
+        <Check className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
       </button>
       <label
         htmlFor={controlId}
@@ -146,7 +146,7 @@ export function SegmentedControl<T extends string>({
     <div
       role="radiogroup"
       aria-label={ariaLabelProp ?? ariaLabel}
-      className={`inline-flex flex-wrap items-center gap-1 rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface-2)] p-1 ${className}`.trim()}
+      className={`inline-flex flex-wrap items-center gap-1 rounded-[var(--r)] border border-[var(--edge-strong)] bg-[var(--surface-2)] p-1 ${className}`.trim()}
     >
       {options.map((opt) => {
         const selected = opt.value === value;
@@ -157,12 +157,12 @@ export function SegmentedControl<T extends string>({
             role="radio"
             aria-checked={selected}
             onClick={() => onChange(opt.value)}
-            className={`inline-flex items-center gap-1.5 rounded-[var(--r-sm)] font-semibold transition-all duration-[var(--dur-fast)] ease-[var(--ease)] ${
+            className={`inline-flex items-center gap-1.5 rounded-[var(--r)] font-medium transition-colors duration-[var(--dur-fast)] ease-[var(--ease)] ${
               size === "sm" ? "h-7 px-2.5 text-[12px]" : "h-8 px-3 text-[13px]"
             } ${
               selected
-                ? "border border-[var(--edge)] bg-[var(--surface)] text-[var(--ink)] shadow-[var(--sh-sm)]"
-                : "border border-transparent text-[var(--ink-3)] hover:text-[var(--ink)]"
+                ? "border border-[var(--accent)] bg-[var(--accent)] font-semibold text-[var(--accent-fg)]"
+                : "border border-transparent text-[var(--ink-2)] hover:bg-[var(--surface)] hover:text-[var(--ink)]"
             }`}
           >
             {opt.icon}
@@ -227,7 +227,7 @@ export function Slider({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="h-2 w-full cursor-pointer appearance-none rounded-full border border-[var(--edge)] bg-[var(--surface-2)] accent-[var(--ink)]"
+        className="h-2 w-full cursor-pointer appearance-none rounded-[var(--r)] border border-[var(--edge-strong)] bg-[var(--surface-2)] accent-[var(--accent)]"
       />
     </div>
   );

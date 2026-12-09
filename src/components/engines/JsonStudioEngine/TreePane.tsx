@@ -87,9 +87,9 @@ function TreeNode({ nodeKey, path, value, depth, expandSignal, search }: TreeNod
             className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[3px] text-[var(--ink-3)] hover:bg-[var(--surface-2)] hover:text-[var(--ink)]"
           >
             {isOpen ? (
-              <ChevronDown className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
+              <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             ) : (
-              <ChevronRight className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
+              <ChevronRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             )}
           </button>
         ) : (
@@ -121,7 +121,7 @@ function TreeNode({ nodeKey, path, value, depth, expandSignal, search }: TreeNod
             onClick={() => void handleCopyValue()}
             className="inline-flex h-5 w-5 items-center justify-center rounded-[3px] border border-[var(--edge)] bg-[var(--surface)] text-[var(--ink-2)] hover:text-[var(--ink)]"
           >
-            <Copy className="h-3 w-3" strokeWidth={2.25} aria-hidden="true" />
+            <Copy className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -181,7 +181,7 @@ export function TreePane({ data, hasError }: { data: unknown; hasError: boolean 
       actions={
         <div className="flex flex-wrap items-center gap-1.5">
           <div className="field flex h-7 items-center gap-1.5 px-2">
-            <Search className="h-3.5 w-3.5 text-[var(--ink-3)]" strokeWidth={2.25} aria-hidden="true" />
+            <Search className="h-3.5 w-3.5 text-[var(--ink-3)]" strokeWidth={1.75} aria-hidden="true" />
             <input
               type="search"
               value={search}

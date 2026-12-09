@@ -1,8 +1,9 @@
 "use client";
 
-import { Check, ExternalLink, Mail, Minus, Trash2 } from "lucide-react";
+import { Check, ExternalLink, Mail, Minus, ShieldCheck, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { DesktopBreadcrumbBar } from "@/components/shell/AppShell";
 import { ConfirmDialog } from "@/components/ui/Popover";
 import { toast } from "@/components/ui/Toaster";
 import { siteConfig } from "@/config/site";
@@ -134,230 +135,224 @@ export function PrivacyClient() {
   };
 
   return (
-    <article className="mx-auto w-full max-w-[1080px] px-4 pt-8 pb-24 md:px-10 md:pt-12">
-      <header className="card card-ink anim-rise mb-12 p-6 md:p-10">
-        <p className="local-note text-[var(--paper)] opacity-90">Privacy Center</p>
-        <h1 className="mt-4 text-[52px] font-black uppercase leading-[0.86] tracking-[-0.055em] text-[var(--paper)] md:text-[88px]">
-          Your files{" "}
-          <br />
-          stay{" "}
-          <span
-            data-cat="security"
-            className="mark -rotate-1"
-          >
-            here.
-          </span>
-        </h1>
-        <p className="mt-5 max-w-2xl text-[16px] font-medium leading-relaxed text-[var(--paper)] opacity-90 md:text-[18px]">
-          Your files are processed inside this browser. Nothing is uploaded for processing, no account is required, and anything stored stays locally on this device until you clear it.
-        </p>
-      </header>
+    <div className="flex flex-col">
+      <DesktopBreadcrumbBar backHref="/" backLabel="Home" eyebrow="Privacy Center" />
 
-      <section className="grid gap-3 border-t border-[var(--edge)] py-8 md:grid-cols-[220px_minmax(0,1fr)] md:gap-10">
-        <h2 className="text-[20px] font-black uppercase leading-tight tracking-[-0.02em] text-[var(--ink)]">
-          What happens to your files
-        </h2>
-        <div className="space-y-3 text-[15px] leading-relaxed text-[var(--ink-2)]">
-          <p>
-            Selected files and pasted snippets are read into browser memory as{" "}
-            <code className="rounded-[4px] border border-[var(--edge)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--ink)]">
-              ArrayBuffer
-            </code>{" "}
-            or{" "}
-            <code className="rounded-[4px] border border-[var(--edge)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--ink)]">
-              Blob
-            </code>{" "}
-            objects and processed in place with TypeScript, Web Workers, Canvas 2D, PDF.js / pdf-lib, and Web Crypto.
-          </p>
-          <p>
-            There are no backend upload endpoints, no cloud queues, and no third-party telemetry scripts reading your inputs.
-          </p>
-        </div>
-      </section>
-
-      <section className="grid gap-3 border-t border-[var(--edge)] py-8 md:grid-cols-[220px_minmax(0,1fr)] md:gap-10">
-        <h2 className="text-[20px] font-black uppercase leading-tight tracking-[-0.02em] text-[var(--ink)]">
-          What the network is used for
-        </h2>
-        <div className="space-y-3 text-[15px] leading-relaxed text-[var(--ink-2)]">
-          <p>
-            Standard tools never make network requests during execution. The browser only downloads the static HTML, JS, CSS, and{" "}
-            <code className="rounded-[4px] border border-[var(--edge)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--ink)]">
-              /sw.js
-            </code>{" "}
-            Service Worker cache so routes work offline.
-          </p>
-          <p>
-            SVG and Markdown previews sanitize inline scripts and strip untrusted remote content. The sole explicit network exception is the{" "}
-            <Link href="/tools/http-client/" prefetch={false} className="font-semibold text-[var(--ink)] underline underline-offset-4">
-              HTTP Client
-            </Link>{" "}
-            tool, which sends a direct browser request only when you click Send.
-          </p>
-        </div>
-      </section>
-
-      <section className="grid gap-3 border-t border-[var(--edge)] py-8 md:grid-cols-[220px_minmax(0,1fr)] md:gap-10">
-        <h2 className="text-[20px] font-black uppercase leading-tight tracking-[-0.02em] text-[var(--ink)]">
-          What is stored on this device
-        </h2>
-        <div className="space-y-4 text-[15px] leading-relaxed text-[var(--ink-2)]">
-          <ul className="list-disc space-y-1.5 pl-5">
-            <li>
-              Theme and shell language choices saved in browser storage (
-              <code className="rounded-[4px] border border-[var(--edge)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--ink)]">
-                localStorage
-              </code>
-              ).
-            </li>
-            <li>
-              Favorites, recent tool counts, and preferences stored strictly in{" "}
-              <code className="rounded-[4px] border border-[var(--edge)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--ink)]">
-                IndexedDB
-              </code>
-              .
-            </li>
-            <li>Recent file metadata (optional file copy storage is disabled by default and capped at 25 MB).</li>
-          </ul>
-
-          <div className="card-flat flex flex-wrap items-center justify-between gap-4 p-4">
-            <div>
-              <p className="text-[14px] font-bold text-[var(--ink)]">
-                {formatBytes(storageInfo.usedBytes)} used
-                {storageInfo.quotaBytes
-                  ? ` of ~${formatBytes(storageInfo.quotaBytes)} available`
-                  : ""}
-              </p>
-              <p className="text-[12.5px] text-[var(--ink-3)]">
-                {storageInfo.totalRecords} saved records in this browser profile only. Not synced.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setConfirmClear(true)}
-              className="inline-flex h-8 items-center gap-1.5 rounded-[var(--r-sm)] border-2 border-[var(--danger)] bg-transparent px-3 text-[13px] font-bold text-[var(--danger)] transition-colors hover:bg-[var(--danger-soft)]"
-            >
-              <Trash2 className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
-              <span>Erase local data</span>
-            </button>
+      <article className="mx-auto w-full max-w-[1180px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <header className="studio-panel mb-8 border-l-2 border-l-[var(--accent)] p-5 md:p-6">
+          <div className="flex flex-wrap items-center gap-2 text-[12px] font-medium text-[var(--ink-3)]">
+            <ShieldCheck className="h-4 w-4 text-[var(--accent-ink)]" strokeWidth={1.75} aria-hidden="true" />
+            <span className="font-mono uppercase tracking-wider">Zero-upload browser architecture</span>
           </div>
-        </div>
-      </section>
-
-      <section className="grid gap-3 border-t border-[var(--edge)] py-8 md:grid-cols-[220px_minmax(0,1fr)] md:gap-10">
-        <h2 className="text-[20px] font-black uppercase leading-tight tracking-[-0.02em] text-[var(--ink)]">
-          Offline support
-        </h2>
-        <p className="text-[15px] leading-relaxed text-[var(--ink-2)]">
-          The Service Worker precaches all 12 category hubs, core utility pages,{" "}
-          <code className="rounded-[4px] border border-[var(--edge)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--ink)]">
-            /offline/
-          </code>
-          , and the PDF worker bundle so previously visited tools continue working offline.
-        </p>
-      </section>
-
-      <section className="grid gap-3 border-t border-[var(--edge)] py-8 md:grid-cols-[220px_minmax(0,1fr)] md:gap-10">
-        <h2 className="text-[20px] font-black uppercase leading-tight tracking-[-0.02em] text-[var(--ink)]">
-          Browser capabilities
-        </h2>
-        <div className="space-y-3">
-          <p className="text-[15px] text-[var(--ink-2)]">
-            Live checks against this browser session:
+          <h1 className="mt-2 font-display text-[28px] font-bold leading-tight tracking-[-0.025em] text-[var(--ink)] md:text-[34px]">
+            Your files stay here.
+          </h1>
+          <p className="mt-2 max-w-2xl text-[14.5px] leading-relaxed text-[var(--ink-2)]">
+            Your files are processed inside this browser. Nothing is uploaded for processing, no account is required, and anything stored stays locally on this device until you clear it.
           </p>
-          <ul className="grid gap-2.5 sm:grid-cols-2">
-            {capabilities.map((cap) => (
-              <li
-                key={cap.id}
-                className="card-flat flex items-center gap-3 px-3.5 py-2.5"
-              >
-                <span
-                  aria-hidden="true"
-                  className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] border border-[var(--edge)] ${
-                    cap.supported
-                      ? "bg-[var(--mint)] text-[var(--on-cat)]"
-                      : "bg-[var(--surface-2)] text-[var(--ink-3)]"
-                  }`}
-                >
-                  {cap.supported ? (
-                    <Check className="h-3.5 w-3.5" strokeWidth={3} />
-                  ) : (
-                    <Minus className="h-3.5 w-3.5" strokeWidth={2.75} />
-                  )}
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[13.5px] font-bold text-[var(--ink)]">
-                    {cap.name}{" "}
-                    <span className="font-mono text-[11px] font-semibold text-[var(--ink-3)]">
-                      ({cap.supported ? "Supported" : "Unavailable"})
-                    </span>
-                  </p>
-                  <p className="truncate text-[12px] text-[var(--ink-3)]">
-                    {cap.caption}
-                  </p>
-                </div>
+        </header>
+
+        <section className="grid gap-4 border-t border-[var(--edge)] py-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8">
+          <h2 className="font-display text-[16px] font-bold uppercase tracking-[0.02em] text-[var(--ink)]">
+            What happens to your files
+          </h2>
+          <div className="space-y-3 text-[14.5px] leading-relaxed text-[var(--ink-2)]">
+            <p>
+              Selected files and pasted snippets are read into browser memory as{" "}
+              <code className="rounded-[var(--r-xs)] border border-[var(--edge-strong)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--ink)]">
+                ArrayBuffer
+              </code>{" "}
+              or{" "}
+              <code className="rounded-[var(--r-xs)] border border-[var(--edge-strong)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--ink)]">
+                Blob
+              </code>{" "}
+              objects and processed in place with TypeScript, Web Workers, Canvas 2D, PDF.js / pdf-lib, and Web Crypto.
+            </p>
+            <p>
+              There are no backend upload endpoints, no cloud queues, and no third-party telemetry scripts reading your inputs.
+            </p>
+          </div>
+        </section>
+
+        <section className="grid gap-4 border-t border-[var(--edge)] py-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8">
+          <h2 className="font-display text-[16px] font-bold uppercase tracking-[0.02em] text-[var(--ink)]">
+            What the network is used for
+          </h2>
+          <div className="space-y-3 text-[14.5px] leading-relaxed text-[var(--ink-2)]">
+            <p>
+              Standard tools never make network requests during execution. The browser only downloads static HTML, JS, CSS, bundled font assets, and the{" "}
+              <code className="rounded-[var(--r-xs)] border border-[var(--edge-strong)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--ink)]">
+                /sw.js
+              </code>{" "}
+              Service Worker cache so routes work offline.
+            </p>
+            <p>
+              SVG and Markdown previews sanitize inline scripts and strip untrusted remote content. The sole explicit network exception is the{" "}
+              <Link href="/tools/http-client/" prefetch={false} className="font-medium text-[var(--accent-ink)] underline underline-offset-4">
+                HTTP Client
+              </Link>{" "}
+              tool, which sends a direct browser request only when you click Send.
+            </p>
+          </div>
+        </section>
+
+        <section className="grid gap-4 border-t border-[var(--edge)] py-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8">
+          <h2 className="font-display text-[16px] font-bold uppercase tracking-[0.02em] text-[var(--ink)]">
+            What is stored on this device
+          </h2>
+          <div className="space-y-4 text-[14.5px] leading-relaxed text-[var(--ink-2)]">
+            <ul className="list-disc space-y-1.5 pl-5">
+              <li>
+                Theme and shell language choices saved in browser storage (
+                <code className="rounded-[var(--r-xs)] border border-[var(--edge-strong)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--ink)]">
+                  localStorage
+                </code>
+                ).
               </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+              <li>
+                Favorites, recent tool counts, and preferences stored strictly in{" "}
+                <code className="rounded-[var(--r-xs)] border border-[var(--edge-strong)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--ink)]">
+                  IndexedDB
+                </code>
+                .
+              </li>
+              <li>Recent file metadata (optional file copy storage is disabled by default and capped at 25 MB).</li>
+            </ul>
 
-      <section className="grid gap-3 border-t border-[var(--edge)] py-8 md:grid-cols-[220px_minmax(0,1fr)] md:gap-10">
-        <h2 className="text-[20px] font-black uppercase leading-tight tracking-[-0.02em] text-[var(--ink)]">
-          Limitations
-        </h2>
-        <div className="space-y-2.5 text-[15px] leading-relaxed text-[var(--ink-2)]">
-          <p>
-            Processing is bounded by browser tab memory (
-            <code className="rounded-[4px] border border-[var(--edge)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--ink)]">
-              ArrayBuffer
-            </code>{" "}
-            limits vary by device). Very large videos or multi-hundred-megabyte PDFs should be split cleanly before batch raster operations.
-          </p>
-          <p>
-            JWT verification checks HMAC secrets locally without fetching remote JWKS endpoints, and encrypted PDF unlocking rasterizes protected pages cleanly rather than stripping PDF encryption dicts on a server.
-          </p>
-        </div>
-      </section>
+            <div className="studio-card flex flex-wrap items-center justify-between gap-4 p-4">
+              <div>
+                <p className="font-display text-[14px] font-bold text-[var(--ink)]">
+                  {formatBytes(storageInfo.usedBytes)} used
+                  {storageInfo.quotaBytes
+                    ? ` of ~${formatBytes(storageInfo.quotaBytes)} available`
+                    : ""}
+                </p>
+                <p className="text-[12.5px] text-[var(--ink-3)]">
+                  {storageInfo.totalRecords} saved records in this browser profile only. Not synced.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setConfirmClear(true)}
+                className="inline-flex h-8 items-center gap-1.5 rounded-[var(--r)] border border-[var(--danger)] bg-[var(--danger-soft)] px-3 text-[12.5px] font-semibold text-[var(--danger)] transition-opacity hover:opacity-85"
+              >
+                <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                <span>Erase local data</span>
+              </button>
+            </div>
+          </div>
+        </section>
 
-      <section className="grid gap-3 border-t border-[var(--edge)] py-8 md:grid-cols-[220px_minmax(0,1fr)] md:gap-10">
-        <h2 className="text-[20px] font-black uppercase leading-tight tracking-[-0.02em] text-[var(--ink)]">
-          Questions
-        </h2>
-        <div className="space-y-4">
+        <section className="grid gap-4 border-t border-[var(--edge)] py-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8">
+          <h2 className="font-display text-[16px] font-bold uppercase tracking-[0.02em] text-[var(--ink)]">
+            Offline support
+          </h2>
+          <p className="text-[14.5px] leading-relaxed text-[var(--ink-2)]">
+            The Service Worker precaches all 12 category hubs, core utility pages,{" "}
+            <code className="rounded-[var(--r-xs)] border border-[var(--edge-strong)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--ink)]">
+              /offline/
+            </code>
+            , and the PDF worker bundle so previously visited tools continue working offline.
+          </p>
+        </section>
+
+        <section className="grid gap-4 border-t border-[var(--edge)] py-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8">
+          <h2 className="font-display text-[16px] font-bold uppercase tracking-[0.02em] text-[var(--ink)]">
+            Browser capabilities
+          </h2>
+          <div className="space-y-3">
+            <p className="text-[14.5px] text-[var(--ink-2)]">
+              Live checks against this browser session:
+            </p>
+            <ul className="grid gap-2.5 sm:grid-cols-2">
+              {capabilities.map((cap) => (
+                <li
+                  key={cap.id}
+                  className="studio-card flex items-center gap-3 px-3.5 py-2.5"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[var(--r-xs)] border ${
+                      cap.supported
+                        ? "border-[var(--success)] bg-[var(--success-soft)] text-[var(--success)]"
+                        : "border-[var(--edge-strong)] bg-[var(--paper)] text-[var(--ink-3)]"
+                    }`}
+                  >
+                    {cap.supported ? (
+                      <Check className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    ) : (
+                      <Minus className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    )}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-display text-[13.5px] font-semibold text-[var(--ink)]">
+                      {cap.name}{" "}
+                      <span className="font-mono text-[11px] font-medium text-[var(--ink-3)]">
+                        ({cap.supported ? "Supported" : "Unavailable"})
+                      </span>
+                    </p>
+                    <p className="truncate text-[12px] text-[var(--ink-3)]">
+                      {cap.caption}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="grid gap-4 border-t border-[var(--edge)] py-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8">
+          <h2 className="font-display text-[16px] font-bold uppercase tracking-[0.02em] text-[var(--ink)]">
+            Limitations
+          </h2>
+          <div className="space-y-2.5 text-[14.5px] leading-relaxed text-[var(--ink-2)]">
+            <p>
+              Processing is bounded by browser tab memory (
+              <code className="rounded-[var(--r-xs)] border border-[var(--edge-strong)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--ink)]">
+                ArrayBuffer
+              </code>{" "}
+              limits vary by device). Very large videos or multi-hundred-megabyte PDFs should be split cleanly before batch raster operations.
+            </p>
+            <p>
+              JWT verification checks HMAC secrets locally without fetching remote JWKS endpoints, and encrypted PDF unlocking rasterizes protected pages cleanly rather than stripping PDF encryption dicts on a server.
+            </p>
+          </div>
+        </section>
+
+        <section className="grid gap-4 border-t border-[var(--edge)] py-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8">
+          <h2 className="font-display text-[16px] font-bold uppercase tracking-[0.02em] text-[var(--ink)]">
+            Questions
+          </h2>
           <div className="flex flex-wrap items-center gap-3">
             <a
               href={`mailto:${siteConfig.contactEmail}?subject=UniKit%20Privacy`}
-              className="tactile inline-flex h-9 items-center gap-2 rounded-[var(--r-sm)] px-3.5 text-[13px] font-bold no-underline"
+              className="inline-flex h-9 items-center gap-2 rounded-[var(--r)] border border-[var(--edge-strong)] bg-[var(--surface)] px-3.5 text-[13px] font-medium text-[var(--ink)] no-underline hover:border-[var(--accent)]"
             >
-              <Mail className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
+              <Mail className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               <span>{siteConfig.contactEmail}</span>
             </a>
             <a
               href={siteConfig.issuesUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="tactile inline-flex h-9 items-center gap-2 rounded-[var(--r-sm)] px-3.5 text-[13px] font-bold no-underline"
+              className="inline-flex h-9 items-center gap-2 rounded-[var(--r)] border border-[var(--edge-strong)] bg-[var(--surface)] px-3.5 text-[13px] font-medium text-[var(--ink)] no-underline hover:border-[var(--accent)]"
             >
-              <ExternalLink className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
+              <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               <span>GitHub Issues</span>
             </a>
           </div>
-          <p className="text-[12.5px] font-medium text-[var(--ink-3)]">
-            {siteConfig.copyright}
-          </p>
-        </div>
-      </section>
+        </section>
 
-      <ConfirmDialog
-        open={confirmClear}
-        onClose={() => setConfirmClear(false)}
-        onConfirm={() => void handleEraseAll()}
-        title="Erase all local data?"
-        description="This permanently deletes favorites, recent tools, file metadata, and saved copies from IndexedDB in this browser."
-        confirmLabel="Erase data"
-        tone="danger"
-      />
-    </article>
+        <ConfirmDialog
+          open={confirmClear}
+          onClose={() => setConfirmClear(false)}
+          onConfirm={() => void handleEraseAll()}
+          title="Erase all local data?"
+          description="This permanently deletes favorites, recent tools, file metadata, and saved copies from IndexedDB in this browser."
+          confirmLabel="Erase data"
+          tone="danger"
+        />
+      </article>
+    </div>
   );
 }

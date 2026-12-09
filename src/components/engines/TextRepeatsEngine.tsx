@@ -85,7 +85,7 @@ export default function TextRepeatsEngine({ preset, initialText }: ToolEnginePro
         ) : (
           <div className="flex flex-wrap gap-2">
             {analysis.repeats.map((r) => (
-              <span key={r.item} className="rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--surface-2)] px-2.5 py-1 text-[12.5px] font-semibold">
+              <span key={r.item} className="rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface-2)] px-2.5 py-1 text-[12.5px] font-semibold">
                 {r.item} <span className="ml-1 font-mono text-[var(--ink-3)]">×{r.count}</span>
               </span>
             ))}

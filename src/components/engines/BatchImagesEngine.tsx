@@ -139,7 +139,7 @@ export default function BatchImagesEngine({ initialFiles }: ToolEngineProps) {
           </Button>
           {results.length > 0 ? (
             <Button size="sm" variant="secondary" onClick={() => void handleDownloadZip()}>
-              <Download className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+              <Download className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               Download ZIP
             </Button>
           ) : null}

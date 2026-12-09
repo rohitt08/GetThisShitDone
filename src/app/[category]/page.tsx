@@ -2,9 +2,15 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CategoryView } from "@/components/shell/CategoryView";
 import { siteConfig } from "@/config/site";
+import { toolsInCategory } from "@/lib/registry";
 import { CATEGORIES, getCategory } from "@/lib/registry/categories";
 import type { CategoryId } from "@/lib/registry/types";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildCategoryJsonLd } from "@/lib/seo/jsonld";
+import {
+  buildPageMetadata,
+  formatCategorySeoDescription,
+  formatCategorySeoTitle,
+} from "@/lib/seo/metadata";
 
 export function generateStaticParams(): { category: CategoryId }[] {
   return CATEGORIES.map((c) => ({ category: c.id }));
@@ -22,9 +28,15 @@ export async function generateMetadata({
   }
 
   return buildPageMetadata({
-    title: `${found.title} — ${siteConfig.name}`,
-    description: found.description,
+    title: formatCategorySeoTitle(found),
+    description: formatCategorySeoDescription(found),
     path: `/${found.id}/`,
+    keywords: [
+      found.title,
+      `${found.name.toLowerCase()} utilities`,
+      `offline ${found.name.toLowerCase()} tools`,
+      ...(found.quickLinks?.map((q) => q.name) ?? []),
+    ],
   });
 }
 
@@ -39,35 +51,8 @@ export default async function CategoryPage({
     notFound();
   }
   const cat = getCategory(found.id);
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "CollectionPage",
-        name: cat.title,
-        description: cat.description,
-        url: `${siteConfig.baseUrl}/${cat.id}/`,
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: `${siteConfig.baseUrl}/`,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: cat.name,
-            item: `${siteConfig.baseUrl}/${cat.id}/`,
-          },
-        ],
-      },
-    ],
-  };
+  const tools = toolsInCategory(found.id);
+  const jsonLd = buildCategoryJsonLd(cat, tools);
 
   return (
     <>

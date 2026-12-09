@@ -53,13 +53,14 @@
 
 ## 3. Design Token Enforcement
 
-1. **Zero Hardcoded Colors or Magic Elevation:**
-   - Components MUST NEVER hardcode background, text, border, shadow, or category hex values (for example `#f7f5f0`, `#2a2723`, `#d2c9f0`, `#12804a`). Always use CSS custom properties (`var(--paper)`, `var(--surface)`, `var(--ink)`, `var(--edge)`, `var(--cat)`, `var(--success)`) or utility classes defined in [design.md](./design.md).
-   - Exception: `BrandMark` SVG (`#111111`, `#fdfcf9`, `#ffd84d`, `#4d6fff`) and theme-card swatches in `/settings/` (`LIGHT`, `DARK`, `SYSTEM` preview thumbnails) and canvas export themes in `code-to-image` (`Ink`, `Paper`, `Midnight`, `Solar`) where explicit export pixel colors are part of the rendered PNG output.
+1. **60-30-10 Token Discipline & Zero Magic Elevation:**
+   - Components MUST NEVER hardcode background, text, border, shadow, or accent hex values (for example `#F5F2EB`, `#EAE4D7`, `#EA580C`, `#1C1917`). Always use CSS custom properties (`var(--paper)`, `var(--surface)`, `var(--surface-2)`, `var(--field)`, `var(--ink)`, `var(--edge)`, `var(--accent)`, `var(--accent-ink)`) or utility classes defined in [design.md](./design.md).
+   - Exception: `BrandMark` SVG (`#1C1917`, `#EAE4D7`, `#EA580C`, `#F5F2EB`), theme-card swatches in `/settings/` (`LIGHT`, `DARK`, `SYSTEM` thumbnails), and canvas export presets in `code-to-image` (`Ink`, `Paper`, `Midnight`, `Solar`) where explicit hex values are rendered into exported PNG images.
 2. **Icon Consistency:**
-   - Use `lucide-react` exclusively for UI icons with consistent stroke weights (`2.25` for tool/rail icons, `2.5` for controls, `2.75`–`3` for directional arrows and small 12px category badges).
-3. **Typography & Contrast Parity:**
-   - Text over `--cat` pastel backgrounds MUST always use `#111` (`var(--on-cat)`) in both light and dark themes to guarantee contrast.
+   - Use `lucide-react` exclusively for all UI icons with uniform `1.75px` stroke weight (`strokeWidth={1.75}`).
+3. **Typography & WCAG AA Contrast Parity:**
+   - Headings use `Plus Jakarta Sans` (`--font-display`, weights `600`/`700`), body & controls use `Inter` (`--font-sans`, weights `400`/`500`), and technical outputs/counts use `JetBrains Mono` (`--font-mono`, weights `400`/`500`).
+   - Primary solid `--accent` (`#EA580C`) controls use `--accent-fg` (`#171310`, `5.19:1` AA) for crisp button text contrast, and inline accent links use `--accent-ink` (`#9A3412` light / `#FB923C` dark, `>= 5.8:1` AA). All geometry stays flat matte with `6px` radii and `1px` structural borders.
 
 ---
 

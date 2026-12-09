@@ -70,7 +70,7 @@ export default function KeyboardTesterEngine() {
       <div className="card flex min-h-[140px] flex-col items-center justify-center p-6 text-center">
         {lastKey ? (
           <>
-            <span className="rounded-[var(--r)] border-2 border-[var(--edge-strong)] bg-[var(--cat)] px-6 py-3 font-mono text-[32px] font-extrabold text-[var(--on-cat)] shadow-[var(--sh)]">
+            <span className="rounded-[var(--r)] border border-[var(--accent)] bg-[var(--paper)] px-6 py-3 font-mono text-[32px] font-bold text-[var(--ink)]">
               {lastKey.key}
             </span>
             <p className="mt-3 font-mono text-[13px] text-[var(--ink-2)]">

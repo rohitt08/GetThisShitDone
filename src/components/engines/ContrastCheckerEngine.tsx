@@ -24,7 +24,7 @@ export default function ContrastCheckerEngine() {
     <InspectorValidatorLayout
       controls={
         <Button size="sm" variant="secondary" onClick={() => { setFg(bg); setBg(fg); }}>
-          <ArrowLeftRight className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+          <ArrowLeftRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
           Swap Colors
         </Button>
       }

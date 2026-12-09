@@ -1,23 +1,36 @@
 import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
 import { siteConfig } from "@/config/site";
-import { allTools, TOOL_COUNT } from "@/lib/registry";
-import { CATEGORIES } from "@/lib/registry/categories";
+import { allTools, TOOL_COUNT, toolsInCategory } from "@/lib/registry";
+import { CATEGORIES, getCategory } from "@/lib/registry/categories";
+import {
+  buildCategoryJsonLd,
+  buildHomeJsonLd,
+  buildToolJsonLd,
+  buildUtilityPageJsonLd,
+} from "@/lib/seo/jsonld";
 import { buildLlmsFullTxt, buildLlmsTxt } from "@/lib/seo/llms";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildPageMetadata,
+  formatCategorySeoDescription,
+  formatCategorySeoTitle,
+  formatToolSeoDescription,
+  formatToolSeoTitle,
+} from "@/lib/seo/metadata";
 
-describe("SEO, Sitemap, llms.txt, Open Graph & Verification Metadata", () => {
+describe("SEO, Sitemap, llms.txt, Open Graph, JSON-LD & Verification Metadata", () => {
   it("stores the Google Search Console verification token", () => {
     expect(siteConfig.verification.google).toBe(
-      "dPE5qJ_OK3sBN3DXkdt1XBfmySHr-boOaxjioh2xATc"
+      "_ngi0HtzhodHMSgzesG2aOErWwS2cLXpm5LHp6eQ4XY"
     );
   });
 
-  it("builds complete canonical, OpenGraph, Twitter, and noindex metadata", () => {
+  it("builds complete canonical, OpenGraph, Twitter, and robots metadata", () => {
     const publicMeta = buildPageMetadata({
       title: "Sample — UniKit",
       description: "Sample local tool page",
       path: "/developer/",
+      keywords: ["developer", "local"],
     });
     expect(publicMeta.alternates?.canonical).toBe(`${siteConfig.baseUrl}/developer/`);
     expect(publicMeta.openGraph).toMatchObject({
@@ -30,7 +43,8 @@ describe("SEO, Sitemap, llms.txt, Open Graph & Verification Metadata", () => {
       card: "summary_large_image",
       title: "Sample — UniKit",
     });
-    expect(publicMeta.robots).toBeUndefined();
+    expect(publicMeta.robots).toMatchObject({ index: true, follow: true });
+    expect(publicMeta.keywords).toEqual(["developer", "local"]);
 
     const hiddenMeta = buildPageMetadata({
       title: "Settings — UniKit",
@@ -39,6 +53,62 @@ describe("SEO, Sitemap, llms.txt, Open Graph & Verification Metadata", () => {
       noIndex: true,
     });
     expect(hiddenMeta.robots).toEqual({ index: false, follow: true });
+  });
+
+  it("produces unique, SERP-sized titles and descriptions across all categories and 548 tools", () => {
+    const titleSet = new Set<string>();
+    const descSet = new Set<string>();
+
+    for (const cat of CATEGORIES) {
+      const catTitle = formatCategorySeoTitle(cat);
+      const catDesc = formatCategorySeoDescription(cat);
+      expect(catTitle.length).toBeGreaterThanOrEqual(24);
+      expect(catTitle.length).toBeLessThanOrEqual(65);
+      expect(catDesc.length).toBeGreaterThanOrEqual(80);
+      expect(catDesc.length).toBeLessThanOrEqual(165);
+      titleSet.add(catTitle);
+      descSet.add(catDesc);
+    }
+
+    for (const tool of allTools()) {
+      const cat = getCategory(tool.category);
+      const title = formatToolSeoTitle(tool);
+      const desc = formatToolSeoDescription(tool, cat.name);
+      expect(title.length, `${tool.id} title`).toBeGreaterThanOrEqual(22);
+      expect(title.length, `${tool.id} title`).toBeLessThanOrEqual(65);
+      expect(desc.length, `${tool.id} desc`).toBeGreaterThanOrEqual(70);
+      expect(desc.length, `${tool.id} desc`).toBeLessThanOrEqual(165);
+      expect(titleSet.has(title), `Duplicate title on ${tool.id}: ${title}`).toBe(false);
+      expect(descSet.has(desc), `Duplicate desc on ${tool.id}: ${desc}`).toBe(false);
+      titleSet.add(title);
+      descSet.add(desc);
+    }
+  });
+
+  it("builds valid Schema.org JSON-LD graphs for Home, Categories, Tools, and Utility Pages", () => {
+    const homeLd = buildHomeJsonLd(TOOL_COUNT);
+    expect(homeLd["@graph"]).toHaveLength(3);
+
+    const devCat = getCategory("developer");
+    const devLd = buildCategoryJsonLd(devCat, toolsInCategory("developer"));
+    expect(devLd["@graph"]).toHaveLength(2);
+
+    const jsonTool = allTools().find((t) => t.id === "json-studio")!;
+    const toolLd = buildToolJsonLd(jsonTool, getCategory(jsonTool.category));
+    expect(toolLd["@graph"][0]).toMatchObject({
+      "@type": "WebApplication",
+      applicationCategory: "DeveloperApplication",
+      isAccessibleForFree: true,
+    });
+
+    const contactLd = buildUtilityPageJsonLd({
+      pageType: "ContactPage",
+      name: "Contact",
+      description: "Contact UniKit",
+      path: "/contact/",
+      breadcrumbName: "Contact",
+    });
+    expect(contactLd["@graph"][0]).toHaveProperty("@type", "ContactPage");
   });
 
   it("generates sitemap entries for all indexable routes and excludes noindex pages", () => {

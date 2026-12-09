@@ -53,7 +53,7 @@ export default function GradientGeneratorEngine() {
             <option value="conic">Conic Gradient</option>
           </Select>
           <Button size="sm" variant="secondary" onClick={randomize}>
-            <Shuffle className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+            <Shuffle className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             Random
           </Button>
         </div>
@@ -67,7 +67,7 @@ export default function GradientGeneratorEngine() {
             <div className="flex items-center justify-between">
               <span className="text-[12.5px] font-bold">Color Stops</span>
               <Button size="sm" variant="secondary" onClick={() => setStops([...stops, { color: "#5CE1A3", pos: 100 }])}>
-                <Plus className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+                <Plus className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 Add Stop
               </Button>
             </div>
@@ -99,7 +99,7 @@ export default function GradientGeneratorEngine() {
                 />
                 {stops.length > 2 ? (
                   <Button size="icon" variant="ghost" aria-label="Remove stop" onClick={() => setStops(stops.filter((_, i) => i !== idx))}>
-                    <Trash2 className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+                    <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                   </Button>
                 ) : null}
               </div>

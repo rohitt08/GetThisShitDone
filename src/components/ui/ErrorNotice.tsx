@@ -25,22 +25,22 @@ export function ErrorNotice({
   return (
     <div
       role="alert"
-      className={`card-flat flex items-start gap-3 p-4 shadow-[4px_4px_0_var(--danger)] ${className}`.trim()}
+      className={`flex items-start gap-3 rounded-[var(--r)] border border-[var(--danger)] bg-[var(--danger-soft)] p-4 ${className}`.trim()}
     >
       <span
         aria-hidden="true"
-        className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--danger-soft)] text-[var(--danger)]"
+        className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--r)] border border-[var(--danger)] bg-[var(--paper)] text-[var(--danger)]"
       >
-        <AlertTriangle className="h-4 w-4" strokeWidth={2.5} />
+        <AlertTriangle className="h-4 w-4" strokeWidth={1.75} />
       </span>
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="text-[12px] font-extrabold uppercase tracking-[0.04em] text-[var(--danger)]">
+          <p className="font-display text-[12.5px] font-bold uppercase tracking-[0.04em] text-[var(--danger)]">
             {title}
           </p>
           {line !== undefined ? (
-            <span className="rounded-[3px] border border-[var(--edge)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--ink-2)]">
+            <span className="rounded-[4px] border border-[var(--edge-strong)] bg-[var(--paper)] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[var(--ink-2)]">
               Line {line}
               {column !== undefined ? `, Col ${column}` : ""}
             </span>
@@ -50,7 +50,7 @@ export function ErrorNotice({
           {reason}
         </p>
         {action ? (
-          <p className="mt-1 break-words [overflow-wrap:anywhere] text-[12.5px] text-[var(--ink-3)]">
+          <p className="mt-1 break-words [overflow-wrap:anywhere] text-[12.5px] text-[var(--ink-2)]">
             {action}
           </p>
         ) : null}
@@ -61,7 +61,7 @@ export function ErrorNotice({
               size="sm"
               variant="secondary"
               onClick={onRetry}
-              leftIcon={<RotateCcw className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />}
+              leftIcon={<RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />}
             >
               Try again
             </Button>
@@ -74,9 +74,9 @@ export function ErrorNotice({
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss error"
-          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--r-sm)] text-[var(--ink-3)] transition-colors hover:bg-[var(--hover)] hover:text-[var(--ink)]"
+          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--r)] text-[var(--ink-2)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--ink)]"
         >
-          <X className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
+          <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
         </button>
       ) : null}
     </div>

@@ -133,7 +133,7 @@ export default function PdfEditorEngine() {
             Save PDF
           </Button>
           {savedUrl ? (
-            <a href={savedUrl} download={`edited-${fileName || "doc.pdf"}`} className="press inline-flex h-8 items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--cat)] px-3 text-[12.5px] font-bold text-[var(--on-cat)] no-underline">
+            <a href={savedUrl} download={`edited-${fileName || "doc.pdf"}`} className="inline-flex h-8 items-center gap-1.5 rounded-[var(--r)] border border-[var(--accent)] bg-[var(--accent)] px-3 text-[12.5px] font-semibold text-[var(--accent-fg)] no-underline hover:bg-[var(--accent-hover)]">
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               Download
             </a>
@@ -147,7 +147,7 @@ export default function PdfEditorEngine() {
       ) : (
         <WorkbenchPane title={`Click anywhere on Page ${activePage} to place ${mode}`}>
           <div className="flex justify-center overflow-auto bg-[var(--surface-2)] p-4">
-            <button type="button" onClick={handlePlaceClick} aria-label="Click PDF page to place overlay" className="relative inline-block cursor-crosshair border-0 bg-transparent p-0 text-left shadow-[var(--sh-sm)]">
+            <button type="button" onClick={handlePlaceClick} aria-label="Click PDF page to place overlay" className="relative inline-block cursor-crosshair border-0 bg-transparent p-0 text-left">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={previewUrl} alt={`PDF Page ${activePage}`} className="max-h-[680px] border border-[var(--edge)] bg-white" />
               {pageOverlays.map((ov, i) => (

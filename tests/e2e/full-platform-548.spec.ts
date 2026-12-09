@@ -32,7 +32,8 @@ test.describe("Full 548-Tool UniKit Platform Parity & Smooth UX", () => {
     // 1. Home page should display UniKit branding + all 12 categories + popular strip + Career card (0 ads)
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page).toHaveTitle(/UniKit/);
-    await expect(page.getByText("548 TOOLS · ZERO UPLOADS")).toBeVisible();
+    await expect(page.getByText(/Runs in your browser · 548 tools/i)).toBeVisible();
+    await expect(page.getByText("Zero uploads", { exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: /Career & Resume Toolkit/i })).toBeVisible();
 
     // 2. Career Toolkit interactive workflow

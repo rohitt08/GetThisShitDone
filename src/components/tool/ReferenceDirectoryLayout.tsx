@@ -111,12 +111,12 @@ export function ReferenceDirectoryLayout<T>({
   return (
     <ToolPage wide={wide} className={className}>
       {/* Sticky Filter & Lookup Card */}
-      <section aria-label="Directory filters" className="card flex flex-col gap-3 p-4">
+      <section aria-label="Directory filters" className="studio-panel flex flex-col gap-3 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="field flex h-10 min-w-[220px] flex-1 items-center gap-2 px-3">
             <Search
               className="h-4 w-4 shrink-0 text-[var(--ink-3)]"
-              strokeWidth={2.25}
+              strokeWidth={1.75}
               aria-hidden="true"
             />
             <input
@@ -136,9 +136,9 @@ export function ReferenceDirectoryLayout<T>({
                   onSearchChange("");
                   inputRef.current?.focus();
                 }}
-                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[var(--r-sm)] text-[var(--ink-3)] hover:bg-[var(--hover)] hover:text-[var(--ink)]"
+                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[var(--r)] text-[var(--ink-3)] hover:bg-[var(--surface-2)] hover:text-[var(--ink)]"
               >
-                <X className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
+                <X className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               </button>
             ) : enableSearchHotkey ? (
               <Kbd combo="/" />
@@ -146,7 +146,7 @@ export function ReferenceDirectoryLayout<T>({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-[4px] border border-[var(--edge)] bg-[var(--surface-2)] px-2 py-1 font-mono text-[11px] font-semibold tabular-nums text-[var(--ink-2)]">
+            <span className="rounded-[var(--r-xs)] border border-[var(--edge-strong)] bg-[var(--paper)] px-2 py-1 font-mono text-[11px] font-medium tabular-nums text-[var(--ink-2)]">
               {countText}
             </span>
             <ToolActionBar
@@ -185,8 +185,8 @@ export function ReferenceDirectoryLayout<T>({
       {/* Directory Content */}
       <div aria-live="polite">
         {rows.length === 0 ? (
-          <div className="card-flat stripes p-8 text-center">
-            <p className="text-[16px] font-bold text-[var(--ink)]">
+          <div className="studio-card p-8 text-center">
+            <p className="font-display text-[16px] font-bold text-[var(--ink)]">
               {emptyTitle ??
                 (searchQuery.trim()
                   ? `No entries match “${searchQuery.trim()}”`
@@ -202,7 +202,7 @@ export function ReferenceDirectoryLayout<T>({
         ) : renderItems ? (
           renderItems(rows)
         ) : columns ? (
-          <div className="card overflow-x-auto">
+          <div className="studio-panel overflow-x-auto">
             <table className="w-full border-collapse text-start text-[13px]">
               <thead>
                 <tr className="border-b border-[var(--edge)] bg-[var(--surface-2)]">

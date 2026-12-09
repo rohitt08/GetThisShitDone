@@ -7,11 +7,10 @@ export const siteConfig = {
     "Tools for files, images, documents, data and code. Nothing leaves your device.",
   copyright: "© 2026 UniKit · All Rights Reserved",
   baseUrl: "https://unikit.site",
-  coffeeUrl: "https://buymeacoffee.com/unikit",
   contactEmail: "rohitttworkinfo@gmail.com",
   issuesUrl: "https://github.com/rohitt08/website-reverse-engineer-skill/issues",
   verification: {
-    google: "dPE5qJ_OK3sBN3DXkdt1XBfmySHr-boOaxjioh2xATc",
+    google: "_ngi0HtzhodHMSgzesG2aOErWwS2cLXpm5LHp6eQ4XY",
     bing: (process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION ?? "") as string,
   },
   routes: {
@@ -28,8 +27,8 @@ export const siteConfig = {
     storageKey: "everything-theme",
     eventName: "everything-theme",
     metaColors: {
-      light: "#f4f0e8",
-      dark: "#101010",
+      light: "#F5F2EB",
+      dark: "#171412",
     },
   },
 } as const;

@@ -97,27 +97,27 @@ export function Toaster() {
     <div
       aria-live="polite"
       aria-atomic="false"
-      className="pointer-events-none fixed bottom-10 left-1/2 z-[200] flex -translate-x-1/2 flex-col items-center gap-2 max-md:bottom-20"
+      className="pointer-events-none fixed bottom-6 left-1/2 z-[200] flex -translate-x-1/2 flex-col items-center gap-2"
     >
       {items.map((item) => (
         <div
           key={item.id}
           role="status"
-          className="anim-pop pointer-events-auto flex items-center gap-2 rounded-[var(--r)] border border-[var(--edge)] bg-[var(--ink)] px-3.5 py-2 text-[13px] font-semibold text-[var(--paper)] shadow-[4px_4px_0_var(--cat)]"
+          className="pointer-events-auto flex items-center gap-2 rounded-[var(--r)] border border-[var(--accent)] bg-[var(--ink)] px-3.5 py-2 text-[13px] font-medium text-[var(--paper)]"
         >
           {item.tone === "success" ? (
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--mint)]" strokeWidth={2.5} aria-hidden="true" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--success)]" strokeWidth={1.75} aria-hidden="true" />
           ) : (
-            <Info className="h-4 w-4 shrink-0 text-[var(--cat)]" strokeWidth={2.5} aria-hidden="true" />
+            <Info className="h-4 w-4 shrink-0 text-[var(--accent)]" strokeWidth={1.75} aria-hidden="true" />
           )}
           <span>{item.message}</span>
           <button
             type="button"
             aria-label="Dismiss notification"
             onClick={() => dismissToast(item.id)}
-            className="ms-1 inline-flex h-5 w-5 items-center justify-center rounded-[var(--r-sm)] opacity-70 transition-opacity hover:opacity-100"
+            className="ms-1 inline-flex h-5 w-5 items-center justify-center rounded-[var(--r)] opacity-75 transition-opacity hover:opacity-100"
           >
-            <X className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
+            <X className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
       ))}

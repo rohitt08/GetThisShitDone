@@ -219,7 +219,7 @@ export const UTILITIES_TOOLS: readonly ToolMetadata[] = [
   {
     id: "loan-calculator",
     name: "Loan Calculator",
-    description: "Monthly payment, total interest and amortization",
+    description: "Monthly loan payment, total interest and amortization schedule",
     category: "utilities",
     icon: Banknote,
     keywords: ["loan","mortgage","payment","amortization","interest","schedule"],
@@ -498,7 +498,7 @@ export const UTILITIES_TOOLS: readonly ToolMetadata[] = [
   {
     id: "mortgage-calculator",
     name: "Mortgage Calculator",
-    description: "Monthly payment, total interest and amortization",
+    description: "Monthly home mortgage payment, interest breakdown and payoff schedule",
     category: "utilities",
     alsoIn: ["business"],
     icon: Landmark,

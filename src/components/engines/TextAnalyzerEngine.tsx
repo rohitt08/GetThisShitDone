@@ -52,7 +52,7 @@ export default function TextAnalyzerEngine({ initialText }: ToolEngineProps) {
         <InspectorSection title="Top Word Frequencies">
           <div className="flex flex-wrap gap-2">
             {stats.topWords.map((w) => (
-              <span key={w.word} className="rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--surface-2)] px-2.5 py-1 text-[12px] font-semibold">
+              <span key={w.word} className="rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface-2)] px-2.5 py-1 text-[12px] font-semibold">
                 {w.word} <span className="font-mono text-[var(--ink-3)]">({w.count})</span>
               </span>
             ))}

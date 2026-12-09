@@ -146,7 +146,7 @@ export default function TotpGeneratorEngine() {
         qrSvg ? (
           <div className="card mt-4 flex flex-col items-center gap-2 p-4">
             <p className="label">Scan QR Code in Authenticator</p>
-            <div className="rounded-[var(--r-sm)] border border-[var(--edge)] bg-white p-2">
+            <div className="rounded-[var(--r)] border border-[var(--edge)] bg-white p-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={`data:image/svg+xml;utf8,${encodeURIComponent(qrSvg)}`}

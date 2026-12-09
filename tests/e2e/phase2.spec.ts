@@ -52,6 +52,25 @@ test.describe("Phase 2 Developer Hub, Registry, Routing & Persistence", () => {
     await mainFavLink.click();
     await expect(page).toHaveURL(/\/tools\/regex-tester\/$/);
     await expect(page.locator("h1")).toHaveText("Regex Tester");
+    await expect.poll(async () => {
+      return page.evaluate(
+        () =>
+          new Promise<boolean>((resolve) => {
+            const req = indexedDB.open("everything-local", 3);
+            req.onerror = () => resolve(false);
+            req.onsuccess = () => {
+              try {
+                const tx = req.result.transaction("recents", "readonly");
+                const getReq = tx.objectStore("recents").get("regex-tester");
+                getReq.onsuccess = () => resolve(Boolean(getReq.result));
+                getReq.onerror = () => resolve(false);
+              } catch {
+                resolve(false);
+              }
+            };
+          })
+      );
+    }).toBe(true);
 
     await page.goto("/recent/");
     await expect(page.locator("#main-content").getByRole("link", { name: "Regex Tester" })).toBeVisible();

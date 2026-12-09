@@ -116,11 +116,11 @@ export function Dropzone({
         <>
           <span
             aria-hidden="true"
-            className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-[var(--r)] border border-[var(--edge)] bg-[var(--cat-tint)] text-[var(--ink)]"
+            className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-[var(--r)] border border-[var(--edge-strong)] bg-[var(--paper)] text-[var(--accent-ink)]"
           >
-            <Upload className="h-5 w-5" strokeWidth={2.25} />
+            <Upload className="h-5 w-5" strokeWidth={1.75} />
           </span>
-          <p className="text-[15px] font-bold tracking-[-0.01em] text-[var(--ink)]">
+          <p className="font-display text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
             {title}
           </p>
           <p className="mt-1 max-w-md text-[13px] text-[var(--ink-3)]">{subtitle}</p>
@@ -129,7 +129,7 @@ export function Dropzone({
               {badges.map((badge) => (
                 <span
                   key={badge}
-                  className="rounded-[4px] border border-[var(--edge)] bg-[var(--surface)] px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[var(--ink-2)]"
+                  className="rounded-[4px] border border-[var(--edge-strong)] bg-[var(--paper)] px-2 py-0.5 font-mono text-[10.5px] font-medium text-[var(--ink-2)]"
                 >
                   {badge}
                 </span>

@@ -102,7 +102,7 @@ export default function UrlToolsEngine({ preset, initialText }: ToolEngineProps)
                     aria-label="Remove row"
                     onClick={() => setQueryRows(queryRows.filter((_, i) => i !== idx))}
                   >
-                    <Trash2 className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+                    <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                   </Button>
                 </div>
               ))}
@@ -111,7 +111,7 @@ export default function UrlToolsEngine({ preset, initialText }: ToolEngineProps)
                 variant="secondary"
                 onClick={() => setQueryRows([...queryRows, { key: "", value: "" }])}
               >
-                <Plus className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+                <Plus className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 Add parameter
               </Button>
             </div>
@@ -193,7 +193,7 @@ export default function UrlToolsEngine({ preset, initialText }: ToolEngineProps)
                     <span className="font-bold text-[var(--ink)]">
                       {p.key}
                       {p.tracking ? (
-                        <span className="ml-2 rounded bg-[var(--yellow)] px-1.5 py-0.5 font-sans text-[10px] font-bold">
+                        <span className="ml-2 rounded-[var(--r-xs)] bg-[var(--accent)] px-1.5 py-0.5 font-sans text-[10px] font-semibold text-[var(--accent-fg)]">
                           tracker
                         </span>
                       ) : null}
