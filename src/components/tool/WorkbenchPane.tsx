@@ -42,7 +42,7 @@ export function WorkbenchPane({
             {title}
           </h2>
           {badge ? (
-            <span className="rounded-[3px] border border-[var(--edge)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums text-[var(--ink-2)]">
+            <span className="rounded-[4px] border border-[var(--edge)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums text-[var(--ink-2)]">
               {badge}
             </span>
           ) : null}
@@ -117,7 +117,7 @@ export function WorkbenchConsole({
               className="flex items-start gap-2.5 px-3.5 py-2 font-mono text-[12px]"
             >
               <span
-                className={`mt-0.5 shrink-0 rounded-[3px] border border-[var(--edge)] px-1.5 py-0.5 text-[10px] font-bold uppercase ${LOG_LEVEL_CLASS[entry.level]}`}
+                className={`mt-0.5 shrink-0 rounded-[4px] border border-[var(--edge)] px-1.5 py-0.5 text-[10px] font-bold uppercase ${LOG_LEVEL_CLASS[entry.level]}`}
               >
                 {entry.level}
               </span>

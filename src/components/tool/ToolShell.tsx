@@ -90,7 +90,7 @@ export function ToolShell({ tool, children, className = "" }: ToolShellProps) {
             aria-label={`Back to ${category.title}`}
             className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--r-sm)] text-[var(--ink-2)] no-underline hover:bg-[var(--hover)] hover:text-[var(--ink)] md:hidden"
           >
-            <ArrowLeft className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
+            <ArrowLeft className="h-4 w-4 rtl:rotate-180" strokeWidth={2.5} aria-hidden="true" />
           </Link>
 
           <ToolIcon
@@ -169,7 +169,7 @@ export function ToolShell({ tool, children, className = "" }: ToolShellProps) {
                   onClick={() => setRelatedOpen(false)}
                   className="block text-[12px] font-bold text-[var(--ink-2)] no-underline hover:text-[var(--ink)]"
                 >
-                  All {category.name} tools →
+                  All {category.name} tools <span className="rtl:inline-block rtl:rotate-180">→</span>
                 </Link>
               </div>
             </div>
@@ -178,7 +178,7 @@ export function ToolShell({ tool, children, className = "" }: ToolShellProps) {
           <div
             ref={setActionsTarget}
             data-testid="tool-actions-slot"
-            className="ml-auto flex items-center gap-1.5 empty:hidden"
+            className="ms-auto flex items-center gap-1.5 empty:hidden"
           />
 
           <StatusPill className="max-md:hidden" />

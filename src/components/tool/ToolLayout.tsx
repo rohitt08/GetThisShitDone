@@ -38,7 +38,7 @@ export function RailButton({
         aria-pressed={active}
         disabled={disabled}
         onClick={onClick}
-        className={`inline-flex h-10 w-10 items-center justify-center rounded-[var(--r-sm)] border transition-all duration-[var(--dur-fast)] ease-[var(--ease)] disabled:cursor-not-allowed disabled:opacity-50 ${
+        className={`inline-flex h-10 w-10 items-center justify-center rounded-[var(--r-sm)] border transition-[color,background-color,border-color,box-shadow] duration-[var(--dur-fast)] ease-[var(--ease)] disabled:cursor-not-allowed disabled:opacity-50 ${
           active
             ? "border-[var(--edge-strong)] bg-[var(--cat)] text-[var(--on-cat)] shadow-[var(--sh-sm)]"
             : "border-transparent bg-transparent text-[var(--ink-2)] hover:border-[var(--edge)] hover:bg-[var(--hover)] hover:text-[var(--ink)]"
@@ -137,7 +137,7 @@ export function ToolLayout({
       {railItems && railItems.length > 0 ? (
         <nav
           aria-label="Tool modes"
-          className="hidden w-[56px] shrink-0 flex-col items-center gap-1.5 border-r border-[var(--edge)] bg-[var(--surface)] py-3 md:flex"
+          className="hidden w-[56px] shrink-0 flex-col items-center gap-1.5 border-e border-[var(--edge)] bg-[var(--surface)] py-3 md:flex"
         >
           {railItems.map((item) => (
             <RailButton
@@ -194,7 +194,7 @@ export function ToolLayout({
       {isDesktop && (inspector || inspectorFooter) ? (
         <aside
           aria-label={inspectorTitle}
-          className="flex w-[288px] shrink-0 flex-col border-l border-[var(--edge)] bg-[var(--surface)] lg:w-[304px]"
+          className="flex w-[288px] shrink-0 flex-col border-s border-[var(--edge)] bg-[var(--surface)] lg:w-[304px]"
         >
           <div className="flex items-center justify-between border-b border-[var(--edge)] px-4 py-3">
             <h2 className="text-[13.5px] font-bold tracking-[-0.01em] text-[var(--ink)]">

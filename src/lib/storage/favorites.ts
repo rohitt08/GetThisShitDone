@@ -5,6 +5,7 @@ import { type FavoriteRecord, idbClear, idbDelete, idbGetAll, idbPut } from "./i
 
 let cachedFavorites: readonly FavoriteRecord[] = [];
 let hydrated = false;
+let loadFavoritesInflight: Promise<readonly FavoriteRecord[]> | null = null;
 const listeners = new Set<() => void>();
 
 function notify() {
@@ -12,12 +13,21 @@ function notify() {
 }
 
 export async function loadFavorites(): Promise<readonly FavoriteRecord[]> {
-  const items = await idbGetAll<FavoriteRecord>("favorites");
-  items.sort((a, b) => b.addedAt - a.addedAt);
-  hydrated = true;
-  cachedFavorites = items;
-  notify();
-  return cachedFavorites;
+  if (loadFavoritesInflight) return loadFavoritesInflight;
+  loadFavoritesInflight = (async () => {
+    const items = await idbGetAll<FavoriteRecord>("favorites");
+    items.sort((a, b) => b.addedAt - a.addedAt);
+    hydrated = true;
+    if (items.length === 0 && cachedFavorites.length === 0) {
+      return cachedFavorites;
+    }
+    cachedFavorites = items;
+    notify();
+    return cachedFavorites;
+  })().finally(() => {
+    loadFavoritesInflight = null;
+  });
+  return loadFavoritesInflight;
 }
 
 export async function toggleFavorite(toolId: string): Promise<boolean> {
@@ -44,6 +54,7 @@ export async function clearFavorites(): Promise<void> {
 export function resetFavoritesMemoryCache(): void {
   cachedFavorites = [];
   hydrated = false;
+  loadFavoritesInflight = null;
   notify();
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, RotateCcw, Sparkles, X } from "lucide-react";
+import { ArrowLeftRight, FileText, RotateCcw, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { CopyButton } from "@/components/ui/CopyButton";
@@ -87,7 +87,7 @@ export function ToolActionBar({
           variant="secondary"
           disabled={!hydrated}
           onClick={onSample}
-          leftIcon={<Sparkles className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />}
+          leftIcon={<FileText className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />}
         >
           {sampleLabel}
         </Button>
@@ -158,7 +158,7 @@ export function ToolActionBar({
 
       {extra}
       {statusText ? (
-        <span className="ml-auto font-mono text-[11.5px] font-medium text-[var(--ink-3)]">
+        <span className="ms-auto font-mono text-[11.5px] font-medium text-[var(--ink-3)]">
           {statusText}
         </span>
       ) : null}

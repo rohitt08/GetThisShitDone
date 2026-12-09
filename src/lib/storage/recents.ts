@@ -39,6 +39,9 @@ export async function loadRecentTools(): Promise<readonly RecentToolRecord[]> {
     const items = await idbGetAll<RecentToolRecord>("recents");
     items.sort((a, b) => b.usedAt - a.usedAt);
     hydratedTools = true;
+    if (items.length === 0 && cachedRecentTools.length === 0) {
+      return cachedRecentTools;
+    }
     cachedRecentTools = items.slice(0, MAX_RECENT_TOOLS);
     notifyTools();
     return cachedRecentTools;
@@ -79,6 +82,9 @@ export async function loadRecentFiles(): Promise<readonly RecentFileRecord[]> {
     const items = await idbGetAll<RecentFileRecord>("files");
     items.sort((a, b) => b.openedAt - a.openedAt);
     hydratedFiles = true;
+    if (items.length === 0 && cachedRecentFiles.length === 0) {
+      return cachedRecentFiles;
+    }
     cachedRecentFiles = items.slice(0, MAX_RECENT_FILES);
     notifyFiles();
     return cachedRecentFiles;

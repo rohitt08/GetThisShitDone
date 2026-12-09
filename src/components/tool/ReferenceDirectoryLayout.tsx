@@ -146,7 +146,7 @@ export function ReferenceDirectoryLayout<T>({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-[3px] border border-[var(--edge)] bg-[var(--surface-2)] px-2 py-1 font-mono text-[11px] font-semibold tabular-nums text-[var(--ink-2)]">
+            <span className="rounded-[4px] border border-[var(--edge)] bg-[var(--surface-2)] px-2 py-1 font-mono text-[11px] font-semibold tabular-nums text-[var(--ink-2)]">
               {countText}
             </span>
             <ToolActionBar
@@ -203,7 +203,7 @@ export function ReferenceDirectoryLayout<T>({
           renderItems(rows)
         ) : columns ? (
           <div className="card overflow-x-auto">
-            <table className="w-full border-collapse text-left text-[13px]">
+            <table className="w-full border-collapse text-start text-[13px]">
               <thead>
                 <tr className="border-b border-[var(--edge)] bg-[var(--surface-2)]">
                   {columns.map((col) => (
@@ -211,7 +211,7 @@ export function ReferenceDirectoryLayout<T>({
                       key={col.key}
                       scope="col"
                       className={`px-3.5 py-2.5 text-[11.5px] font-bold uppercase tracking-[0.03em] text-[var(--ink-3)] ${
-                        col.align === "right" ? "text-right" : "text-left"
+                        col.align === "right" ? "text-end" : "text-start"
                       } ${col.className ?? ""}`.trim()}
                     >
                       {col.header}
@@ -220,7 +220,7 @@ export function ReferenceDirectoryLayout<T>({
                   {getCopyValue ? (
                     <th
                       scope="col"
-                      className="w-14 px-3 py-2.5 text-right text-[11.5px] font-bold uppercase tracking-[0.03em] text-[var(--ink-3)]"
+                      className="w-14 px-3 py-2.5 text-end text-[11.5px] font-bold uppercase tracking-[0.03em] text-[var(--ink-3)]"
                     >
                       Copy
                     </th>
@@ -237,14 +237,14 @@ export function ReferenceDirectoryLayout<T>({
                       <td
                         key={col.key}
                         className={`px-3.5 py-2.5 align-top ${
-                          col.align === "right" ? "text-right" : "text-left"
+                          col.align === "right" ? "text-end" : "text-start"
                         } ${col.className ?? ""}`.trim()}
                       >
                         {col.render(row)}
                       </td>
                     ))}
                     {getCopyValue ? (
-                      <td className="px-3 py-2 text-right align-top">
+                      <td className="px-3 py-2 text-end align-top">
                         <CopyButton value={getCopyValue(row)} iconOnly />
                       </td>
                     ) : null}

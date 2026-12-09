@@ -157,7 +157,7 @@ export function GeneratorBuilderLayout({
               {outputTitle}
             </h2>
             {outputBadge ? (
-              <span className="rounded-[3px] border border-[var(--edge)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums text-[var(--ink-2)]">
+              <span className="rounded-[4px] border border-[var(--edge)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums text-[var(--ink-2)]">
                 {outputBadge}
               </span>
             ) : null}

@@ -116,7 +116,7 @@ export function WorkbenchStudioLayout<T extends string = string>({
 
         <div className="flex flex-wrap items-center gap-2">
           {draftSavedLabel ? (
-            <span className="rounded-[3px] border border-[var(--edge)] bg-[var(--surface-2)] px-2 py-0.5 text-[11px] font-semibold text-[var(--ink-3)]">
+            <span className="rounded-[4px] border border-[var(--edge)] bg-[var(--surface-2)] px-2 py-0.5 text-[11px] font-semibold text-[var(--ink-3)]">
               {draftSavedLabel}
             </span>
           ) : null}

@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Briefcase, Calculator, CheckCircle2, FileCheck2, Sparkles } from "lucide-react";
+import { Briefcase, Calculator, CheckCircle2, FileCheck2, FileText } from "lucide-react";
 import { DesktopBreadcrumbBar } from "@/components/shell/AppShell";
 import { CopyButton, Input, InspectorMetricGrid, SegmentedControl, Textarea, ToolActionBar, WorkbenchPane } from "@/components/tool";
 import { Button } from "@/components/ui/Button";
@@ -18,11 +18,15 @@ const ACTION_VERBS = new Set(["led", "built", "designed", "launched", "reduced",
 const STOP_WORDS = new Set([
   "the", "and", "for", "with", "that", "this", "from", "are", "you", "your", "will", "have", "our", "who",
   "seeking", "experienced", "lead", "core", "work", "into", "over", "able", "must", "well", "high",
+  "to", "in", "on", "at", "by", "of", "as", "or", "an", "is", "we", "be", "so", "it", "up", "no", "if",
 ]);
 
 function extractTerms(text: string): string[] {
-  const words = text.toLowerCase().match(/[a-z][a-z0-9+#.-]{2,}/g) ?? [];
-  return Array.from(new Set(words.filter((w) => !STOP_WORDS.has(w))));
+  const words = text.toLowerCase().match(/[a-z][a-z0-9+#./-]{1,}/g) ?? [];
+  const cleaned = words
+    .map((w) => w.replace(/^[^a-z0-9]+|[^a-z0-9+#]+$/g, ""))
+    .filter((w) => w.length >= 2 && !STOP_WORDS.has(w));
+  return Array.from(new Set(cleaned));
 }
 
 type CareerTab = "ats" | "comp" | "bio";
@@ -89,15 +93,15 @@ export function CareerToolkit() {
       <div className="mx-auto max-w-[1160px] space-y-6 px-4 py-6 pb-12 sm:px-6">
 
       <header className="space-y-2">
-        <div className="inline-flex items-center gap-2 rounded-full border border-[var(--edge)] bg-[var(--surface-2)] px-3 py-1 text-[11.5px] font-bold">
-          <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
-          100% Private Local Career Workspace
-        </div>
+        <p className="inline-flex items-center gap-1.5 font-mono text-[11.5px] font-semibold text-[var(--ink-3)]">
+          <Briefcase className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+          <span>Private local career workspace · zero uploads</span>
+        </p>
         <h1 className="font-display text-[32px] font-extrabold leading-[1.08] tracking-[-0.03em] text-[var(--ink)]">
           Career & Resume Toolkit
         </h1>
         <p className="max-w-2xl text-[14.5px] leading-relaxed text-[var(--ink-2)]">
-          Match your resume privately against job descriptions, compare job offers accurately, and format executive headlines — completely offline in your browser.
+          Match your resume against job descriptions, compare job offers, and format career headlines directly in your browser.
         </p>
       </header>
 
@@ -114,7 +118,7 @@ export function CareerToolkit() {
         />
         {tab === "ats" ? (
           <Button size="sm" variant="secondary" onClick={() => { setResume(SAMPLE_RESUME); setJobDesc(SAMPLE_JD); }}>
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            <FileText className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
             Load Sample Resume & JD
           </Button>
         ) : null}
@@ -142,23 +146,41 @@ export function CareerToolkit() {
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <WorkbenchPane title={`Matched Keywords (${atsStats.matched.length})`}>
-              <div className="flex flex-wrap gap-2 p-4">
-                {atsStats.matched.map((term) => (
-                  <span key={term} className="inline-flex items-center gap-1 rounded-[var(--r-xs)] border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 font-mono text-[12px] font-semibold text-emerald-700 dark:text-emerald-300">
-                    <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                    {term}
-                  </span>
-                ))}
-              </div>
+              {atsStats.matched.length === 0 ? (
+                <p className="p-4 text-[13px] text-[var(--ink-3)]">
+                  No matching terms found between your resume and job description yet.
+                </p>
+              ) : (
+                <div className="flex flex-wrap gap-2 p-4">
+                  {atsStats.matched.map((term) => (
+                    <span
+                      key={term}
+                      className="inline-flex items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--success)] bg-[var(--success-soft)] px-2.5 py-1 font-mono text-[12px] font-semibold text-[var(--ink)]"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[var(--success)]" strokeWidth={2.25} aria-hidden="true" />
+                      {term}
+                    </span>
+                  ))}
+                </div>
+              )}
             </WorkbenchPane>
             <WorkbenchPane title={`Gaps / Missing Signals (${atsStats.missing.length})`}>
-              <div className="flex flex-wrap gap-2 p-4">
-                {atsStats.missing.slice(0, 30).map((term) => (
-                  <span key={term} className="inline-flex items-center rounded-[var(--r-xs)] border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 font-mono text-[12px] font-semibold text-amber-800 dark:text-amber-300">
-                    {term}
-                  </span>
-                ))}
-              </div>
+              {atsStats.missing.length === 0 ? (
+                <p className="p-4 text-[13px] text-[var(--ink-3)]">
+                  All extracted terms from the job description are already covered.
+                </p>
+              ) : (
+                <div className="flex flex-wrap gap-2 p-4">
+                  {atsStats.missing.slice(0, 30).map((term) => (
+                    <span
+                      key={term}
+                      className="inline-flex items-center rounded-[var(--r-sm)] border border-[var(--warning)] bg-[var(--warning-soft)] px-2.5 py-1 font-mono text-[12px] font-semibold text-[var(--ink)]"
+                    >
+                      {term}
+                    </span>
+                  ))}
+                </div>
+              )}
             </WorkbenchPane>
           </div>
         </div>
@@ -196,7 +218,7 @@ export function CareerToolkit() {
             ]}
           />
           <p className="flex items-center gap-2 text-[12px] text-[var(--ink-3)]">
-            <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
+            <Calculator className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
             Target bonus contributes ${Math.round(compStats.bonusAmt).toLocaleString()}/yr before tax.
           </p>
         </div>
@@ -226,7 +248,7 @@ export function CareerToolkit() {
             </WorkbenchPane>
           </div>
           <p className="flex items-center gap-2 text-[12px] text-[var(--ink-3)]">
-            <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <FileCheck2 className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
             Headline stays well inside LinkedIn&apos;s 220-character mobile truncation limit.
           </p>
         </div>

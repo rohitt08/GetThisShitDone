@@ -212,11 +212,11 @@ export default function CsvStudioEngine({ preset, initialFiles, initialText }: T
                 <span className="w-28 truncate font-mono text-[var(--ink-2)]">{pt.label}</span>
                 <div className="flex-1 rounded-[4px] bg-[var(--surface-2)] p-0.5">
                   <div
-                    className="h-5 rounded-[3px] bg-[var(--cat)] transition-all"
+                    className="h-5 rounded-[4px] bg-[var(--cat)] transition-colors"
                     style={{ width: `${Math.max(2, (Math.abs(pt.value) / maxChartVal) * 100)}%` }}
                   />
                 </div>
-                <span className="w-20 text-right font-mono font-bold tabular-nums">{pt.value}</span>
+                <span className="w-20 text-end font-mono font-bold tabular-nums">{pt.value}</span>
               </div>
             ))}
           </div>

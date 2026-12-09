@@ -30,7 +30,7 @@ function FeatureArtPreview({ tool }: { tool: ToolMetadata }) {
         </div>
         <div className="flex flex-wrap items-center gap-1.5 text-[var(--ink-2)]">
           <span>slug:</span>
-          <span className="rounded-[3px] bg-[var(--cat)] px-1.5 py-0.5 font-semibold text-[var(--on-cat)]">
+          <span className="rounded-[4px] bg-[var(--cat)] px-1.5 py-0.5 font-semibold text-[var(--on-cat)]">
             regex-tester
           </span>
           <span className="text-[var(--syn-comment)]">· 1 match</span>
@@ -41,7 +41,7 @@ function FeatureArtPreview({ tool }: { tool: ToolMetadata }) {
 
   if (tool.id === "diff-checker" || v === "diff") {
     return (
-      <div className="flex w-full max-w-[250px] flex-col overflow-hidden rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface)] font-mono text-[11px] shadow-[var(--sh-sm)]">
+      <div className="flex w-full max-w-[248px] flex-col overflow-hidden rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface)] font-mono text-[11px] shadow-[var(--sh-sm)]">
         <div className="flex items-center gap-2 bg-[var(--danger-soft)] px-2.5 py-1.5 text-[var(--danger)]">
           <span className="font-bold">−</span>
           <span>&quot;timeout&quot;: 1500</span>
@@ -71,12 +71,33 @@ function FeatureArtPreview({ tool }: { tool: ToolMetadata }) {
     );
   }
 
-  if (v === "photo" || v === "screenshot") {
+  if (v === "screenshot") {
+    return (
+      <div className="flex w-full max-w-[240px] flex-col overflow-hidden rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface)] shadow-[var(--sh-sm)]">
+        <div className="flex items-center justify-between border-b border-[var(--line-soft)] bg-[var(--surface-2)] px-2.5 py-1.5">
+          <div className="flex items-center gap-1">
+            <span className="h-2 w-2 rounded-full border border-[var(--edge)] bg-[var(--coral)]" />
+            <span className="h-2 w-2 rounded-full border border-[var(--edge)] bg-[var(--yellow)]" />
+            <span className="h-2 w-2 rounded-full border border-[var(--edge)] bg-[var(--mint)]" />
+          </div>
+          <span className="font-mono text-[10px] font-semibold tabular-nums text-[var(--ink-3)]">frame · 2×</span>
+        </div>
+        <div className="flex items-center justify-between bg-[var(--cat-soft)] px-3 py-3">
+          <span className="h-3 w-20 rounded-[4px] bg-[var(--cat)]" />
+          <span className="rounded-[4px] border border-[var(--edge)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[var(--ink)]">16:9</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (v === "photo") {
     return (
       <div className="flex w-full max-w-[240px] flex-col gap-2 rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface)] p-3 shadow-[var(--sh-sm)]">
-        <div className="flex h-14 items-center justify-between rounded-[var(--r-sm)] border border-[var(--edge)] bg-gradient-to-br from-[var(--blue)] via-[var(--pink)] to-[var(--yellow)] px-3">
-          <SlidersHorizontal className="h-4 w-4 text-[var(--on-cat)]" strokeWidth={2.5} aria-hidden="true" />
-          <span className="rounded bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[var(--ink)]">1920×1080</span>
+        <div className="flex h-14 items-center justify-between rounded-[var(--r-sm)] border border-dashed border-[var(--edge-strong)] bg-[var(--cat-soft)] px-3">
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] border border-[var(--edge)] bg-[var(--cat)] text-[var(--on-cat)]">
+            <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+          </span>
+          <span className="rounded-[4px] border border-[var(--edge)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[var(--ink)]">1920×1080</span>
         </div>
         <div className="flex gap-1.5">
           <span className="h-1.5 flex-1 rounded-full bg-[var(--cat)]" />
@@ -93,7 +114,7 @@ function FeatureArtPreview({ tool }: { tool: ToolMetadata }) {
         {isZip ? <FileArchive className="h-4 w-4 text-[var(--ink-2)]" strokeWidth={2.25} aria-hidden="true" /> : <FileText className="h-4 w-4 text-[var(--ink-2)]" strokeWidth={2.25} aria-hidden="true" />}
         <span className="text-[var(--ink-3)] line-through">4.2 MB</span>
         <span className="font-bold text-[var(--ink)]">→</span>
-        <span className="rounded-[3px] bg-[var(--cat)] px-1.5 py-0.5 font-bold text-[var(--on-cat)]">620 KB</span>
+        <span className="rounded-[4px] bg-[var(--cat)] px-1.5 py-0.5 font-bold text-[var(--on-cat)]">620 KB</span>
       </div>
     );
   }
@@ -116,7 +137,7 @@ function FeatureArtPreview({ tool }: { tool: ToolMetadata }) {
 
   if (v === "json" || v === "csv") {
     return (
-      <div className="w-full max-w-[250px] rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface)] p-2.5 font-mono text-[11px] leading-relaxed shadow-[var(--sh-sm)]">
+      <div className="w-full max-w-[248px] rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface)] p-2.5 font-mono text-[11px] leading-relaxed shadow-[var(--sh-sm)]">
         {v === "json" ? (
           <>
             <div><span className="text-[var(--syn-key)]">&quot;local&quot;</span>: <span className="text-[var(--syn-keyword)]">true</span>,</div>
@@ -148,7 +169,7 @@ function FeatureArtPreview({ tool }: { tool: ToolMetadata }) {
   if (v === "qr" || v === "password" || v === "redact") {
     return (
       <div className="flex items-center gap-2.5 rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface)] px-3.5 py-2.5 font-mono text-[11.5px] font-bold shadow-[var(--sh-sm)]">
-        {v === "qr" ? <QrCode className="h-5 w-5 text-[var(--ink)]" aria-hidden="true" /> : v === "password" ? <Lock className="h-4 w-4 text-[var(--ink)]" aria-hidden="true" /> : <ShieldCheck className="h-4 w-4 text-[var(--ink)]" aria-hidden="true" />}
+        {v === "qr" ? <QrCode className="h-4 w-4 text-[var(--ink)]" strokeWidth={2.25} aria-hidden="true" /> : v === "password" ? <Lock className="h-4 w-4 text-[var(--ink)]" strokeWidth={2.25} aria-hidden="true" /> : <ShieldCheck className="h-4 w-4 text-[var(--ink)]" strokeWidth={2.25} aria-hidden="true" />}
         <span>{v === "qr" ? "SCAN · SVG" : v === "password" ? "xk9#Pq!7Zm2" : "████ REDACTED"}</span>
       </div>
     );
@@ -156,12 +177,12 @@ function FeatureArtPreview({ tool }: { tool: ToolMetadata }) {
 
   if (v === "invoice" || v === "receipt" || v === "quote" || v === "calculator" || v === "finance" || v === "units") {
     return (
-      <div className="flex w-full max-w-[235px] items-center justify-between rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface)] px-3 py-2.5 font-mono text-[11.5px] shadow-[var(--sh-sm)]">
+      <div className="flex w-full max-w-[240px] items-center justify-between rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface)] px-3 py-2.5 font-mono text-[11.5px] shadow-[var(--sh-sm)]">
         <span className="inline-flex items-center gap-1.5 font-bold text-[var(--ink)]">
           <Calculator className="h-4 w-4 text-[var(--ink-3)]" strokeWidth={2.25} aria-hidden="true" />
           {v === "units" ? "10 km → mi" : "INV-2026"}
         </span>
-        <span className="rounded-[3px] bg-[var(--cat)] px-1.5 py-0.5 font-extrabold text-[var(--on-cat)]">
+        <span className="rounded-[4px] bg-[var(--cat)] px-1.5 py-0.5 font-extrabold tabular-nums text-[var(--on-cat)]">
           {v === "units" ? "6.214" : "$2,480.00"}
         </span>
       </div>
@@ -180,7 +201,7 @@ function FeatureArtPreview({ tool }: { tool: ToolMetadata }) {
 
   if (v === "markdown" || v === "counter" || v === "case" || v === "social") {
     return (
-      <div className="flex w-full max-w-[245px] flex-col gap-1.5 rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface)] p-3 font-mono text-[11px] shadow-[var(--sh-sm)]">
+      <div className="flex w-full max-w-[244px] flex-col gap-1.5 rounded-[var(--r)] border border-[var(--edge)] bg-[var(--surface)] p-3 font-mono text-[11px] shadow-[var(--sh-sm)]">
         <div className="font-bold text-[var(--ink)]">{v === "markdown" ? "# Heading" : v === "social" ? "1200 × 630 OG" : v === "case" ? "camel -> snake" : "Words · Chars"}</div>
         <div className="text-[var(--ink-3)]">{v === "markdown" ? "**Live** HTML & DOM" : v === "social" ? "Ready for social feeds" : "Zero server roundtrip"}</div>
       </div>
@@ -249,11 +270,11 @@ export function ToolCard({
     return (
       <div
         data-cat={tool.category}
-        className={`card press group relative flex min-w-0 flex-col overflow-hidden text-left ${className}`.trim()}
+        className={`card press group relative flex min-w-0 flex-col overflow-hidden text-start ${className}`.trim()}
       >
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-[var(--edge)] px-3 py-2 text-[11.5px] font-semibold text-[var(--ink-3)] lg:px-4">
           <span>{category.name}</span>
-          <div className="ml-auto flex items-center gap-1.5">
+          <div className="ms-auto flex items-center gap-1.5">
             <span>Featured</span>
             <FavoriteAction
               toolName={tool.name}
@@ -263,7 +284,7 @@ export function ToolCard({
           </div>
         </div>
 
-        <div className="stripes flex min-h-[150px] items-center justify-center overflow-hidden border-b border-[var(--edge)] bg-[var(--cat-soft)] p-3 lg:p-5">
+        <div className="stripes flex min-h-[152px] items-center justify-center overflow-hidden border-b border-[var(--edge)] bg-[var(--cat-soft)] p-3 lg:p-5">
           <div className="flex w-full min-w-0 items-center justify-center md:scale-[0.86] lg:scale-100">
             <FeatureArtPreview tool={tool} />
           </div>
@@ -284,10 +305,10 @@ export function ToolCard({
           <p className="line-clamp-2 text-[13px] leading-snug text-[var(--ink-2)] lg:text-[14px]">
             {tool.description}
           </p>
-          <span className="mt-auto ml-auto inline-flex items-center gap-1 pt-2 text-[13px] font-bold text-[var(--ink)]">
+          <span className="mt-auto ms-auto inline-flex items-center gap-1 pt-2 text-[13px] font-bold text-[var(--ink)]">
             <span>Open</span>
             <ArrowRight
-              className="h-3.5 w-3.5 transition-transform duration-[var(--dur-fast)] ease-[var(--ease)] group-hover:translate-x-0.5"
+              className="h-3.5 w-3.5 transition-transform duration-[var(--dur-fast)] ease-[var(--ease)] group-hover:translate-x-0.5 rtl:rotate-180"
               strokeWidth={2.75}
               aria-hidden="true"
             />
@@ -301,7 +322,7 @@ export function ToolCard({
     return (
       <div
         data-cat={tool.category}
-        className={`card press group relative flex min-h-[64px] items-center gap-3 p-3 text-left ${className}`.trim()}
+        className={`card press group relative flex min-h-[64px] items-center gap-3 p-3 text-start ${className}`.trim()}
       >
         <ToolIcon icon={tool.icon} category={tool.category} size="sm" />
         <div className="min-w-0 flex-1">
@@ -343,7 +364,7 @@ export function ToolCard({
   return (
     <div
       data-cat={tool.category}
-      className={`card press group relative flex min-h-[148px] flex-col justify-between gap-3 p-4 text-left ${className}`.trim()}
+      className={`card press group relative flex min-h-[148px] flex-col justify-between gap-3 p-4 text-start ${className}`.trim()}
     >
       <div className="flex items-start justify-between gap-2">
         <ToolIcon icon={tool.icon} category={tool.category} size="md" />
@@ -354,7 +375,7 @@ export function ToolCard({
             onToggle={toggleHandler}
           />
           {acceptLabels.length > 0 ? (
-            <span className="rounded-[3px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-1 text-[9.5px] font-semibold leading-4 text-[var(--ink-2)]">
+            <span className="rounded-[4px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-1.5 text-[10px] font-semibold leading-4 text-[var(--ink-2)]">
               {acceptLabels.join(" · ")}
             </span>
           ) : (
