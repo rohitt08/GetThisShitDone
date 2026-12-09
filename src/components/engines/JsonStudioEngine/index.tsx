@@ -58,8 +58,11 @@ export default function JsonStudioEngine({
   }, [initialFiles]);
 
   const parsedResult = useMemo(
-    () => (input.trim() ? parseJsonInput(input, { jsonLines }) : null),
-    [input, jsonLines]
+    () =>
+      (view === "tree" || view === "table") && input.trim()
+        ? parseJsonInput(input, { jsonLines })
+        : null,
+    [input, jsonLines, view]
   );
 
   useEffect(() => {

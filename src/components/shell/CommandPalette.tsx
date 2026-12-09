@@ -23,20 +23,22 @@ import {
 import { Kbd } from "@/components/ui/Kbd";
 import { Dialog } from "@/components/ui/Popover";
 import { ToolIcon } from "@/components/ui/ToolIcon";
-import { siteConfig } from "@/config/site";
-import { formatBytes } from "@/lib/file/clipboard";
-import { useUi } from "@/lib/hooks/useUi";
+import { allTools, getTool, POPULAR, TOOL_COUNT } from "@/lib/registry";
 import {
   CAREER_PROMO,
   CATEGORIES,
   categoryHref,
   getCategory,
 } from "@/lib/registry/categories";
-import { allTools, getTool } from "@/lib/registry";
 import { normalizeText, searchTools } from "@/lib/registry/search";
 import type { CategoryId } from "@/lib/registry/types";
+import { useUi } from "@/lib/hooks/useUi";
 import { useFavorites } from "@/lib/storage/favorites";
+import { formatBytes } from "@/lib/file/clipboard";
 import { useRecentFiles, useRecentTools } from "@/lib/storage/recents";
+
+const MAX_IDLE_TOOLS = 24;
+const MAX_SEARCH_RESULTS = 60;
 
 interface PaletteItem {
   id: string;
@@ -50,8 +52,14 @@ interface PaletteItem {
 }
 
 export function CommandPalette() {
+  const { paletteOpen } = useUi();
+  if (!paletteOpen) return null;
+  return <OpenCommandPalette />;
+}
+
+function OpenCommandPalette() {
   const router = useRouter();
-  const { paletteOpen, closePalette, openShortcuts } = useUi();
+  const { closePalette, openShortcuts } = useUi();
   const { favorites } = useFavorites();
   const recentTools = useRecentTools();
   const recentFiles = useRecentFiles();
@@ -59,16 +67,17 @@ export function CommandPalette() {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const keyboardNavRef = useRef(false);
 
   useEffect(() => {
-    if (!paletteOpen) return;
-    setQuery("");
-    setActiveIndex(0);
     const id = requestAnimationFrame(() => inputRef.current?.focus());
     return () => cancelAnimationFrame(id);
-  }, [paletteOpen]);
+  }, []);
 
-  const items = useMemo<PaletteItem[]>(() => {
+  const { items, truncatedCount } = useMemo<{
+    items: PaletteItem[];
+    truncatedCount: number;
+  }>(() => {
     const go = (href: string) => {
       closePalette();
       router.push(href);
@@ -159,18 +168,21 @@ export function CommandPalette() {
     ];
 
     const registered = allTools();
-
     const normQuery = normalizeText(query);
+
     if (normQuery) {
-      const matchedTools: PaletteItem[] = searchTools(query, registered).map((tool) => ({
-        id: `tool-${tool.id}`,
-        section: "Tools",
-        label: tool.name,
-        hint: `${getCategory(tool.category).name} · ${tool.description}`,
-        category: tool.category,
-        icon: <ToolIcon icon={tool.icon} category={tool.category} size="sm" />,
-        onSelect: () => go(`/tools/${tool.id}/`),
-      }));
+      const matched = searchTools(query, registered);
+      const matchedTools: PaletteItem[] = matched
+        .slice(0, MAX_SEARCH_RESULTS)
+        .map((tool) => ({
+          id: `tool-${tool.id}`,
+          section: "Tools",
+          label: tool.name,
+          hint: `${getCategory(tool.category).name} · ${tool.description}`,
+          category: tool.category,
+          icon: <ToolIcon icon={tool.icon} category={tool.category} size="sm" />,
+          onSelect: () => go(`/tools/${tool.id}/`),
+        }));
 
       const matchedCats = categoryItems.filter((c) =>
         normalizeText(`${c.label} ${c.hint}`).includes(normQuery)
@@ -179,7 +191,10 @@ export function CommandPalette() {
         normalizeText(`${n.label} ${n.hint}`).includes(normQuery)
       );
 
-      return [...matchedTools, ...matchedCats, ...matchedNav];
+      return {
+        items: [...matchedTools, ...matchedCats, ...matchedNav],
+        truncatedCount: Math.max(0, matched.length - MAX_SEARCH_RESULTS),
+      };
     }
 
     const list: PaletteItem[] = [];
@@ -228,11 +243,16 @@ export function CommandPalette() {
 
     list.push(...categoryItems);
 
-    for (const tool of registered) {
-      if (seenToolIds.has(tool.id)) continue;
+    let addedPopular = 0;
+    for (const slug of POPULAR) {
+      if (addedPopular >= MAX_IDLE_TOOLS) break;
+      const tool = getTool(slug);
+      if (!tool || seenToolIds.has(tool.id)) continue;
+      seenToolIds.add(tool.id);
+      addedPopular += 1;
       list.push({
         id: `tool-${tool.id}`,
-        section: "Tools",
+        section: "Popular tools",
         label: tool.name,
         hint: tool.description,
         category: tool.category,
@@ -242,37 +262,61 @@ export function CommandPalette() {
     }
 
     list.push(...navItems);
-    return list;
+    return { items: list, truncatedCount: 0 };
   }, [closePalette, favorites, openShortcuts, query, recentFiles, recentTools, router]);
 
   const clampedIndex = items.length === 0 ? 0 : Math.min(activeIndex, items.length - 1);
+  const activeItem = items[clampedIndex];
+
+  useEffect(() => {
+    if (!keyboardNavRef.current || !activeItem) return;
+    keyboardNavRef.current = false;
+    const el = document.getElementById(`cp-opt-${activeItem.id}`);
+    el?.scrollIntoView?.({ block: "nearest" });
+  }, [activeItem, clampedIndex]);
+
+  const groupedSections = useMemo(() => {
+    const groups: Array<{ section: string; entries: Array<{ item: PaletteItem; flatIdx: number }> }> = [];
+    for (let i = 0; i < items.length; i += 1) {
+      const item = items[i]!;
+      const last = groups[groups.length - 1];
+      if (!last || last.section !== item.section) {
+        groups.push({ section: item.section, entries: [{ item, flatIdx: i }] });
+      } else {
+        last.entries.push({ item, flatIdx: i });
+      }
+    }
+    return groups;
+  }, [items]);
 
   const onInputKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
     if (items.length === 0) return;
 
     if (event.key === "ArrowDown") {
       event.preventDefault();
+      keyboardNavRef.current = true;
       setActiveIndex((clampedIndex + 1) % items.length);
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
+      keyboardNavRef.current = true;
       setActiveIndex((clampedIndex - 1 + items.length) % items.length);
     } else if (event.key === "Home") {
       event.preventDefault();
+      keyboardNavRef.current = true;
       setActiveIndex(0);
     } else if (event.key === "End") {
       event.preventDefault();
+      keyboardNavRef.current = true;
       setActiveIndex(items.length - 1);
     } else if (event.key === "Enter") {
       event.preventDefault();
-      items[clampedIndex]?.onSelect();
+      activeItem?.onSelect();
     }
   };
 
-  let lastSection = "";
-
   return (
     <Dialog
-      open={paletteOpen}
+      open
       onClose={closePalette}
       hideHeader
       title="Command palette"
@@ -285,9 +329,9 @@ export function CommandPalette() {
           ref={inputRef}
           type="text"
           role="combobox"
-          aria-expanded={paletteOpen}
+          aria-expanded
           aria-controls="command-palette-listbox"
-          aria-activedescendant={items[clampedIndex] ? `cp-opt-${items[clampedIndex]!.id}` : undefined}
+          aria-activedescendant={activeItem ? `cp-opt-${activeItem.id}` : undefined}
           aria-label="Search tools, categories, recent files"
           value={query}
           onChange={(e) => {
@@ -317,59 +361,68 @@ export function CommandPalette() {
             </p>
           </div>
         ) : (
-          items.map((item, idx) => {
-            const showHeader = item.section !== lastSection;
-            lastSection = item.section;
-            const active = idx === clampedIndex;
-
+          groupedSections.map((group) => {
+            const groupId = `cp-group-${group.section.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
             return (
-              <div key={item.id}>
-                {showHeader ? (
-                  <div className="flex items-center gap-1.5 px-2.5 pt-2.5 pb-1 text-[11px] font-bold uppercase tracking-[0.04em] text-[var(--ink-3)]">
-                    {item.section === "Favorites" ? (
-                      <Star className="h-3 w-3" strokeWidth={2.5} aria-hidden="true" />
-                    ) : null}
-                    <span>{item.section}</span>
-                  </div>
-                ) : null}
-                <button
-                  id={`cp-opt-${item.id}`}
-                  type="button"
-                  role="option"
-                  aria-selected={active}
-                  onMouseEnter={() => setActiveIndex(idx)}
-                  onClick={item.onSelect}
-                  className={`flex h-12 w-full items-center gap-3 rounded-[var(--r-sm)] border-2 px-2.5 text-left ${
-                    active
-                      ? "border-[var(--edge)] bg-[var(--yellow)] text-[var(--on-cat)]"
-                      : "border-transparent text-[var(--ink)] hover:bg-[var(--hover)]"
-                  }`}
+              <div key={group.section} role="group" aria-labelledby={groupId}>
+                <div
+                  id={groupId}
+                  className="flex items-center gap-1.5 px-2.5 pt-2.5 pb-1 text-[11px] font-bold uppercase tracking-[0.04em] text-[var(--ink-3)]"
                 >
-                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center">
-                    {item.icon}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[14.5px] font-bold leading-tight">
-                      {item.label}
-                    </span>
-                    <span
-                      className={`block truncate text-[12px] ${
-                        active ? "text-[var(--on-cat)] opacity-75" : "text-[var(--ink-3)]"
+                  {group.section === "Favorites" ? (
+                    <Star className="h-3 w-3" strokeWidth={2.5} aria-hidden="true" />
+                  ) : null}
+                  <span>{group.section}</span>
+                </div>
+                {group.entries.map(({ item, flatIdx }) => {
+                  const active = flatIdx === clampedIndex;
+                  return (
+                    <button
+                      key={item.id}
+                      id={`cp-opt-${item.id}`}
+                      type="button"
+                      role="option"
+                      aria-selected={active}
+                      onMouseEnter={() => setActiveIndex(flatIdx)}
+                      onClick={item.onSelect}
+                      className={`flex h-12 w-full items-center gap-3 rounded-[var(--r-sm)] border-2 px-2.5 text-left ${
+                        active
+                          ? "border-[var(--edge)] bg-[var(--yellow)] text-[var(--on-cat)]"
+                          : "border-transparent text-[var(--ink)] hover:bg-[var(--hover)]"
                       }`}
                     >
-                      {item.hint}
-                    </span>
-                  </span>
-                  {item.kbd ? (
-                    <Kbd combo={item.kbd} />
-                  ) : active ? (
-                    <CornerDownLeft className="h-4 w-4 shrink-0" strokeWidth={2.5} aria-hidden="true" />
-                  ) : null}
-                </button>
+                      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center">
+                        {item.icon}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[14.5px] font-bold leading-tight">
+                          {item.label}
+                        </span>
+                        <span
+                          className={`block truncate text-[12px] ${
+                            active ? "text-[var(--on-cat)] opacity-75" : "text-[var(--ink-3)]"
+                          }`}
+                        >
+                          {item.hint}
+                        </span>
+                      </span>
+                      {item.kbd ? (
+                        <Kbd combo={item.kbd} />
+                      ) : active ? (
+                        <CornerDownLeft className="h-4 w-4 shrink-0" strokeWidth={2.5} aria-hidden="true" />
+                      ) : null}
+                    </button>
+                  );
+                })}
               </div>
             );
           })
         )}
+        {truncatedCount > 0 ? (
+          <p className="px-3 py-2 text-center font-mono text-[11px] text-[var(--ink-3)]">
+            Showing top {MAX_SEARCH_RESULTS} tool matches (+{truncatedCount} more — refine your query)
+          </p>
+        ) : null}
       </div>
 
       <div className="flex h-11 items-center justify-between border-t border-[var(--edge)] bg-[var(--surface-2)] px-5 text-[12px] font-semibold text-[var(--ink-3)]">
@@ -377,7 +430,7 @@ export function CommandPalette() {
           <span>↑ ↓ navigate</span>
           <span>↵ open</span>
         </div>
-        <span className="local-note">{siteConfig.totalPlatformTools} tools · runs locally</span>
+        <span className="local-note">{TOOL_COUNT} tools · runs locally</span>
       </div>
     </Dialog>
   );

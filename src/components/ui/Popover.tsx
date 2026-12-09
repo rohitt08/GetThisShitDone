@@ -47,6 +47,7 @@ export function Popover({
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        event.preventDefault();
         event.stopPropagation();
         onOpenChange(false);
         triggerRef.current?.focus();
@@ -175,24 +176,38 @@ export function Dialog({
   className = "",
 }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const titleId = useId();
   const descId = useId();
 
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
+    if (!open) return;
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
-    if (open) {
+    const dialog = dialogRef.current;
+    if (dialog) {
       if (typeof dialog.showModal === "function") {
         if (!dialog.open) dialog.showModal();
       } else {
         dialog.setAttribute("open", "");
       }
-    } else if (typeof dialog.close === "function") {
-      if (dialog.open) dialog.close();
-    } else {
-      dialog.removeAttribute("open");
     }
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      if (dialog) {
+        if (typeof dialog.close === "function") {
+          if (dialog.open) dialog.close();
+        } else {
+          dialog.removeAttribute("open");
+        }
+      }
+      previousFocusRef.current?.focus?.();
+      previousFocusRef.current = null;
+    };
   }, [open]);
 
   useEffect(() => {
@@ -215,6 +230,8 @@ export function Dialog({
     };
   }, [open, onClose]);
 
+  if (!open) return null;
+
   return (
     <dialog
       ref={dialogRef}
@@ -224,9 +241,7 @@ export function Dialog({
         e.preventDefault();
         onClose();
       }}
-      className={`glass-floating anim-pop m-auto rounded-[var(--r-lg)] p-0 text-[var(--ink)] ${maxWidthClass} ${
-        open ? "" : "hidden"
-      } ${className}`.trim()}
+      className={`glass-floating anim-pop m-auto rounded-[var(--r-lg)] p-0 text-[var(--ink)] ${maxWidthClass} ${className}`.trim()}
     >
       {!hideHeader && (title || description) ? (
         <div className="flex items-start justify-between gap-3 border-b border-[var(--edge)] px-5 py-4">
@@ -321,25 +336,39 @@ export function BottomSheet({
   className = "",
 }: BottomSheetProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const titleId = useId();
   const dragStartY = useRef<number | null>(null);
   const [dragOffset, setDragOffset] = useState(0);
 
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
+    if (!open) return;
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
-    if (open) {
+    const dialog = dialogRef.current;
+    if (dialog) {
       if (typeof dialog.showModal === "function") {
         if (!dialog.open) dialog.showModal();
       } else {
         dialog.setAttribute("open", "");
       }
-    } else if (typeof dialog.close === "function") {
-      if (dialog.open) dialog.close();
-    } else {
-      dialog.removeAttribute("open");
     }
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      if (dialog) {
+        if (typeof dialog.close === "function") {
+          if (dialog.open) dialog.close();
+        } else {
+          dialog.removeAttribute("open");
+        }
+      }
+      previousFocusRef.current?.focus?.();
+      previousFocusRef.current = null;
+    };
   }, [open]);
 
   useEffect(() => {
@@ -361,6 +390,8 @@ export function BottomSheet({
       dialog.removeEventListener("click", onBackdropClick);
     };
   }, [open, onClose]);
+
+  if (!open) return null;
 
   const onTouchStart = (e: ReactTouchEvent<HTMLDivElement>) => {
     dragStartY.current = e.touches[0]?.clientY ?? null;
@@ -392,9 +423,7 @@ export function BottomSheet({
         onClose();
       }}
       style={dragOffset > 0 ? { transform: `translateY(${dragOffset}px)` } : undefined}
-      className={`glass-floating fixed inset-x-0 bottom-0 top-auto m-0 max-h-[82dvh] w-full max-w-none rounded-t-[var(--r-lg)] rounded-b-none p-0 text-[var(--ink)] ${
-        open ? "" : "hidden"
-      } ${className}`.trim()}
+      className={`glass-floating fixed inset-x-0 bottom-0 top-auto m-0 max-h-[82dvh] w-full max-w-none rounded-t-[var(--r-lg)] rounded-b-none p-0 text-[var(--ink)] ${className}`.trim()}
     >
       <div
         onTouchStart={onTouchStart}

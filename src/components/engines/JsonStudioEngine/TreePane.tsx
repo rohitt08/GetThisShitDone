@@ -33,11 +33,14 @@ interface TreeNodeProps {
   search: string;
 }
 
+const TREE_PAGE_SIZE = 100;
+
 function TreeNode({ nodeKey, path, value, depth, expandSignal, search }: TreeNodeProps) {
   const isContainer = value !== null && typeof value === "object";
   const [localOpen, setLocalOpen] = useState(
     expandSignal.mode === "expand" ? true : expandSignal.mode === "collapse" ? false : depth < 2
   );
+  const [visibleLimit, setVisibleLimit] = useState(TREE_PAGE_SIZE);
 
   const normalizedSearch = search.trim().toLowerCase();
   if (normalizedSearch && !matchesSearch(nodeKey, value, normalizedSearch)) {
@@ -50,6 +53,8 @@ function TreeNode({ nodeKey, path, value, depth, expandSignal, search }: TreeNod
     : isPlainObject(value)
       ? Object.entries(value).map(([k, v]) => [k, v, /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(k) ? `${path}.${k}` : `${path}[${JSON.stringify(k)}]`])
       : [];
+  const visibleEntries = normalizedSearch ? entries : entries.slice(0, visibleLimit);
+  const remainingCount = entries.length - visibleEntries.length;
 
   const handleCopyPath = async () => {
     const ok = await copyText(path);
@@ -128,17 +133,28 @@ function TreeNode({ nodeKey, path, value, depth, expandSignal, search }: TreeNod
               {Array.isArray(value) ? "Empty array" : "Empty object"}
             </span>
           ) : (
-            entries.map(([k, childVal, childPath]) => (
-              <TreeNode
-                key={childPath}
-                nodeKey={k}
-                path={childPath}
-                value={childVal}
-                depth={depth + 1}
-                expandSignal={expandSignal}
-                search={search}
-              />
-            ))
+            <>
+              {visibleEntries.map(([k, childVal, childPath]) => (
+                <TreeNode
+                  key={childPath}
+                  nodeKey={k}
+                  path={childPath}
+                  value={childVal}
+                  depth={depth + 1}
+                  expandSignal={expandSignal}
+                  search={search}
+                />
+              ))}
+              {remainingCount > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => setVisibleLimit((n) => n + TREE_PAGE_SIZE)}
+                  className="my-1 rounded-[4px] border border-[var(--edge)] bg-[var(--surface-2)] px-2 py-0.5 text-[11px] font-semibold text-[var(--ink-2)] hover:text-[var(--ink)]"
+                >
+                  Show {Math.min(remainingCount, TREE_PAGE_SIZE)} more ({remainingCount} remaining)
+                </button>
+              ) : null}
+            </>
           )}
         </div>
       ) : null}
