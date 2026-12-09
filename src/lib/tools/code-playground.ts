@@ -72,6 +72,7 @@ export function buildPlaygroundSrcDoc(
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:;" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <style>${escapedCss}</style>
 <script>

@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Download, FilePlus2, Lock, Unlock } from "lucide-react";
+import { Download, Eye, EyeOff, FilePlus2, Lock, Unlock } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
 import { Button, Checkbox, Dropzone, Input, SegmentedControl, ToolActionBar, ToolErrorBanner, ToolPage, type ToolError } from "@/components/tool";
+import { useObjectUrl } from "@/lib/hooks/useObjectUrl";
 import type { ToolEngineProps } from "@/lib/registry/types";
 import { bytesToObjectUrl, canvasToBytes, createSamplePdfBytes, encryptPdfRc4128, openPdfJsDoc, renderPdfPageToCanvas } from "@/lib/tools/pdf-shared";
 import { formatBytes } from "@/lib/utils/format";
@@ -15,12 +16,13 @@ export default function PdfPasswordEngine({ preset }: ToolEngineProps) {
   const [mode, setMode] = useState<SecurityMode>(initialMode);
   const [password, setPassword] = useState("unikit2026");
   const [newPassword, setNewPassword] = useState("newpass2026");
+  const [showPass, setShowPass] = useState(false);
   const [allowPrint, setAllowPrint] = useState(true);
   const [allowCopy, setAllowCopy] = useState(false);
   const [allowModify, setAllowModify] = useState(false);
   const [srcBytes, setSrcBytes] = useState<Uint8Array | null>(null);
   const [fileName, setFileName] = useState("");
-  const [outUrl, setOutUrl] = useState<string | null>(null);
+  const { url: outUrl, setUrl: setOutUrl, clearUrl } = useObjectUrl();
   const [outSize, setOutSize] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ToolError | null>(null);
@@ -46,6 +48,13 @@ export default function PdfPasswordEngine({ preset }: ToolEngineProps) {
     return copy;
   };
 
+  const assertUnencryptedForProtect = async (bytes: Uint8Array) => {
+    const probe = await PDFDocument.load(bytes, { ignoreEncryption: true });
+    if (probe.isEncrypted) {
+      throw new Error("Input PDF is already encrypted. Unlock it first before applying new encryption.");
+    }
+  };
+
   const processPdf = async (bytes = srcBytes, name = fileName) => {
     if (!bytes) return;
     setBusy(true);
@@ -59,8 +68,10 @@ export default function PdfPasswordEngine({ preset }: ToolEngineProps) {
           setBusy(false);
           return;
         }
+        await assertUnencryptedForProtect(bytes);
         resultBytes = await encryptPdfRc4128(bytes, { userPassword: password, ownerPassword: `${password}-owner`, allowPrint, allowCopy, allowModify });
       } else if (mode === "restrict") {
+        await assertUnencryptedForProtect(bytes);
         resultBytes = await encryptPdfRc4128(bytes, { userPassword: "", ownerPassword: password || "unikit-restrict", allowPrint, allowCopy, allowModify });
       } else if (mode === "unlock") {
         resultBytes = await rebuildUnlockedBytes(bytes, password);
@@ -75,7 +86,7 @@ export default function PdfPasswordEngine({ preset }: ToolEngineProps) {
       }
 
       setOutSize(resultBytes.byteLength);
-      setOutUrl((prev) => { if (prev) URL.revokeObjectURL(prev); return bytesToObjectUrl(resultBytes, "application/pdf"); });
+      setOutUrl(bytesToObjectUrl(resultBytes, "application/pdf"));
     } catch (err) {
       setError({ title: "Security operation failed", reason: err instanceof Error ? err.message : "Wrong password or unsupported PDF cipher.", action: "Check the password and try again." });
     } finally {
@@ -99,7 +110,7 @@ export default function PdfPasswordEngine({ preset }: ToolEngineProps) {
           <SegmentedControl
             ariaLabel="PDF Security mode"
             value={mode}
-            onChange={(m) => { setMode(m); setOutUrl(null); }}
+            onChange={(m) => { setMode(m); clearUrl(); }}
             options={[
               { value: "protect", label: "Encrypt" },
               { value: "unlock", label: "Unlock" },
@@ -125,12 +136,15 @@ export default function PdfPasswordEngine({ preset }: ToolEngineProps) {
       <div className="card flex flex-wrap items-center gap-4 p-4">
         <div className="flex items-center gap-2">
           <span className="text-[12px] font-semibold">{mode === "change" ? "Current Password:" : mode === "restrict" ? "Owner Password:" : "Password:"}</span>
-          <Input aria-label="Primary PDF password" type="text" value={password} onChange={(e) => setPassword(e.target.value)} className="h-8 w-44 font-mono text-[12px]" />
+          <Input aria-label="Primary PDF password" type={showPass ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} className="h-8 w-44 font-mono text-[12px]" />
+          <Button size="icon" variant="ghost" aria-label={showPass ? "Hide passwords" : "Show passwords"} onClick={() => setShowPass((v) => !v)}>
+            {showPass ? <EyeOff className="h-3.5 w-3.5" aria-hidden="true" /> : <Eye className="h-3.5 w-3.5" aria-hidden="true" />}
+          </Button>
         </div>
         {mode === "change" ? (
           <div className="flex items-center gap-2">
             <span className="text-[12px] font-semibold">New Password:</span>
-            <Input aria-label="New PDF password" type="text" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="h-8 w-44 font-mono text-[12px]" />
+            <Input aria-label="New PDF password" type={showPass ? "text" : "password"} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="h-8 w-44 font-mono text-[12px]" />
           </div>
         ) : null}
         {mode !== "unlock" ? (
@@ -141,6 +155,12 @@ export default function PdfPasswordEngine({ preset }: ToolEngineProps) {
           </div>
         ) : null}
       </div>
+
+      {mode === "unlock" || mode === "change" ? (
+        <p className="rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--warning-soft)] px-3.5 py-2 text-[12px] font-medium text-[var(--ink)]">
+          Note: Browser-local decryption renders pages via PDF.js into flattened images, which removes selectable text and links.
+        </p>
+      ) : null}
 
       <ToolErrorBanner error={error} />
       <Dropzone

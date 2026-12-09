@@ -1,4 +1,8 @@
 import type { ToolResult } from "@/lib/registry/types";
+import { bytesToBase64 } from "./base64";
+
+const DEFAULT_TIMEOUT_MS = 30_000;
+const MAX_HTTP_RESPONSE_BYTES = 10 * 1024 * 1024;
 
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
 export type CodeTarget = "curl" | "fetch" | "axios" | "httpie";
@@ -105,7 +109,8 @@ export function parseCurlCommand(raw: string): ToolResult<HttpRequestSpec> {
     } else if ((tok === "-d" || tok === "--data" || tok === "--data-raw" || tok === "--data-binary") && tokens[i + 1]) {
       dataParts.push(tokens[++i]!);
     } else if ((tok === "-u" || tok === "--user") && tokens[i + 1]) {
-      headers.push({ key: "Authorization", value: `Basic ${btoa(tokens[++i]!)}`, enabled: true });
+      const credsBytes = new TextEncoder().encode(tokens[++i]!);
+      headers.push({ key: "Authorization", value: `Basic ${bytesToBase64(credsBytes)}`, enabled: true });
     } else if (tok === "--url" && tokens[i + 1]) {
       url = tokens[++i]!;
     } else if (!tok.startsWith("-") && !url) {
@@ -185,20 +190,36 @@ export async function sendHttpRequest(
   if (!url) {
     return { ok: false, error: { title: "Missing URL", reason: "Enter an HTTP or HTTPS URL.", action: "Provide a target endpoint URL." } };
   }
-  let normalizedUrl: string;
+  let parsedUrl: URL;
   try {
-    normalizedUrl = new URL(/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(url) ? url : `https://${url}`).toString();
+    parsedUrl = new URL(/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(url) ? url : `https://${url}`);
   } catch (err) {
     return {
       ok: false,
       error: { title: "Invalid URL", reason: err instanceof Error ? err.message : "Malformed URL.", action: "Check protocol and host." },
     };
   }
+  if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+    return {
+      ok: false,
+      error: {
+        title: "Unsupported URL scheme",
+        reason: `Protocol "${parsedUrl.protocol}" is not permitted.`,
+        action: "Use an http:// or https:// endpoint URL.",
+      },
+    };
+  }
+  const normalizedUrl = parsedUrl.toString();
 
   const headers = new Headers();
   for (const h of spec.headers) {
     if (h.enabled && h.key.trim()) headers.append(h.key.trim(), h.value);
   }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(new Error("Request timed out after 30s")), DEFAULT_TIMEOUT_MS);
+  const onCallerAbort = () => controller.abort(signal?.reason);
+  signal?.addEventListener("abort", onCallerAbort, { once: true });
 
   const start = performance.now();
   try {
@@ -208,9 +229,20 @@ export async function sendHttpRequest(
       headers,
       body: hasBody ? spec.body : undefined,
       credentials: "omit",
-      signal,
+      signal: controller.signal,
     });
-    const text = await res.text();
+    const buf = new Uint8Array(await res.arrayBuffer());
+    if (buf.byteLength > MAX_HTTP_RESPONSE_BYTES) {
+      return {
+        ok: false,
+        error: {
+          title: "Response exceeds 10 MB limit",
+          reason: `Endpoint returned ${buf.byteLength.toLocaleString()} bytes, exceeding browser safety cap.`,
+          action: "Use a filtered endpoint or curl in your terminal.",
+        },
+      };
+    }
+    const text = new TextDecoder("utf-8", { fatal: false }).decode(buf);
     const durationMs = Math.round(performance.now() - start);
     const resHeaders: Array<{ key: string; value: string }> = [];
     res.headers.forEach((value, key) => resHeaders.push({ key, value }));
@@ -220,7 +252,7 @@ export async function sendHttpRequest(
         status: res.status,
         statusText: res.statusText,
         durationMs,
-        sizeBytes: new TextEncoder().encode(text).length,
+        sizeBytes: buf.byteLength,
         headers: resHeaders,
         body: text,
       },
@@ -235,5 +267,8 @@ export async function sendHttpRequest(
         action: "Browser requests require CORS headers on the target server (or generate a cURL command instead).",
       },
     };
+  } finally {
+    clearTimeout(timeoutId);
+    signal?.removeEventListener("abort", onCallerAbort);
   }
 }

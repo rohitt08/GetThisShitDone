@@ -2,7 +2,12 @@ import DOMPurify from "dompurify";
 import type { ToolResult } from "@/lib/registry/types";
 
 export function sanitizeSvg(rawSvg: string): string {
-  if (typeof window === "undefined") return rawSvg;
+  if (typeof window === "undefined") {
+    return rawSvg
+      .replace(/<(script|foreignObject|iframe|object|embed)\b[\s\S]*?<\/\1>/gi, "")
+      .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+      .replace(/(href|xlink:href)\s*=\s*(["'])\s*javascript:[\s\S]*?\2/gi, "");
+  }
   return DOMPurify.sanitize(rawSvg, { USE_PROFILES: { svg: true, svgFilters: true } });
 }
 

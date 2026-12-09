@@ -1,7 +1,7 @@
 "use client";
 
 import { Play, RotateCcw, Sparkles, Terminal, Trash2 } from "lucide-react";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { DownloadButton, ToolActionBar, ToolPage, useSyncToolStatus } from "@/components/tool";
 import { WorkbenchPane } from "@/components/tool/WorkbenchPane";
 import { Button } from "@/components/ui/Button";
@@ -47,21 +47,7 @@ export default function CodePlaygroundEngine({
   const [runVersion, setRunVersion] = useState(0);
   const [logs, setLogs] = useState<ConsoleLine[]>([]);
   const channelId = useId();
-
-  useEffect(() => {
-    const onMessage = (event: MessageEvent) => {
-      const data = event.data as
-        | { __unikitPlayground?: boolean; channel?: string; level?: string; text?: string }
-        | null;
-      if (!data || !data.__unikitPlayground || data.channel !== channelId) return;
-      setLogs((prev) => [
-        ...prev.slice(-99),
-        { id: Date.now() + prev.length, level: data.level ?? "log", text: data.text ?? "" },
-      ]);
-    };
-    window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
-  }, [channelId]);
+  const nextLogIdRef = useRef(1);
 
   const srcDoc = useMemo(
     () => buildPlaygroundSrcDoc(html, css, js, `${channelId}-${runVersion}`),
@@ -69,17 +55,17 @@ export default function CodePlaygroundEngine({
   );
 
   useEffect(() => {
+    const activeChannel = `${channelId}-${runVersion}`;
     const onMsgRun = (event: MessageEvent) => {
       const data = event.data as
         | { __unikitPlayground?: boolean; channel?: string; level?: string; text?: string }
         | null;
-      if (!data || !data.__unikitPlayground) return;
-      if (data.channel === `${channelId}-${runVersion}`) {
-        setLogs((prev) => [
-          ...prev.slice(-99),
-          { id: Date.now() + Math.random(), level: data.level ?? "log", text: data.text ?? "" },
-        ]);
-      }
+      if (!data || !data.__unikitPlayground || data.channel !== activeChannel) return;
+      const id = nextLogIdRef.current++;
+      setLogs((prev) => [
+        ...prev.slice(-99),
+        { id, level: data.level ?? "log", text: data.text ?? "" },
+      ]);
     };
     window.addEventListener("message", onMsgRun);
     return () => window.removeEventListener("message", onMsgRun);

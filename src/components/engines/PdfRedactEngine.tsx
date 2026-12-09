@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Download, FilePlus2, ShieldAlert } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
 import { Button, Dropzone, Input, InspectorMetricGrid, ToolActionBar, ToolErrorBanner, ToolPage, WorkbenchPane, type ToolError } from "@/components/tool";
+import { useObjectUrl } from "@/lib/hooks/useObjectUrl";
+import { findPdfRedactionBoxes } from "@/lib/tools/pdf-redact";
 import { bytesToObjectUrl, canvasToBytes, createSamplePdfBytes, openPdfJsDoc, renderPdfPageToCanvas } from "@/lib/tools/pdf-shared";
 
 export default function PdfRedactEngine() {
@@ -11,15 +13,16 @@ export default function PdfRedactEngine() {
   const [srcBytes, setSrcBytes] = useState<Uint8Array | null>(null);
   const [fileName, setFileName] = useState("");
   const [redactedCount, setRedactedCount] = useState(0);
+  const [hasOutput, setHasOutput] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [outUrl, setOutUrl] = useState<string | null>(null);
+  const { url: outUrl, setUrl: setOutUrl } = useObjectUrl();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ToolError | null>(null);
 
   const runRedaction = async (bytes: Uint8Array, name: string) => {
     const terms = termsInput
       .split(",")
-      .map((s) => s.trim().toLowerCase())
+      .map((s) => s.trim())
       .filter(Boolean);
     if (terms.length === 0) {
       setError({ title: "No redaction terms", reason: "Enter comma-separated words or IDs to black out.", action: "Example: Confidential, SSN" });
@@ -43,21 +46,14 @@ export default function PdfRedactEngine() {
           const { canvas } = await renderPdfPageToCanvas(jsDoc, p, scale);
           const ctx = canvas.getContext("2d")!;
           const tc = await page.getTextContent();
+          const { boxes, matchCount } = findPdfRedactionBoxes(tc.items, terms);
+          hits += matchCount;
 
-          for (const item of tc.items) {
-            const raw = (item.str ?? "").toLowerCase();
-            if (!raw) continue;
-            const matched = terms.some((t) => raw.includes(t));
-            if (!matched || !item.transform) continue;
-            hits += 1;
-            const tx = item.transform[4] ?? 0;
-            const ty = item.transform[5] ?? 0;
-            const itemH = Math.max(10, Math.abs(item.transform[3] ?? 12));
-            const itemW = Math.max(20, item.width ?? raw.length * itemH * 0.55);
-            const canvasX = tx * scale;
-            const canvasY = viewport.height - (ty + itemH) * scale;
-            ctx.fillStyle = "#000000";
-            ctx.fillRect(canvasX - 3, canvasY - 2, itemW * scale + 6, itemH * scale + 6);
+          ctx.fillStyle = "#000000";
+          for (const box of boxes) {
+            const canvasX = box.x * scale;
+            const canvasY = viewport.height - (box.y + box.height) * scale;
+            ctx.fillRect(canvasX - 3, canvasY - 2, box.width * scale + 6, box.height * scale + 6);
           }
 
           if (p === 1) firstPreview = canvas.toDataURL("image/png");
@@ -76,8 +72,16 @@ export default function PdfRedactEngine() {
 
       const saved = await outDoc.save();
       setRedactedCount(hits);
+      setHasOutput(true);
       setPreviewUrl(firstPreview);
-      setOutUrl((prev) => { if (prev) URL.revokeObjectURL(prev); return bytesToObjectUrl(saved, "application/pdf"); });
+      setOutUrl(bytesToObjectUrl(saved, "application/pdf"));
+      if (hits === 0) {
+        setError({
+          title: "No matching text spans found",
+          reason: "None of the specified redaction terms matched extractable text in this PDF.",
+          action: "Verify spelling or note that scanned/image-only PDFs contain no text layer.",
+        });
+      }
     } catch (err) {
       setError({ title: "Redaction failed", reason: err instanceof Error ? err.message : "Could not redact PDF.", action: "Drop a readable text PDF." });
     } finally {
@@ -93,7 +97,7 @@ export default function PdfRedactEngine() {
 
   return (
     <ToolPage>
-      <ToolActionBar statusText={outUrl ? `${redactedCount} span(s) permanently burned out` : "Drop PDF"}>
+      <ToolActionBar statusText={hasOutput ? `${redactedCount} span(s) permanently burned out` : "Drop PDF"}>
         <div className="flex flex-wrap items-center gap-2">
           <Input aria-label="Comma-separated terms to redact" value={termsInput} onChange={(e) => setTermsInput(e.target.value)} placeholder="Terms to permanently redact..." className="h-8 w-72 text-[12px]" />
           <Button size="sm" variant="secondary" onClick={() => void handleSample()} disabled={busy}>

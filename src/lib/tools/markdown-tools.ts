@@ -103,7 +103,12 @@ export function markdownToSafeHtml(md: string): string {
   if (inCode) out.push(`<pre><code>${escapeHtml(codeBuf.join("\n"))}</code></pre>`);
 
   const rawHtml = out.join("\n");
-  if (typeof window === "undefined") return rawHtml;
+  if (typeof window === "undefined") {
+    return rawHtml
+      .replace(/<(script|iframe|object|embed|style)\b[\s\S]*?<\/\1>/gi, "")
+      .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+      .replace(/(href|src)\s*=\s*(["'])\s*(?:javascript|vbscript|data:text\/html):[\s\S]*?\2/gi, '$1="#"');
+  }
   return DOMPurify.sanitize(rawHtml, { USE_PROFILES: { html: true } });
 }
 
