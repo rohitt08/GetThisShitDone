@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Coffee, Languages, Mail } from "lucide-react";
+import { ChevronDown, Languages, Mail } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Wordmark } from "@/components/ui/BrandMark";
@@ -68,16 +68,6 @@ export function MobileTopBar() {
             </div>
           </div>
         </Popover>
-
-        <a
-          href={siteConfig.coffeeUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={messages.buyCoffee}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--yellow)] text-[var(--on-cat)] shadow-[var(--sh-sm)]"
-        >
-          <Coffee className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
-        </a>
 
         <Link
           href="/contact/"

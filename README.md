@@ -19,4 +19,4 @@ npm run build      # Static Next.js production export to out/
 npm run test:e2e   # Playwright end-to-end tests across desktop/tablet/mobile
 ```
 
-© 2026 UniKit · `UniKit.site`
+© 2026 UniKit · All Rights Reserved

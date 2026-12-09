@@ -3,24 +3,28 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, type ReactNode } from "react";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { Toaster } from "@/components/ui/Toaster";
 import { useHotkey } from "@/lib/hooks/useHotkey";
 import { uiActions } from "@/lib/hooks/useUi";
 import { stripLocale } from "@/lib/i18n/locales";
+import { useThemeChoice } from "@/lib/storage/theme";
+import { applyTheme, getThemeChoice } from "@/lib/storage/theme";
 import { CommandPalette } from "./CommandPalette";
 import { MobileBottomNav } from "./MobileBottomNav";
 import { MobileTopBar } from "./MobileTopBar";
 import { ShortcutsModal } from "./ShortcutsModal";
 import { Sidebar } from "./Sidebar";
-import { SupportPopup } from "./SupportPopup";
 
 export interface BreadcrumbHeaderProps {
   backHref?: string;
   backLabel?: string;
   eyebrow: string;
 }
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export function DesktopBreadcrumbBar({
   backHref,
@@ -57,11 +61,16 @@ export interface AppShellProps {
 }
 
 export function AppShell({ children }: AppShellProps) {
+  useThemeChoice();
   const pathname = stripLocale(usePathname() ?? "/");
   const isToolRoute = pathname.startsWith("/tools/");
 
   useHotkey("mod+k", uiActions.togglePalette, { allowInInputs: true });
   useHotkey("shift+?", uiActions.openShortcuts);
+
+  useIsomorphicLayoutEffect(() => {
+    applyTheme(getThemeChoice(), false);
+  }, []);
 
   useEffect(() => {
     if (
@@ -97,7 +106,6 @@ export function AppShell({ children }: AppShellProps) {
       {isToolRoute ? null : <MobileBottomNav />}
       <CommandPalette />
       <ShortcutsModal />
-      <SupportPopup />
       <Toaster />
     </div>
   );
