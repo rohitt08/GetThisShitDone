@@ -50,6 +50,7 @@ const config = [
   {
     ignores: [
       ".next/**",
+      ".wrangler/**",
       "out/**",
       "node_modules/**",
       "next-env.d.ts",
