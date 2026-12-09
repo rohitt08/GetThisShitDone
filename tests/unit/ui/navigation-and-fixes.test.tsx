@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import DocumentGeneratorEngine from "@/components/engines/DocumentGeneratorEngine";
 import { ContactClient } from "@/components/pages/ContactClient";
 import { CommandPalette } from "@/components/shell/CommandPalette";
+import { Sidebar } from "@/components/shell/Sidebar";
 import { ToolShell } from "@/components/tool";
 import { useObjectUrl } from "@/lib/hooks/useObjectUrl";
 import { uiActions } from "@/lib/hooks/useUi";
@@ -11,6 +12,7 @@ import { getTool } from "@/lib/registry";
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
   usePathname: () => "/",
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 describe("Navigation, Document INR PDF export, CommandPalette & Object URLs", () => {
@@ -106,6 +108,42 @@ describe("Navigation, Document INR PDF export, CommandPalette & Object URLs", ()
     expect(issueLink).toHaveAttribute(
       "href",
       "https://github.com/rohitt08/website-reverse-engineer-skill/issues"
+    );
+  });
+
+  it("renders Career in Sidebar with count 1 and working expand/collapse arrow", async () => {
+    render(<Sidebar />);
+    const careerLink = screen.getByRole("link", { name: /Career/i });
+    expect(careerLink).toHaveTextContent("1");
+
+    const expandBtn = screen.getByRole("button", { name: "Expand Career tools" });
+    expect(expandBtn).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.click(expandBtn);
+
+    const collapseBtn = screen.getByRole("button", { name: "Collapse Career tools" });
+    expect(collapseBtn).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("link", { name: "ATS Keyword Matcher" })).toHaveAttribute(
+      "href",
+      expect.stringMatching(/^\/career\/?\?tab=ats$/)
+    );
+    expect(screen.getByRole("link", { name: "Offer & Comp Breakdown" })).toHaveAttribute(
+      "href",
+      expect.stringMatching(/^\/career\/?\?tab=comp$/)
+    );
+    expect(screen.getByRole("link", { name: "LinkedIn & Bio Polisher" })).toHaveAttribute(
+      "href",
+      expect.stringMatching(/^\/career\/?\?tab=bio$/)
+    );
+    expect(screen.getByRole("link", { name: "All 1 →" })).toHaveAttribute(
+      "href",
+      expect.stringMatching(/^\/career\/?$/)
+    );
+
+    fireEvent.click(collapseBtn);
+    expect(screen.getByRole("button", { name: "Expand Career tools" })).toHaveAttribute(
+      "aria-expanded",
+      "false"
     );
   });
 });

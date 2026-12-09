@@ -4,7 +4,6 @@ import {
   ChevronDown,
   ChevronRight,
   Clock,
-  Coffee,
   Home,
   Mail,
   PanelLeftClose,
@@ -32,9 +31,141 @@ import {
   categoryHref,
 } from "@/lib/registry/categories";
 import { getTool } from "@/lib/registry";
+import type { LucideIcon } from "lucide-react";
 import type { CategoryId } from "@/lib/registry/types";
 import { useFavorites } from "@/lib/storage/favorites";
 import { usePreferences } from "@/lib/storage/preferences";
+
+type ExpandableSectionId = CategoryId | "career";
+
+interface SidebarCategoryQuickLink {
+  name: string;
+  href: string;
+}
+
+interface SidebarCategoryItemProps {
+  id: ExpandableSectionId;
+  name: string;
+  href: string;
+  count: number;
+  icon: LucideIcon;
+  collapsed: boolean;
+  active: boolean;
+  expanded: boolean;
+  onToggleExpand: () => void;
+  quickLinks: readonly SidebarCategoryQuickLink[];
+}
+
+function SidebarCategoryItem({
+  id,
+  name,
+  href,
+  count,
+  icon: Icon,
+  collapsed,
+  active,
+  expanded,
+  onToggleExpand,
+  quickLinks,
+}: SidebarCategoryItemProps) {
+  return (
+    <li data-cat={id}>
+      {collapsed ? (
+        <Tooltip content={`${name} (${count})`} side="right">
+          <Link
+            href={href}
+            prefetch={false}
+            aria-label={name}
+            aria-current={active ? "page" : undefined}
+            className={`flex h-9 w-9 items-center justify-center rounded-[var(--r-sm)] border transition-colors ${
+              active
+                ? "border-[var(--edge-strong)] bg-[var(--cat)] text-[var(--on-cat)] shadow-[var(--sh-sm)]"
+                : "border-transparent text-[var(--ink-2)] hover:bg-[var(--hover)] hover:text-[var(--ink)]"
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className={`inline-flex h-6 w-6 items-center justify-center rounded-[4px] border-[1.5px] border-[var(--edge)] ${
+                active ? "bg-[var(--surface)] text-[var(--ink)]" : "bg-[var(--cat)] text-[var(--on-cat)]"
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" strokeWidth={2.5} />
+            </span>
+          </Link>
+        </Tooltip>
+      ) : (
+        <div>
+          <div
+            className={`group flex items-center gap-1 rounded-[var(--r-sm)] pr-1 transition-colors ${
+              active
+                ? "bg-[var(--cat)] text-[var(--on-cat)] shadow-[var(--sh-sm)]"
+                : "text-[var(--ink-2)] hover:bg-[var(--hover)] hover:text-[var(--ink)]"
+            }`}
+          >
+            <Link
+              href={href}
+              prefetch={false}
+              aria-current={active ? "page" : undefined}
+              className="flex min-w-0 flex-1 items-center gap-2.5 px-2.5 py-1.5 text-[13.5px] font-semibold no-underline text-inherit"
+            >
+              <span
+                aria-hidden="true"
+                className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] border-[1.5px] border-[var(--edge)] ${
+                  active ? "bg-[var(--surface)] text-[var(--ink)]" : "bg-[var(--cat)] text-[var(--on-cat)]"
+                }`}
+              >
+                <Icon className="h-3 w-3" strokeWidth={2.75} />
+              </span>
+              <span className="truncate">{name}</span>
+              <span className="ml-auto font-mono text-[11px] tabular-nums opacity-70">
+                {count}
+              </span>
+            </Link>
+
+            <button
+              type="button"
+              aria-label={`${expanded ? "Collapse" : "Expand"} ${name} tools`}
+              aria-expanded={expanded}
+              onClick={onToggleExpand}
+              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] opacity-70 transition-opacity hover:bg-[var(--active)] hover:opacity-100"
+            >
+              {expanded ? (
+                <ChevronDown className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
+              ) : (
+                <ChevronRight className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
+              )}
+            </button>
+          </div>
+
+          {expanded ? (
+            <ul className="mt-1 space-y-0.5 pb-1 pl-9 pr-2">
+              {quickLinks.map((quick) => (
+                <li key={quick.href}>
+                  <Link
+                    href={quick.href}
+                    prefetch={false}
+                    className="block truncate rounded-[4px] px-2 py-1 text-[12px] font-medium text-[var(--ink-3)] no-underline hover:bg-[var(--hover)] hover:text-[var(--ink)]"
+                  >
+                    {quick.name}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link
+                  href={href}
+                  prefetch={false}
+                  className="block rounded-[4px] px-2 py-1 text-[12px] font-bold text-[var(--ink-2)] no-underline hover:bg-[var(--hover)] hover:text-[var(--ink)]"
+                >
+                  All {count} →
+                </Link>
+              </li>
+            </ul>
+          ) : null}
+        </div>
+      )}
+    </li>
+  );
+}
 
 export function Sidebar() {
   const rawPathname = usePathname() ?? "/";
@@ -44,11 +175,11 @@ export function Sidebar() {
   const { preferences, toggleSidebarCollapsed } = usePreferences();
   const { favorites } = useFavorites();
   const collapsed = preferences.sidebarCollapsed;
-  const [expandedCats, setExpandedCats] = useState<Partial<Record<CategoryId, boolean>>>(
+  const [expandedCats, setExpandedCats] = useState<Partial<Record<ExpandableSectionId, boolean>>>(
     {}
   );
 
-  const toggleCategoryExpand = (id: CategoryId, currentlyExpanded: boolean) => {
+  const toggleCategoryExpand = (id: ExpandableSectionId, currentlyExpanded: boolean) => {
     setExpandedCats((prev) => ({ ...prev, [id]: !currentlyExpanded }));
   };
 
@@ -241,155 +372,43 @@ export function Sidebar() {
           )}
           <ul className={collapsed ? "flex flex-col items-center gap-0.5" : "space-y-0.5"}>
             {CATEGORIES.map((cat) => {
-              const Icon = cat.icon;
               const href = categoryHref(cat.id);
               const active = isActivePath(href);
               const isExpanded = expandedCats[cat.id] ?? active;
-              const CareerIcon = CAREER_PROMO.icon;
               const careerActive = isActivePath(CAREER_PROMO.href);
+              const careerExpanded = expandedCats.career ?? careerActive;
 
               return (
                 <Fragment key={cat.id}>
-                  <li data-cat={cat.id}>
-                    {collapsed ? (
-                      <Tooltip content={`${cat.name} (${cat.count})`} side="right">
-                        <Link
-                          href={href}
-                          prefetch={false}
-                          aria-label={cat.name}
-                          aria-current={active ? "page" : undefined}
-                          className={`flex h-9 w-9 items-center justify-center rounded-[var(--r-sm)] border transition-colors ${
-                            active
-                              ? "border-[var(--edge-strong)] bg-[var(--cat)] text-[var(--on-cat)] shadow-[var(--sh-sm)]"
-                              : "border-transparent text-[var(--ink-2)] hover:bg-[var(--hover)] hover:text-[var(--ink)]"
-                          }`}
-                        >
-                          <span
-                            aria-hidden="true"
-                            className={`inline-flex h-6 w-6 items-center justify-center rounded-[4px] border-[1.5px] border-[var(--edge)] text-[var(--on-cat)] ${
-                              active ? "bg-[var(--surface)]" : "bg-[var(--cat)]"
-                            }`}
-                          >
-                            <Icon className="h-3.5 w-3.5" strokeWidth={2.5} />
-                          </span>
-                        </Link>
-                      </Tooltip>
-                    ) : (
-                      <div>
-                        <div
-                          className={`group flex items-center gap-1 rounded-[var(--r-sm)] pr-1 transition-colors ${
-                            active
-                              ? "bg-[var(--cat)] text-[var(--on-cat)] shadow-[var(--sh-sm)]"
-                              : "text-[var(--ink-2)] hover:bg-[var(--hover)] hover:text-[var(--ink)]"
-                          }`}
-                        >
-                          <Link
-                            href={href}
-                            prefetch={false}
-                            aria-current={active ? "page" : undefined}
-                            className="flex min-w-0 flex-1 items-center gap-2.5 px-2.5 py-1.5 text-[13.5px] font-semibold no-underline text-inherit"
-                          >
-                            <span
-                              aria-hidden="true"
-                              className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] border-[1.5px] border-[var(--edge)] text-[var(--on-cat)] ${
-                                active ? "bg-[var(--surface)]" : "bg-[var(--cat)]"
-                              }`}
-                            >
-                              <Icon className="h-3 w-3" strokeWidth={2.75} />
-                            </span>
-                            <span className="truncate">{cat.name}</span>
-                            <span className="ml-auto font-mono text-[11px] tabular-nums opacity-70">
-                              {cat.count}
-                            </span>
-                          </Link>
-
-                          <button
-                            type="button"
-                            aria-label={`${isExpanded ? "Collapse" : "Expand"} ${cat.name} tools`}
-                            aria-expanded={isExpanded}
-                            onClick={() => toggleCategoryExpand(cat.id, isExpanded)}
-                            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] opacity-70 transition-opacity hover:bg-[var(--active)] hover:opacity-100"
-                          >
-                            {isExpanded ? (
-                              <ChevronDown className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
-                            ) : (
-                              <ChevronRight className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
-                            )}
-                          </button>
-                        </div>
-
-                        {isExpanded ? (
-                          <ul className="mt-1 space-y-0.5 pb-1 pl-9 pr-2">
-                            {(cat.quickLinks ?? []).map((quick) => (
-                              <li key={quick.id}>
-                                <Link
-                                  href={`/tools/${quick.id}/`}
-                                  prefetch={false}
-                                  className="block truncate rounded-[4px] px-2 py-1 text-[12px] font-medium text-[var(--ink-3)] no-underline hover:bg-[var(--hover)] hover:text-[var(--ink)]"
-                                >
-                                  {quick.name}
-                                </Link>
-                              </li>
-                            ))}
-                            <li>
-                              <Link
-                                href={href}
-                                prefetch={false}
-                                className="block rounded-[4px] px-2 py-1 text-[12px] font-bold text-[var(--ink-2)] no-underline hover:bg-[var(--hover)] hover:text-[var(--ink)]"
-                              >
-                                All {cat.count} →
-                              </Link>
-                            </li>
-                          </ul>
-                        ) : null}
-                      </div>
-                    )}
-                  </li>
+                  <SidebarCategoryItem
+                    id={cat.id}
+                    name={cat.name}
+                    href={href}
+                    count={cat.count}
+                    icon={cat.icon}
+                    collapsed={collapsed}
+                    active={active}
+                    expanded={isExpanded}
+                    onToggleExpand={() => toggleCategoryExpand(cat.id, isExpanded)}
+                    quickLinks={(cat.quickLinks ?? []).map((q) => ({
+                      name: q.name,
+                      href: `/tools/${q.id}/`,
+                    }))}
+                  />
 
                   {cat.id === CAREER_AFTER ? (
-                    <li data-cat="career">
-                      <Tooltip
-                        content={`${CAREER_PROMO.name} (${CAREER_PROMO.count})`}
-                        side="right"
-                        disabled={!collapsed}
-                      >
-                        <Link
-                          href={CAREER_PROMO.href}
-                          prefetch={false}
-                          aria-label={collapsed ? CAREER_PROMO.name : undefined}
-                          aria-current={careerActive ? "page" : undefined}
-                          className={`flex items-center rounded-[var(--r-sm)] font-semibold no-underline transition-colors ${
-                            collapsed
-                              ? "h-9 w-9 justify-center"
-                              : "gap-2.5 px-2.5 py-1.5 text-[13.5px]"
-                          } ${
-                            careerActive
-                              ? "bg-[var(--cat)] text-[var(--on-cat)] shadow-[var(--sh-sm)]"
-                              : "text-[var(--ink-2)] hover:bg-[var(--hover)] hover:text-[var(--ink)]"
-                          }`}
-                        >
-                          <span
-                            aria-hidden="true"
-                            className={`inline-flex shrink-0 items-center justify-center rounded-[4px] border-[1.5px] border-[var(--edge)] text-[var(--on-cat)] ${
-                              collapsed ? "h-6 w-6" : "h-5 w-5"
-                            } ${careerActive ? "bg-[var(--surface)]" : "bg-[var(--cat)]"}`}
-                          >
-                            <CareerIcon
-                              className={collapsed ? "h-3.5 w-3.5" : "h-3 w-3"}
-                              strokeWidth={2.75}
-                            />
-                          </span>
-                          {collapsed ? null : (
-                            <>
-                              <span className="truncate">{CAREER_PROMO.name}</span>
-                              <span className="ml-auto font-mono text-[11px] tabular-nums opacity-70">
-                                {CAREER_PROMO.count}
-                              </span>
-                            </>
-                          )}
-                        </Link>
-                      </Tooltip>
-                    </li>
+                    <SidebarCategoryItem
+                      id="career"
+                      name={CAREER_PROMO.name}
+                      href={CAREER_PROMO.href}
+                      count={CAREER_PROMO.count}
+                      icon={CAREER_PROMO.icon}
+                      collapsed={collapsed}
+                      active={careerActive}
+                      expanded={careerExpanded}
+                      onToggleExpand={() => toggleCategoryExpand("career", careerExpanded)}
+                      quickLinks={CAREER_PROMO.quickLinks}
+                    />
                   ) : null}
                 </Fragment>
               );
@@ -404,21 +423,6 @@ export function Sidebar() {
           collapsed ? "flex flex-col items-center gap-1 px-1.5 py-2" : "space-y-2.5 px-3 py-2.5"
         }`}
       >
-        <Tooltip content={messages.buyCoffee} side="right" disabled={!collapsed}>
-          <a
-            href={siteConfig.coffeeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={collapsed ? messages.buyCoffee : undefined}
-            className={`press flex items-center justify-center gap-2 rounded-[var(--r-sm)] border border-[var(--edge)] bg-[var(--yellow)] font-bold text-[var(--on-cat)] no-underline shadow-[var(--sh-sm)] ${
-              collapsed ? "h-9 w-9" : "h-9 w-full px-3 text-[13px]"
-            }`}
-          >
-            <Coffee className="h-4 w-4 shrink-0" strokeWidth={2.5} aria-hidden="true" />
-            {collapsed ? null : <span>{messages.buyCoffee}</span>}
-          </a>
-        </Tooltip>
-
         {collapsed ? (
           <div className="flex flex-col items-center gap-0.5">
             <Tooltip content={messages.contact} side="right">

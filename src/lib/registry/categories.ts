@@ -191,6 +191,11 @@ export const CAREER_PROMO = {
   href: "/career/",
   count: 1,
   icon: Sparkles,
+  quickLinks: [
+    { href: "/career/?tab=ats", name: "ATS Keyword Matcher" },
+    { href: "/career/?tab=comp", name: "Offer & Comp Breakdown" },
+    { href: "/career/?tab=bio", name: "LinkedIn & Bio Polisher" },
+  ],
 } as const;
 
 export const FILE_KIND_LABEL: Record<FileKind, string> = {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { siteConfig } from "@/config/site";
 
 export type ThemeChoice = "light" | "dark" | "system";
@@ -109,6 +109,9 @@ export function useThemeChoice(): {
     () => "system"
   );
   const resolved = resolveTheme(choice);
+  useEffect(() => {
+    applyTheme(choice, false);
+  }, [choice]);
   return {
     choice,
     resolved,

@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Briefcase, Calculator, CheckCircle2, FileCheck2, Sparkles } from "lucide-react";
 import { DesktopBreadcrumbBar } from "@/components/shell/AppShell";
 import { CopyButton, Input, InspectorMetricGrid, SegmentedControl, Textarea, ToolActionBar, WorkbenchPane } from "@/components/tool";
@@ -24,8 +25,23 @@ function extractTerms(text: string): string[] {
   return Array.from(new Set(words.filter((w) => !STOP_WORDS.has(w))));
 }
 
+type CareerTab = "ats" | "comp" | "bio";
+
+function CareerTabSync({ onSelectTab }: { onSelectTab: (tab: CareerTab) => void }) {
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const requested = searchParams.get("tab");
+    if (requested === "ats" || requested === "comp" || requested === "bio") {
+      onSelectTab(requested);
+    }
+  }, [onSelectTab, searchParams]);
+
+  return null;
+}
+
 export function CareerToolkit() {
-  const [tab, setTab] = useState<"ats" | "comp" | "bio">("ats");
+  const [tab, setTab] = useState<CareerTab>("ats");
   const [resume, setResume] = useState(SAMPLE_RESUME);
   const [jobDesc, setJobDesc] = useState(SAMPLE_JD);
 
@@ -66,6 +82,9 @@ export function CareerToolkit() {
 
   return (
     <div className="min-w-0">
+      <Suspense fallback={null}>
+        <CareerTabSync onSelectTab={setTab} />
+      </Suspense>
       <DesktopBreadcrumbBar backHref="/" backLabel="Home" eyebrow="Career Toolkit" />
       <div className="mx-auto max-w-[1160px] space-y-6 px-4 py-6 pb-12 sm:px-6">
 
