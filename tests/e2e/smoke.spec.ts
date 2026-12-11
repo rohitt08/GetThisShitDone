@@ -9,6 +9,9 @@ test("Static export smoke route renders cleanly across viewports", async ({ page
     "https://getthisshitdone.com/"
   );
   await expect(
+    page.locator('head meta[name="google-adsense-account"][content="ca-pub-4877809356211465"]')
+  ).toHaveCount(1);
+  await expect(
     page.locator(
       'head script[async][crossorigin="anonymous"][src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4877809356211465"]'
     )
@@ -42,6 +45,7 @@ test("Static export smoke route renders cleanly across viewports", async ({ page
 
   // Verify brand assets & manifests serve cleanly
   for (const assetPath of [
+    "/ads.txt",
     "/manifest.webmanifest",
     "/favicon.svg",
     "/favicon.ico",
@@ -57,6 +61,9 @@ test("Static export smoke route renders cleanly across viewports", async ({ page
     const res = await page.request.get(assetPath);
     expect(res.status(), `Asset ${assetPath}`).toBe(200);
   }
+
+  const adsTxtRes = await page.request.get("/ads.txt");
+  expect(await adsTxtRes.text()).toContain("pub-4877809356211465");
 
   const manifestRes = await page.request.get("/manifest.webmanifest");
   const manifest = await manifestRes.json();

@@ -180,11 +180,11 @@ export function PrivacyClient() {
           </h2>
           <div className="space-y-3 text-[14.5px] leading-relaxed text-[var(--ink-2)]">
             <p>
-              Standard tools never make network requests during execution. The browser only downloads static HTML, JS, CSS, bundled font assets, and the{" "}
+              Standard tools never upload or transmit your files or pasted inputs. The browser downloads static HTML, JS, CSS, bundled font assets, the{" "}
               <code className="rounded-[var(--r-xs)] border border-[var(--edge-strong)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--ink)]">
                 /sw.js
               </code>{" "}
-              Service Worker cache so routes work offline.
+              Service Worker cache for offline routing, and Google AdSense scripts for displaying ads.
             </p>
             <p>
               SVG and Markdown previews sanitize inline scripts and strip untrusted remote content. The sole explicit network exception is the{" "}
@@ -192,6 +192,38 @@ export function PrivacyClient() {
                 HTTP Client
               </Link>{" "}
               tool, which sends a direct browser request only when you click Send.
+            </p>
+          </div>
+        </section>
+
+        <section className="grid gap-4 border-t border-[var(--edge)] py-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8">
+          <h2 className="font-display text-[16px] font-bold uppercase tracking-[0.02em] text-[var(--ink)]">
+            Advertising &amp; cookies
+          </h2>
+          <div className="space-y-3 text-[14.5px] leading-relaxed text-[var(--ink-2)]">
+            <p>
+              GetThisShitDone displays advertisements served by third-party vendors, including Google AdSense, to keep all tools free. Tool inputs, uploaded files, and processed outputs remain strictly inside your browser and are never shared with advertising networks.
+            </p>
+            <p>
+              Google and its partners may use cookies to serve ads based on your prior visits to this site or other websites on the internet. You can opt out of personalized advertising anytime through{" "}
+              <a
+                href="https://myadcenter.google.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[var(--accent-ink)] underline underline-offset-4"
+              >
+                Google Ads Settings
+              </a>{" "}
+              or{" "}
+              <a
+                href="https://www.aboutads.info/choices/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[var(--accent-ink)] underline underline-offset-4"
+              >
+                aboutads.info
+              </a>
+              .
             </p>
           </div>
         </section>

@@ -54,7 +54,16 @@ function ToolStatusFooter() {
         )}
         <span>{status.text}</span>
       </div>
-      <span className="font-mono text-[11px]">Runs in this browser · nothing uploaded</span>
+      <div className="flex items-center gap-3 font-mono text-[11px]">
+        <Link href="/privacy/" prefetch={false} className="text-[var(--ink-3)] no-underline hover:text-[var(--accent-ink)]">
+          Privacy
+        </Link>
+        <Link href="/contact/" prefetch={false} className="text-[var(--ink-3)] no-underline hover:text-[var(--accent-ink)]">
+          Contact
+        </Link>
+        <span aria-hidden="true">·</span>
+        <span>Runs in this browser · nothing uploaded</span>
+      </div>
     </footer>
   );
 }
