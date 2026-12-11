@@ -1,6 +1,12 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Phase 2 Developer Hub, Registry, Routing & Persistence", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route("https://pagead2.googlesyndication.com/**", (route) =>
+      route.fulfill({ status: 200, contentType: "application/javascript", body: "" })
+    );
+  });
+
   test("renders 134 developer tools, filters live by search and type, sorts, and favorites", async ({
     page,
   }) => {

@@ -16,6 +16,12 @@ const EXPECTED_CATEGORY_COUNTS: Array<{ id: string; count: number; heading: RegE
 ];
 
 test.describe("Full 548-Tool GetThisShitDone Platform Parity & Smooth UX", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route("https://pagead2.googlesyndication.com/**", (route) =>
+      route.fulfill({ status: 200, contentType: "application/javascript", body: "" })
+    );
+  });
+
   test("verifies all 12 categories, /career/, and all 548 tool routes return HTTP 200 with zero console/page errors", async ({
     page,
     viewport,
@@ -87,7 +93,11 @@ test.describe("Full 548-Tool GetThisShitDone Platform Parity & Smooth UX", () =>
     page.on("request", (req) => {
       const u = new URL(req.url());
       if (u.protocol === "blob:" || u.protocol === "data:") return;
-      if (u.hostname !== "127.0.0.1" && u.hostname !== "localhost") {
+      if (
+        u.hostname !== "127.0.0.1" &&
+        u.hostname !== "localhost" &&
+        !(u.hostname === "pagead2.googlesyndication.com" && req.method() === "GET")
+      ) {
         networkAlerts.push(`EXTERNAL: ${req.url()}`);
       }
       if (req.method() !== "GET" && req.method() !== "HEAD") {

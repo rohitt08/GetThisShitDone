@@ -112,6 +112,11 @@ export default function RootLayout({
           suppressHydrationWarning
         />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4877809356211465"
+          crossOrigin="anonymous"
+        />
       </head>
       <body>
         <AppShell>{children}</AppShell>

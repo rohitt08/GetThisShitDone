@@ -8,6 +8,11 @@ test("Static export smoke route renders cleanly across viewports", async ({ page
     "content",
     "https://getthisshitdone.com/"
   );
+  await expect(
+    page.locator(
+      'head script[async][crossorigin="anonymous"][src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4877809356211465"]'
+    )
+  ).toHaveCount(1);
 
   await page.goto("/developer/");
   await expect(page.locator("h1")).toHaveText("Developer tools");

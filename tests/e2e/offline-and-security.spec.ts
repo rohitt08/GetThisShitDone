@@ -9,6 +9,12 @@ function ensureScreenshotDir() {
 }
 
 test.describe("Phase 4 Parity, Responsive, Zero-Upload & Offline QA", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route("https://pagead2.googlesyndication.com/**", (route) =>
+      route.fulfill({ status: 200, contentType: "application/javascript", body: "" })
+    );
+  });
+
   test("crawls all core routes and all 134 tool routes with zero errors or crash fallbacks", async ({
     page,
     viewport,
@@ -224,7 +230,11 @@ test.describe("Phase 4 Parity, Responsive, Zero-Upload & Offline QA", () => {
     const externalOrMutatingRequests: string[] = [];
     page.on("request", (req) => {
       const url = new URL(req.url());
-      if (url.hostname !== "127.0.0.1" && url.hostname !== "localhost") {
+      if (
+        url.hostname !== "127.0.0.1" &&
+        url.hostname !== "localhost" &&
+        !(url.hostname === "pagead2.googlesyndication.com" && req.method() === "GET")
+      ) {
         externalOrMutatingRequests.push(`EXTERNAL: ${req.method()} ${req.url()}`);
       }
       if (req.method() !== "GET" && req.method() !== "HEAD") {

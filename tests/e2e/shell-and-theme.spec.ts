@@ -1,6 +1,12 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Phase 1 design tokens and responsive app shell", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route("https://pagead2.googlesyndication.com/**", (route) =>
+      route.fulfill({ status: 200, contentType: "application/javascript", body: "" })
+    );
+  });
+
   test("verifies light/dark 60-30-10 CSS tokens and surfaces", async ({ page }) => {
     await page.goto("/developer/");
 

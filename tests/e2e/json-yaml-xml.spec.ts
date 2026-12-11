@@ -1,6 +1,12 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Batch 3.1 Browser Verification — All 17 JSON, YAML & XML Tools", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route("https://pagead2.googlesyndication.com/**", (route) =>
+      route.fulfill({ status: 200, contentType: "application/javascript", body: "" })
+    );
+  });
+
   test("verifies all 5 json-studio routes + worker offloading on >= 100KB payloads", async ({
     page,
     viewport,
