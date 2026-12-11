@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ToolHost } from "@/components/tool/ToolHost";
-import { siteConfig } from "@/config/site";
-import { allTools, getTool } from "@/lib/registry";
-import { getCategory } from "@/lib/registry/categories";
-import { buildToolJsonLd } from "@/lib/seo/jsonld";
+import { ToolHost } from "@frontend/workspace/ToolHost";
+import { siteConfig } from "@backend/config/site";
+import { allTools, getTool } from "@backend/catalog";
+import { getCategory } from "@backend/catalog/categories";
+import { buildToolJsonLd } from "@backend/seo/jsonld";
 import {
   buildPageMetadata,
   formatToolSeoDescription,
   formatToolSeoTitle,
-} from "@/lib/seo/metadata";
+} from "@backend/seo/metadata";
 
 export function generateStaticParams(): { id: string }[] {
   return allTools().map((tool) => ({ id: tool.id }));

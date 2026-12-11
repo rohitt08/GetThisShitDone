@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { CareerToolkit } from "@/components/career/CareerToolkit";
-import { siteConfig } from "@/config/site";
-import { buildUtilityPageJsonLd } from "@/lib/seo/jsonld";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import { CareerToolkit } from "@frontend/pages/CareerToolkit";
+import { siteConfig } from "@backend/config/site";
+import { buildUtilityPageJsonLd } from "@backend/seo/jsonld";
+import { buildPageMetadata } from "@backend/seo/metadata";
 
 const DESCRIPTION =
   "Match your resume against job descriptions locally, calculate total compensation offers, and polish LinkedIn headlines offline in your browser.";

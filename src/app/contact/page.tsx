@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
-import { ContactClient } from "@/components/pages/ContactClient";
-import { siteConfig } from "@/config/site";
-import { buildUtilityPageJsonLd } from "@/lib/seo/jsonld";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import { ContactClient } from "@frontend/pages/ContactClient";
+import { siteConfig } from "@backend/config/site";
+import { buildUtilityPageJsonLd } from "@backend/seo/jsonld";
+import { buildPageMetadata } from "@backend/seo/metadata";
 
 const DESCRIPTION =
-  "Report a bug, request a new offline browser tool, or send feedback directly to the UniKit maintainer by email or GitHub Issues.";
+  "Report a bug, request a new offline browser tool, or send feedback directly to the GetThisShitDone team by email.";
 
 export const metadata: Metadata = buildPageMetadata({
   title: `Contact & Feedback — Bug Reports & Ideas | ${siteConfig.name}`,
   description: DESCRIPTION,
   path: "/contact/",
-  keywords: ["contact UniKit", "bug report", "feature request", "GitHub issues"],
+  keywords: ["contact GetThisShitDone", "bug report", "feature request", "local tools"],
 });
 
 export default function ContactPage() {

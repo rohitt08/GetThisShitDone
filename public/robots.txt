@@ -68,6 +68,6 @@ Disallow: /favorites/
 Disallow: /recent/
 Disallow: /offline/
 
-Sitemap: https://unikit.site/sitemap.xml
-# LLMs: https://unikit.site/llms.txt
-# LLMs Full: https://unikit.site/llms-full.txt
+Sitemap: https://getthisshitdone.com/sitemap.xml
+# LLMs: https://getthisshitdone.com/llms.txt
+# LLMs Full: https://getthisshitdone.com/llms-full.txt

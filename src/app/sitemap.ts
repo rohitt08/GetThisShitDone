@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
-import { siteConfig } from "@/config/site";
-import { allTools } from "@/lib/registry";
-import { CATEGORIES } from "@/lib/registry/categories";
+import { siteConfig } from "@backend/config/site";
+import { allTools } from "@backend/catalog";
+import { CATEGORIES } from "@backend/catalog/categories";
 
 export const dynamic = "force-static";
 

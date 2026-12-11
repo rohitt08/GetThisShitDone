@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { FavoritesClient } from "@/components/pages/FavoritesClient";
-import { siteConfig } from "@/config/site";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import { FavoritesClient } from "@frontend/pages/FavoritesClient";
+import { siteConfig } from "@backend/config/site";
+import { buildPageMetadata } from "@backend/seo/metadata";
 
 export const metadata: Metadata = buildPageMetadata({
   title: `Favorites — ${siteConfig.name}`,

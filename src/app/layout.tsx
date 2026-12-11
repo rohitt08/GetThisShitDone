@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
-import { AppShell } from "@/components/shell/AppShell";
-import { siteConfig } from "@/config/site";
+import { AppShell } from "@frontend/layout/AppShell";
+import { siteConfig } from "@backend/config/site";
 import "./globals.css";
 
 const plusJakartaSans = localFont({
@@ -40,12 +40,18 @@ export const metadata: Metadata = {
   alternates: {
     canonical: `${siteConfig.baseUrl}/`,
   },
-  verification: {
-    google: siteConfig.verification.google,
-    ...(siteConfig.verification.bing
-      ? { other: { "msvalidate.01": siteConfig.verification.bing } }
-      : {}),
-  },
+  ...(siteConfig.verification.google || siteConfig.verification.bing
+    ? {
+        verification: {
+          ...(siteConfig.verification.google
+            ? { google: siteConfig.verification.google }
+            : {}),
+          ...(siteConfig.verification.bing
+            ? { other: { "msvalidate.01": siteConfig.verification.bing } }
+            : {}),
+        },
+      }
+    : {}),
   icons: {
     icon: [
       { url: "/favicon.svg", type: "image/svg+xml" },

@@ -1,8 +1,8 @@
 import { ArrowLeft, SearchX } from "lucide-react";
 import Link from "next/link";
-import { DesktopBreadcrumbBar } from "@/components/shell/AppShell";
-import { Kbd } from "@/components/ui/Kbd";
-import { CATEGORIES, categoryHref } from "@/lib/registry/categories";
+import { DesktopBreadcrumbBar } from "@frontend/layout/AppShell";
+import { Kbd } from "@frontend/components/Kbd";
+import { CATEGORIES, categoryHref } from "@backend/catalog/categories";
 
 export default function NotFound() {
   return (
@@ -26,7 +26,7 @@ export default function NotFound() {
           </div>
 
           <p className="text-[14px] leading-relaxed text-[var(--ink-2)]">
-            This URL does not match any registered UniKit tool or category. Use{" "}
+            This URL does not match any registered GetThisShitDone tool or category. Use{" "}
             <Kbd combo="mod+k" />{" "}
             to search all local tools or jump straight into a category below.
           </p>

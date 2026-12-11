@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CategoryView } from "@/components/shell/CategoryView";
-import { siteConfig } from "@/config/site";
-import { toolsInCategory } from "@/lib/registry";
-import { CATEGORIES, getCategory } from "@/lib/registry/categories";
-import type { CategoryId } from "@/lib/registry/types";
-import { buildCategoryJsonLd } from "@/lib/seo/jsonld";
+import { CategoryView } from "@frontend/layout/CategoryView";
+import { siteConfig } from "@backend/config/site";
+import { toolsInCategory } from "@backend/catalog";
+import { CATEGORIES, getCategory } from "@backend/catalog/categories";
+import type { CategoryId } from "@backend/catalog/types";
+import { buildCategoryJsonLd } from "@backend/seo/jsonld";
 import {
   buildPageMetadata,
   formatCategorySeoDescription,
   formatCategorySeoTitle,
-} from "@/lib/seo/metadata";
+} from "@backend/seo/metadata";
 
 export function generateStaticParams(): { category: CategoryId }[] {
   return CATEGORIES.map((c) => ({ category: c.id }));

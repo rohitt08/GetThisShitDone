@@ -1,13 +1,13 @@
 {
   "id": "/",
-  "name": "UniKit — the local toolbox",
-  "short_name": "UniKit",
+  "name": "GetThisShitDone — the local toolbox",
+  "short_name": "GetThisShitDone",
   "description": "Tools for files, images, documents, data and code. Nothing leaves your device.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f7f5f0",
-  "theme_color": "#f7f5f0",
+  "background_color": "#F5F2EB",
+  "theme_color": "#F5F2EB",
   "categories": ["utilities", "developer", "productivity"],
   "icons": [
     { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },

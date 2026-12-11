@@ -1,33 +1,33 @@
 import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
-import { siteConfig } from "@/config/site";
-import { allTools, TOOL_COUNT, toolsInCategory } from "@/lib/registry";
-import { CATEGORIES, getCategory } from "@/lib/registry/categories";
+import { siteConfig } from "@backend/config/site";
+import { allTools, TOOL_COUNT, toolsInCategory } from "@backend/catalog";
+import { CATEGORIES, getCategory } from "@backend/catalog/categories";
 import {
   buildCategoryJsonLd,
   buildHomeJsonLd,
   buildToolJsonLd,
   buildUtilityPageJsonLd,
-} from "@/lib/seo/jsonld";
-import { buildLlmsFullTxt, buildLlmsTxt } from "@/lib/seo/llms";
+} from "@backend/seo/jsonld";
+import { buildLlmsFullTxt, buildLlmsTxt } from "@backend/seo/llms";
 import {
   buildPageMetadata,
   formatCategorySeoDescription,
   formatCategorySeoTitle,
   formatToolSeoDescription,
   formatToolSeoTitle,
-} from "@/lib/seo/metadata";
+} from "@backend/seo/metadata";
 
 describe("SEO, Sitemap, llms.txt, Open Graph, JSON-LD & Verification Metadata", () => {
-  it("stores the Google Search Console verification token", () => {
+  it("stores optional search engine verification tokens from environment without stale hardcoded IDs", () => {
     expect(siteConfig.verification.google).toBe(
-      "_ngi0HtzhodHMSgzesG2aOErWwS2cLXpm5LHp6eQ4XY"
+      process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ?? ""
     );
   });
 
   it("builds complete canonical, OpenGraph, Twitter, and robots metadata", () => {
     const publicMeta = buildPageMetadata({
-      title: "Sample — UniKit",
+      title: "Sample — GetThisShitDone",
       description: "Sample local tool page",
       path: "/developer/",
       keywords: ["developer", "local"],
@@ -41,13 +41,13 @@ describe("SEO, Sitemap, llms.txt, Open Graph, JSON-LD & Verification Metadata", 
     });
     expect(publicMeta.twitter).toMatchObject({
       card: "summary_large_image",
-      title: "Sample — UniKit",
+      title: "Sample — GetThisShitDone",
     });
     expect(publicMeta.robots).toMatchObject({ index: true, follow: true });
     expect(publicMeta.keywords).toEqual(["developer", "local"]);
 
     const hiddenMeta = buildPageMetadata({
-      title: "Settings — UniKit",
+      title: "Settings — GetThisShitDone",
       description: "Local preferences",
       path: "/settings/",
       noIndex: true,
@@ -104,7 +104,7 @@ describe("SEO, Sitemap, llms.txt, Open Graph, JSON-LD & Verification Metadata", 
     const contactLd = buildUtilityPageJsonLd({
       pageType: "ContactPage",
       name: "Contact",
-      description: "Contact UniKit",
+      description: "Contact GetThisShitDone",
       path: "/contact/",
       breadcrumbName: "Contact",
     });

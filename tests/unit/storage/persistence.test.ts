@@ -1,17 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { clearFavorites, loadFavorites, resetFavoritesMemoryCache, toggleFavorite } from "@/lib/storage/favorites";
-import { clearHandoff, peekHandoff, setHandoff } from "@/lib/storage/handoff";
+import { clearFavorites, loadFavorites, resetFavoritesMemoryCache, toggleFavorite } from "@backend/storage/favorites";
+import { clearHandoff, peekHandoff, setHandoff } from "@backend/storage/handoff";
 import {
   getStorageSummary,
   idbGet,
   idbPut,
   isUsingMemoryStore,
   resetIdbForTests,
-} from "@/lib/storage/idb";
+} from "@backend/storage/idb";
 import {
   resetPreferencesMemoryCache,
   setPreferences,
-} from "@/lib/storage/preferences";
+} from "@backend/storage/preferences";
 import {
   MAX_FILE_COPY_BYTES,
   MAX_RECENT_FILES,
@@ -21,7 +21,7 @@ import {
   recordFileOpen,
   recordToolUse,
   resetRecentsMemoryCache,
-} from "@/lib/storage/recents";
+} from "@backend/storage/recents";
 
 describe("Phase 2 IDB persistence, eviction, and MemoryStore fallback", () => {
   beforeEach(async () => {

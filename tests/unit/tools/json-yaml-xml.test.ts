@@ -9,14 +9,14 @@ import {
   parseJsonInput,
   runJsonTransform,
   unflattenJson,
-} from "@/lib/tools/json";
-import { formatXml } from "@/lib/tools/xml-formatter";
-import { transformYaml } from "@/lib/tools/yaml-formatter";
+} from "@backend/processors/json";
+import { formatXml } from "@backend/processors/xml-formatter";
+import { transformYaml } from "@backend/processors/yaml-formatter";
 import {
   createWorkerClient,
   WorkerCallError,
   type WorkerLike,
-} from "@/workers/createWorkerClient";
+} from "@backend/workers/createWorkerClient";
 
 describe("Batch 3.1 Pure Logic — JSON, YAML, XML & Worker RPC", () => {
   it("parses and formats valid JSON & JSONL and pinpoints syntax errors with line/column", () => {

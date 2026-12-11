@@ -1,4 +1,4 @@
-import { buildLlmsTxt } from "@/lib/seo/llms";
+import { buildLlmsTxt } from "@backend/seo/llms";
 
 export const dynamic = "force-static";
 

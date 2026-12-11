@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { WifiOff } from "lucide-react";
 import Link from "next/link";
-import { DesktopBreadcrumbBar } from "@/components/shell/AppShell";
-import { siteConfig } from "@/config/site";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import { DesktopBreadcrumbBar } from "@frontend/layout/AppShell";
+import { siteConfig } from "@backend/config/site";
+import { buildPageMetadata } from "@backend/seo/metadata";
 
 export const metadata: Metadata = buildPageMetadata({
   title: `Offline — ${siteConfig.name}`,

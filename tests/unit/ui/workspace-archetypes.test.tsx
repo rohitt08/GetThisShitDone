@@ -17,16 +17,16 @@ import {
   ToolShell,
   WorkbenchPane,
   WorkbenchStudioLayout,
-} from "@/components/tool";
-import { Toaster, clearToasts } from "@/components/ui/Toaster";
+} from "@frontend/workspace";
+import { Toaster, clearToasts } from "@frontend/components/Toaster";
 import {
   countLines,
   downloadText,
   formatByteDelta,
   utf8ByteLength,
-} from "@/lib/file/clipboard";
-import { getTool } from "@/lib/registry";
-import { setHandoff } from "@/lib/storage/handoff";
+} from "@backend/files/clipboard";
+import { getTool } from "@backend/catalog";
+import { setHandoff } from "@backend/storage/handoff";
 
 function mockMatchMedia(matches: boolean) {
   Object.defineProperty(window, "matchMedia", {

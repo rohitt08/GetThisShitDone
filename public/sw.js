@@ -1,4 +1,4 @@
-const CACHE_NAME = "unikit-local-v3";
+const CACHE_NAME = "getthisshitdone-local-v1";
 const PRECACHE_URLS = [
   "/",
   "/images/",
@@ -22,11 +22,8 @@ const PRECACHE_URLS = [
   "/offline/",
   "/pdf.worker.min.mjs",
   "/manifest.webmanifest",
-  "/manifest.json",
   "/favicon.svg",
   "/favicon.ico",
-  "/icon.svg",
-  "/logo.svg",
   "/apple-touch-icon.png",
   "/icon-192.png",
   "/icon-512.png",
@@ -35,11 +32,8 @@ const PRECACHE_URLS = [
 const STATIC_ASSET_PATHS = new Set([
   "/pdf.worker.min.mjs",
   "/manifest.webmanifest",
-  "/manifest.json",
   "/favicon.svg",
   "/favicon.ico",
-  "/icon.svg",
-  "/logo.svg",
   "/apple-touch-icon.png",
   "/icon-192.png",
   "/icon-512.png",

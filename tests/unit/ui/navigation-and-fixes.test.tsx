@@ -1,15 +1,15 @@
 import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import DocumentGeneratorEngine from "@/components/engines/DocumentGeneratorEngine";
-import { ContactClient } from "@/components/pages/ContactClient";
-import { PrivacyClient } from "@/components/pages/PrivacyClient";
-import { SettingsClient } from "@/components/pages/SettingsClient";
-import { CommandPalette } from "@/components/shell/CommandPalette";
-import { DirectoryList } from "@/components/shell/NavDrawer";
-import { ToolShell } from "@/components/tool";
-import { useObjectUrl } from "@/lib/hooks/useObjectUrl";
-import { uiActions } from "@/lib/hooks/useUi";
-import { getTool } from "@/lib/registry";
+import DocumentGeneratorEngine from "@frontend/tools/DocumentGeneratorEngine";
+import { ContactClient } from "@frontend/pages/ContactClient";
+import { PrivacyClient } from "@frontend/pages/PrivacyClient";
+import { SettingsClient } from "@frontend/pages/SettingsClient";
+import { CommandPalette } from "@frontend/layout/CommandPalette";
+import { DirectoryList } from "@frontend/layout/NavDrawer";
+import { ToolShell } from "@frontend/workspace";
+import { useObjectUrl } from "@frontend/hooks/useObjectUrl";
+import { uiActions } from "@frontend/hooks/useUi";
+import { getTool } from "@backend/catalog";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
@@ -97,23 +97,21 @@ describe("Navigation, Document INR PDF export, CommandPalette & Object URLs", ()
     expect(revokeSpy).toHaveBeenCalledWith("blob:two");
   });
 
-  it("renders configured contact email and issue tracker URL in ContactClient", () => {
+  it("renders configured contact email in ContactClient without stale GitHub links", () => {
     render(<ContactClient />);
-    expect(screen.getByText("rohitttworkinfo@gmail.com")).toBeInTheDocument();
-    expect(
-      screen.getByText("https://github.com/rohitt08/website-reverse-engineer-skill/issues")
-    ).toBeInTheDocument();
+    expect(screen.getByText("hello@getthisshitdone.com")).toBeInTheDocument();
 
     const emailLink = screen.getByRole("link", { name: "Send Email" });
     expect(emailLink).toHaveAttribute(
       "href",
-      "mailto:rohitttworkinfo@gmail.com?subject=UniKit%20Feedback"
+      "mailto:hello@getthisshitdone.com?subject=GetThisShitDone%20Feedback"
     );
 
-    const issueLink = screen.getByRole("link", { name: "Open GitHub Issue" });
-    expect(issueLink).toHaveAttribute(
+    expect(
+      screen.getByRole("link", { name: "Email bug report →" })
+    ).toHaveAttribute(
       "href",
-      "https://github.com/rohitt08/website-reverse-engineer-skill/issues"
+      "mailto:hello@getthisshitdone.com?subject=GetThisShitDone%20Bug%20Report"
     );
   });
 

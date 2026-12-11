@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import { ArrowRight, Briefcase, Terminal } from "lucide-react";
 import Link from "next/link";
-import { HomeDropzone } from "@/components/home/HomeDropzone";
-import { MobileCategoryStrip } from "@/components/shell/MobileCategoryStrip";
-import { ToolCard } from "@/components/ui/ToolCard";
-import { ToolIcon } from "@/components/ui/ToolIcon";
-import { siteConfig } from "@/config/site";
-import { getTool, TOOL_COUNT } from "@/lib/registry";
-import { CATEGORIES, categoryHref } from "@/lib/registry/categories";
-import { buildHomeJsonLd } from "@/lib/seo/jsonld";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import { HomeDropzone } from "@frontend/pages/HomeDropzone";
+import { MobileCategoryStrip } from "@frontend/layout/MobileCategoryStrip";
+import { ToolCard } from "@frontend/components/ToolCard";
+import { ToolIcon } from "@frontend/components/ToolIcon";
+import { siteConfig } from "@backend/config/site";
+import { getTool, TOOL_COUNT } from "@backend/catalog";
+import { CATEGORIES, categoryHref } from "@backend/catalog/categories";
+import { buildHomeJsonLd } from "@backend/seo/jsonld";
+import { buildPageMetadata } from "@backend/seo/metadata";
 
 export const metadata: Metadata = buildPageMetadata({
   title: `${siteConfig.name} — ${siteConfig.tagline} (${TOOL_COUNT} Free Browser Tools)`,

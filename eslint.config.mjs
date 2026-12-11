@@ -7,19 +7,19 @@ import tseslint from "typescript-eslint";
 const NETWORK_RESTRICTION_GLOBALS = [
   {
     name: "fetch",
-    message: "Outbound fetch() is forbidden in local tool modules (rules.md Section 2).",
+    message: "Outbound fetch() is forbidden in local tool modules.",
   },
   {
     name: "XMLHttpRequest",
-    message: "XMLHttpRequest is forbidden in local tool modules (rules.md Section 2).",
+    message: "XMLHttpRequest is forbidden in local tool modules.",
   },
   {
     name: "WebSocket",
-    message: "WebSocket is forbidden in local tool modules (rules.md Section 2).",
+    message: "WebSocket is forbidden in local tool modules.",
   },
   {
     name: "EventSource",
-    message: "EventSource is forbidden in local tool modules (rules.md Section 2).",
+    message: "EventSource is forbidden in local tool modules.",
   },
 ];
 
@@ -27,22 +27,22 @@ const NETWORK_RESTRICTION_PROPERTIES = [
   {
     object: "navigator",
     property: "sendBeacon",
-    message: "navigator.sendBeacon is forbidden in tool modules (rules.md Section 2).",
+    message: "navigator.sendBeacon is forbidden in tool modules.",
   },
   {
     object: "globalThis",
     property: "fetch",
-    message: "globalThis.fetch is forbidden in local tool modules (rules.md Section 2).",
+    message: "globalThis.fetch is forbidden in local tool modules.",
   },
   {
     object: "window",
     property: "fetch",
-    message: "window.fetch is forbidden in local tool modules (rules.md Section 2).",
+    message: "window.fetch is forbidden in local tool modules.",
   },
   {
     object: "self",
     property: "fetch",
-    message: "self.fetch is forbidden in local tool modules (rules.md Section 2).",
+    message: "self.fetch is forbidden in local tool modules.",
   },
 ];
 
@@ -90,11 +90,10 @@ const config = [
   },
   {
     files: [
-      "src/lib/tools/**/*.{ts,tsx}",
-      "src/components/engines/**/*.{ts,tsx}",
-      "src/components/tool/**/*.{ts,tsx}",
-      "src/components/tools/**/*.{ts,tsx}",
-      "src/workers/**/*.ts",
+      "src/backend/processors/**/*.{ts,tsx}",
+      "src/frontend/tools/**/*.{ts,tsx}",
+      "src/frontend/workspace/**/*.{ts,tsx}",
+      "src/backend/workers/**/*.ts",
     ],
     rules: {
       "no-restricted-globals": ["error", ...NETWORK_RESTRICTION_GLOBALS],
@@ -102,7 +101,7 @@ const config = [
     },
   },
   {
-    files: ["src/lib/tools/**/*.{ts,tsx}"],
+    files: ["src/backend/processors/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -110,17 +109,17 @@ const config = [
           paths: [
             {
               name: "react",
-              message: "Pure modules under src/lib/tools must remain framework-agnostic (rules.md Section 1.2).",
+              message: "Pure modules under src/backend/processors must remain framework-agnostic.",
             },
             {
               name: "react-dom",
-              message: "Pure modules under src/lib/tools must remain framework-agnostic (rules.md Section 1.2).",
+              message: "Pure modules under src/backend/processors must remain framework-agnostic.",
             },
           ],
           patterns: [
             {
               group: ["next/*"],
-              message: "Pure modules under src/lib/tools must not import next/* (rules.md Section 1.2).",
+              message: "Pure modules under src/backend/processors must not import next/*.",
             },
           ],
         },
@@ -129,7 +128,7 @@ const config = [
   },
   {
     // Explicit documented exception: http-client performs user-initiated browser fetch() calls.
-    files: ["src/lib/tools/http-client.ts"],
+    files: ["src/backend/processors/http-client.ts"],
     rules: {
       "no-restricted-globals": [
         "error",

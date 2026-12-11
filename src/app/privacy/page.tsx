@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { PrivacyClient } from "@/components/pages/PrivacyClient";
-import { siteConfig } from "@/config/site";
-import { buildUtilityPageJsonLd } from "@/lib/seo/jsonld";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import { PrivacyClient } from "@frontend/pages/PrivacyClient";
+import { siteConfig } from "@backend/config/site";
+import { buildUtilityPageJsonLd } from "@backend/seo/jsonld";
+import { buildPageMetadata } from "@backend/seo/metadata";
 
 const DESCRIPTION =
-  "How UniKit processes files, code, and encryption keys locally inside your browser using Web Workers, Web Crypto, and IndexedDB with zero server uploads.";
+  "How GetThisShitDone processes files, code, and encryption keys locally inside your browser using Web Workers, Web Crypto, and IndexedDB with zero server uploads.";
 
 export const metadata: Metadata = buildPageMetadata({
   title: `Privacy Center — Zero-Upload Local Architecture | ${siteConfig.name}`,

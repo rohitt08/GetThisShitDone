@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyText, detectFiles, sniffSignature } from "@/lib/file/detect";
+import { classifyText, detectFiles, sniffSignature } from "@backend/files/detect";
 
 describe("Phase 2 magic-byte & text file classifier", () => {
   it("sniffs PNG, PDF, and ZIP binary magic signatures accurately", () => {
@@ -18,7 +18,7 @@ describe("Phase 2 magic-byte & text file classifier", () => {
   });
 
   it("classifies JSON, SQL, YAML, HTML, SVG, CSV, and Markdown text buffers", () => {
-    expect(classifyText('{"name": "unikit", "local": true}')).toEqual({
+    expect(classifyText('{"name": "getthisshitdone", "local": true}')).toEqual({
       kind: "json",
       format: "json",
     });
@@ -28,7 +28,7 @@ describe("Phase 2 magic-byte & text file classifier", () => {
       format: "sql",
     });
 
-    expect(classifyText("name: unikit\nversion: 1.0\nprivate: true")).toEqual({
+    expect(classifyText("name: getthisshitdone\nversion: 1.0\nprivate: true")).toEqual({
       kind: "yaml",
       format: "yaml",
     });

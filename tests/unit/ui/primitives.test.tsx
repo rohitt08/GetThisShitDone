@@ -1,11 +1,11 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CopyButton } from "@/components/ui/CopyButton";
-import { ErrorNotice } from "@/components/ui/ErrorNotice";
-import { Field, Input } from "@/components/ui/Input";
-import { BottomSheet, ConfirmDialog, Dialog } from "@/components/ui/Popover";
-import { Checkbox, Chip, SegmentedControl, Switch } from "@/components/ui/Toggle";
-import { Toaster, clearToasts } from "@/components/ui/Toaster";
+import { CopyButton } from "@frontend/components/CopyButton";
+import { ErrorNotice } from "@frontend/components/ErrorNotice";
+import { Field, Input } from "@frontend/components/Input";
+import { BottomSheet, ConfirmDialog, Dialog } from "@frontend/components/Popover";
+import { Checkbox, Chip, SegmentedControl, Switch } from "@frontend/components/Toggle";
+import { Toaster, clearToasts } from "@frontend/components/Toaster";
 
 describe("Phase 1 UI primitives", () => {
   beforeEach(() => {

@@ -1,12 +1,12 @@
 import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
-import { convertCsvDelimiter, csvToJsonText, jsonToCsvText, validateCsvStructure } from "@/lib/tools/csv-tools";
-import { decryptTextAesGcm, encryptTextAesGcm } from "@/lib/tools/encryptor";
-import { calculateCompoundInterest, calculateLoanAmortization } from "@/lib/tools/finance";
-import { extractMarkdownLinks, extractMarkdownToc, htmlToMarkdownText, markdownToSafeHtml } from "@/lib/tools/markdown-tools";
-import { createSamplePdfBytes, encryptPdfRc4128, parsePageSelection } from "@/lib/tools/pdf-shared";
-import { computeStatistics } from "@/lib/tools/statistics";
-import { convertUnitValue } from "@/lib/tools/units";
+import { convertCsvDelimiter, csvToJsonText, jsonToCsvText, validateCsvStructure } from "@backend/processors/csv-tools";
+import { decryptTextAesGcm, encryptTextAesGcm } from "@backend/processors/encryptor";
+import { calculateCompoundInterest, calculateLoanAmortization } from "@backend/processors/finance";
+import { extractMarkdownLinks, extractMarkdownToc, htmlToMarkdownText, markdownToSafeHtml } from "@backend/processors/markdown-tools";
+import { createSamplePdfBytes, encryptPdfRc4128, parsePageSelection } from "@backend/processors/pdf-shared";
+import { computeStatistics } from "@backend/processors/statistics";
+import { convertUnitValue } from "@backend/processors/units";
 
 describe("Domain Tool Suites — Data, Finance, Security, Markdown & PDF", () => {
   it("converts CSV/TSV/JSON cleanly and flags ragged CSV rows", () => {
@@ -28,14 +28,14 @@ describe("Domain Tool Suites — Data, Finance, Security, Markdown & PDF", () =>
   });
 
   it("encrypts and decrypts payloads offline using Web Crypto AES-256-GCM", async () => {
-    const enc = await encryptTextAesGcm("Secret UniKit Payload", "pass-99!");
+    const enc = await encryptTextAesGcm("Secret GetThisShitDone Payload", "pass-99!");
     expect(enc.ok).toBe(true);
     if (!enc.ok) return;
-    expect(enc.data.startsWith("UNIKIT1:")).toBe(true);
+    expect(enc.data.startsWith("GTSD1:")).toBe(true);
 
     const decOk = await decryptTextAesGcm(enc.data, "pass-99!");
     expect(decOk.ok).toBe(true);
-    if (decOk.ok) expect(decOk.data).toBe("Secret UniKit Payload");
+    if (decOk.ok) expect(decOk.data).toBe("Secret GetThisShitDone Payload");
 
     const decBad = await decryptTextAesGcm(enc.data, "wrong-pass");
     expect(decBad.ok).toBe(false);
@@ -62,15 +62,15 @@ describe("Domain Tool Suites — Data, Finance, Security, Markdown & PDF", () =>
   });
 
   it("renders Markdown, extracts TOC & links, converts HTML, and validates PDF RC4-128 security", async () => {
-    const html = markdownToSafeHtml("# Intro\nHello **world** [Docs](https://unikit.site)");
+    const html = markdownToSafeHtml("# Intro\nHello **world** [Docs](https://getthisshitdone.com)");
     expect(html).toContain("<h1>Intro</h1>");
     expect(html).toContain("<strong>world</strong>");
 
     const toc = extractMarkdownToc("# Title\n## Setup");
     expect(toc).toContain("[Title](#title)");
 
-    const links = extractMarkdownLinks("[Home](https://unikit.site)");
-    expect(links[0]?.url).toBe("https://unikit.site");
+    const links = extractMarkdownLinks("[Home](https://getthisshitdone.com)");
+    expect(links[0]?.url).toBe("https://getthisshitdone.com");
     expect(htmlToMarkdownText("<h1>Hi</h1><p><strong>Bold</strong></p>")).toContain("**Bold**");
 
     const sel = parsePageSelection("1-2, 4, end", 5);

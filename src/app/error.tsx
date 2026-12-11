@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ErrorNotice } from "@/components/ui/ErrorNotice";
+import { ErrorNotice } from "@frontend/components/ErrorNotice";
 
 export default function GlobalError({
   error,

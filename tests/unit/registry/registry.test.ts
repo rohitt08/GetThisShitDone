@@ -9,10 +9,10 @@ import {
   toolsForKind,
   toolsInCategory,
   topAcceptKindsInCategory,
-} from "@/lib/registry";
-import { CATEGORIES } from "@/lib/registry/categories";
-import { IMPL_LOADERS } from "@/lib/registry/loaders";
-import { searchTools } from "@/lib/registry/search";
+} from "@backend/catalog";
+import { CATEGORIES } from "@backend/catalog/categories";
+import { IMPL_LOADERS } from "@backend/catalog/loaders";
+import { searchTools } from "@backend/catalog/search";
 
 describe("Declarative full 548-tool registry & search/graph engine", () => {
   it("registers all 548 unique platform tools across all 12 categories and 162 live engines", () => {

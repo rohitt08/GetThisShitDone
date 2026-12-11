@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildPlaygroundSrcDoc } from "@/lib/tools/code-playground";
-import { sanitizeSvg } from "@/lib/tools/design-tools";
-import { parseCurlCommand, sendHttpRequest } from "@/lib/tools/http-client";
-import { markdownToSafeHtml } from "@/lib/tools/markdown-tools";
-import { findPdfRedactionBoxes } from "@/lib/tools/pdf-redact";
+import { buildPlaygroundSrcDoc } from "@backend/processors/code-playground";
+import { sanitizeSvg } from "@backend/processors/design-tools";
+import { parseCurlCommand, sendHttpRequest } from "@backend/processors/http-client";
+import { markdownToSafeHtml } from "@backend/processors/markdown-tools";
+import { findPdfRedactionBoxes } from "@backend/processors/pdf-redact";
 
 describe("Security, Playground CSP, HTTP Client & PDF Redaction Hardening", () => {
   it("injects strict CSP into sandboxed playground srcDoc", () => {
@@ -32,7 +32,7 @@ describe("Security, Playground CSP, HTTP Client & PDF Redaction Hardening", () =
     });
     expect(dataRes.ok).toBe(false);
 
-    const curl = parseCurlCommand('curl -u "ada:päss🔑" https://api.unikit.site/v1');
+    const curl = parseCurlCommand('curl -u "ada:päss🔑" https://api.getthisshitdone.com/v1');
     expect(curl.ok).toBe(true);
     if (curl.ok) {
       expect(curl.data.headers[0]?.value).toMatch(/^Basic /);
@@ -42,11 +42,11 @@ describe("Security, Playground CSP, HTTP Client & PDF Redaction Hardening", () =
   it("matches PDF redaction phrases split across multiple PDF.js text runs", () => {
     const items = [
       { str: "Ref:", transform: [1, 0, 0, 12, 40, 500], width: 20, height: 12 },
-      { str: "UNIKIT", transform: [1, 0, 0, 12, 70, 500], width: 42, height: 12 },
+      { str: "GTSD", transform: [1, 0, 0, 12, 70, 500], width: 42, height: 12 },
       { str: "-2026", transform: [1, 0, 0, 12, 112, 500], width: 32, height: 12 },
       { str: "-001", transform: [1, 0, 0, 12, 144, 500], width: 26, height: 12 },
     ];
-    const res = findPdfRedactionBoxes(items, ["UNIKIT-2026-001"]);
+    const res = findPdfRedactionBoxes(items, ["GTSD-2026-001"]);
     expect(res.matchCount).toBe(1);
     expect(res.boxes).toHaveLength(3);
   });

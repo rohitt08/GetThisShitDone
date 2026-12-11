@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { SettingsClient } from "@/components/pages/SettingsClient";
-import { siteConfig } from "@/config/site";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import { SettingsClient } from "@frontend/pages/SettingsClient";
+import { siteConfig } from "@backend/config/site";
+import { buildPageMetadata } from "@backend/seo/metadata";
 
 export const metadata: Metadata = buildPageMetadata({
   title: `Settings — ${siteConfig.name}`,

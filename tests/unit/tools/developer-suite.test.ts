@@ -1,35 +1,35 @@
 import { describe, expect, it } from "vitest";
-import { decodeTextBase64, encodeTextBase64 } from "@/lib/tools/base64";
-import { convertCase } from "@/lib/tools/case-converter";
-import { chmodToStrings, parseOctalChmod } from "@/lib/tools/chmod";
-import { buildCssClamp } from "@/lib/tools/clamp";
-import { formatCss, formatHtml, minifyCss, minifyHtml } from "@/lib/tools/code-format";
-import { buildPlaygroundSrcDoc } from "@/lib/tools/code-playground";
-import { analyzeColor, contrastRatio, parseColorString } from "@/lib/tools/color";
-import { evaluateCron } from "@/lib/tools/cron";
-import { computeDiff } from "@/lib/tools/diff";
-import { inspectUnicodeCharacters, transformEncoding } from "@/lib/tools/encoding";
-import { FORMULAS } from "@/lib/tools/formulas";
-import { buildBranchName, buildGitignore, parseGithubUrl, parseSemver } from "@/lib/tools/git-tools";
-import { computeAllHashes, computeMd5Hex } from "@/lib/tools/hash";
-import { buildHexDump } from "@/lib/tools/hex-viewer";
-import { decodeHtmlEntities, encodeHtmlEntities } from "@/lib/tools/html-entities";
-import { generateRequestCode, parseCurlCommand } from "@/lib/tools/http-client";
-import { decodeJwt, signJwtHmac, verifyJwtHmac } from "@/lib/tools/jwt";
-import { generateMockRecords, recordsToCsv } from "@/lib/tools/mock-data";
-import { calculateIpv4Subnet, calculateIpv6Subnet, ipRangeToCidr, splitCidrSubnets } from "@/lib/tools/network";
-import { amountToChequeWords, convertNumberBase, fromRomanNumeral, toRomanNumeral } from "@/lib/tools/number-tools";
-import { generateSecretItems } from "@/lib/tools/password";
-import { runRegexMatch } from "@/lib/tools/regex";
-import { escapeRegexLiteral, extractRegexMatches, splitByRegex } from "@/lib/tools/regex-tools";
-import { slugifyText } from "@/lib/tools/slug";
-import { formatSql, minifySql } from "@/lib/tools/sql-formatter";
-import { buildSqlInClause, convertDataToSql } from "@/lib/tools/sql-tools";
-import { parseTimestampInput } from "@/lib/tools/timestamp";
-import { cleanTrackingUrl, decodeUrlText, encodeUrlText, parseUrlDetails } from "@/lib/tools/url-tools";
-import { parseUserAgent } from "@/lib/tools/user-agent";
-import { generateIdsBatch } from "@/lib/tools/uuid";
-import { analyzeWhitespace, cleanInvisibleChars } from "@/lib/tools/whitespace";
+import { decodeTextBase64, encodeTextBase64 } from "@backend/processors/base64";
+import { convertCase } from "@backend/processors/case-converter";
+import { chmodToStrings, parseOctalChmod } from "@backend/processors/chmod";
+import { buildCssClamp } from "@backend/processors/clamp";
+import { formatCss, formatHtml, minifyCss, minifyHtml } from "@backend/processors/code-format";
+import { buildPlaygroundSrcDoc } from "@backend/processors/code-playground";
+import { analyzeColor, contrastRatio, parseColorString } from "@backend/processors/color";
+import { evaluateCron } from "@backend/processors/cron";
+import { computeDiff } from "@backend/processors/diff";
+import { inspectUnicodeCharacters, transformEncoding } from "@backend/processors/encoding";
+import { FORMULAS } from "@backend/processors/formulas";
+import { buildBranchName, buildGitignore, parseGithubUrl, parseSemver } from "@backend/processors/git-tools";
+import { computeAllHashes, computeMd5Hex } from "@backend/processors/hash";
+import { buildHexDump } from "@backend/processors/hex-viewer";
+import { decodeHtmlEntities, encodeHtmlEntities } from "@backend/processors/html-entities";
+import { generateRequestCode, parseCurlCommand } from "@backend/processors/http-client";
+import { decodeJwt, signJwtHmac, verifyJwtHmac } from "@backend/processors/jwt";
+import { generateMockRecords, recordsToCsv } from "@backend/processors/mock-data";
+import { calculateIpv4Subnet, calculateIpv6Subnet, ipRangeToCidr, splitCidrSubnets } from "@backend/processors/network";
+import { amountToChequeWords, convertNumberBase, fromRomanNumeral, toRomanNumeral } from "@backend/processors/number-tools";
+import { generateSecretItems } from "@backend/processors/password";
+import { runRegexMatch } from "@backend/processors/regex";
+import { escapeRegexLiteral, extractRegexMatches, splitByRegex } from "@backend/processors/regex-tools";
+import { slugifyText } from "@backend/processors/slug";
+import { formatSql, minifySql } from "@backend/processors/sql-formatter";
+import { buildSqlInClause, convertDataToSql } from "@backend/processors/sql-tools";
+import { parseTimestampInput } from "@backend/processors/timestamp";
+import { cleanTrackingUrl, decodeUrlText, encodeUrlText, parseUrlDetails } from "@backend/processors/url-tools";
+import { parseUserAgent } from "@backend/processors/user-agent";
+import { generateIdsBatch } from "@backend/processors/uuid";
+import { analyzeWhitespace, cleanInvisibleChars } from "@backend/processors/whitespace";
 
 describe("Developer Tool Pure Logic Suite", () => {
   it("formats and minifies HTML and CSS cleanly", () => {
@@ -76,7 +76,7 @@ describe("Developer Tool Pure Logic Suite", () => {
   });
 
   it("handles Base64, Encodings, HTML entities, URLs, JWT, Hash, Keys/Passwords", async () => {
-    const b64 = encodeTextBase64("UniKit 🚀");
+    const b64 = encodeTextBase64("GetThisShitDone 🚀");
     expect(b64.ok).toBe(true);
     expect(b64.ok && decodeTextBase64(b64.data).ok).toBe(true);
 
@@ -95,9 +95,9 @@ describe("Developer Tool Pure Logic Suite", () => {
 
     const uEnc = encodeUrlText("a b&c");
     expect(uEnc.ok && decodeUrlText(uEnc.data).ok).toBe(true);
-    expect(parseUrlDetails("https://unikit.site/?utm_source=x&tab=dev").ok).toBe(true);
-    const cleaned = cleanTrackingUrl("https://unikit.site/?utm_source=x&id=42");
-    expect(cleaned.ok && cleaned.data.cleaned).toBe("https://unikit.site/?id=42");
+    expect(parseUrlDetails("https://getthisshitdone.com/?utm_source=x&tab=dev").ok).toBe(true);
+    const cleaned = cleanTrackingUrl("https://getthisshitdone.com/?utm_source=x&id=42");
+    expect(cleaned.ok && cleaned.data.cleaned).toBe("https://getthisshitdone.com/?id=42");
 
     const signed = await signJwtHmac({ sub: "42" }, "secret-key", "HS256");
     expect(signed.ok).toBe(true);
@@ -108,13 +108,13 @@ describe("Developer Tool Pure Logic Suite", () => {
     }
 
     expect(computeMd5Hex(new TextEncoder().encode("abc"))).toBe("900150983cd24fb0d6963f7d28e17f72");
-    const digests = await computeAllHashes(new TextEncoder().encode("unikit"));
+    const digests = await computeAllHashes(new TextEncoder().encode("getthisshitdone"));
     expect(digests.ok && digests.data.sha256.length).toBe(64);
     expect(generateSecretItems({ mode: "password", length: 16, count: 3, uppercase: true, lowercase: true, digits: true, symbols: false, excludeAmbiguous: true, wordCount: 4, separator: "-", capitalizeWords: false }).items).toHaveLength(3);
   });
 
   it("handles HTTP cURL, Network, Git, UUID, Mock, Timestamp, Cron, Chmod, Case, Numbers, Color, Clamp, Formulas", () => {
-    const parsedCurl = parseCurlCommand('curl -X POST https://api.unikit.site/v1 -H "Authorization: Bearer abc" -d "{}"');
+    const parsedCurl = parseCurlCommand('curl -X POST https://api.getthisshitdone.com/v1 -H "Authorization: Bearer abc" -d "{}"');
     expect(parsedCurl.ok && parsedCurl.data.method).toBe("POST");
     if (parsedCurl.ok) {
       expect(generateRequestCode(parsedCurl.data, "fetch")).toContain("fetch(");
@@ -129,7 +129,7 @@ describe("Developer Tool Pure Logic Suite", () => {
     expect(buildGitignore(["Node", "NextJS"])).toContain("node_modules/");
     expect(buildBranchName("feat", "UK-1", "Hello World")).toBe("feat/UK-1-hello-world");
     expect(parseSemver("v1.2.3-rc.1").ok).toBe(true);
-    expect(parseGithubUrl("https://github.com/rohitt08/UniKit/blob/main/package.json").ok).toBe(true);
+    expect(parseGithubUrl("https://github.com/getthisshitdone/toolbox/blob/main/package.json").ok).toBe(true);
 
     expect(generateIdsBatch("uuid-v7", 2)).toHaveLength(2);
     expect(generateIdsBatch("nanoid", 2, { nanoLength: 12 })[0]).toHaveLength(12);
