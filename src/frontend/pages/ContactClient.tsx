@@ -165,6 +165,33 @@ export function ContactClient() {
           />
         </div>
 
+        <section aria-labelledby="contact-faq-heading" className="mt-8 border-t border-[var(--edge)] pt-6">
+          <h2
+            id="contact-faq-heading"
+            className="font-display text-[18px] font-bold tracking-[-0.02em] text-[var(--ink)]"
+          >
+            Support &amp; privacy questions
+          </h2>
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <div className="studio-card space-y-1.5 p-4">
+              <h3 className="font-display text-[14.5px] font-bold text-[var(--ink)]">
+                Do I need to attach my private files when reporting a bug?
+              </h3>
+              <p className="text-[13px] leading-relaxed text-[var(--ink-2)]">
+                No—never send sensitive documents, keys, or personal data. Use the copyable bug report template above with a small synthetic sample or describe the file type and browser version so we can reproduce the behavior safely.
+              </p>
+            </div>
+            <div className="studio-card space-y-1.5 p-4">
+              <h3 className="font-display text-[14.5px] font-bold text-[var(--ink)]">
+                What kinds of tools can be added?
+              </h3>
+              <p className="text-[13px] leading-relaxed text-[var(--ink-2)]">
+                Any deterministic workflow that can run cleanly in modern browser APIs—such as Canvas 2D, Web Audio, Web Crypto, PDF.js, pdf-lib, or pure TypeScript—is a great fit for offline execution without server dependencies.
+              </p>
+            </div>
+          </div>
+        </section>
+
         <p className="mt-6 text-[13px] text-[var(--ink-3)]">
           Read how your files stay strictly on device in the{" "}
           <Link
@@ -173,6 +200,22 @@ export function ContactClient() {
             className="font-medium text-[var(--accent-ink)] underline underline-offset-4"
           >
             Privacy Center
+          </Link>
+          , learn more on our{" "}
+          <Link
+            href="/about/"
+            prefetch={false}
+            className="font-medium text-[var(--accent-ink)] underline underline-offset-4"
+          >
+            About page
+          </Link>
+          , or review our{" "}
+          <Link
+            href="/terms/"
+            prefetch={false}
+            className="font-medium text-[var(--accent-ink)] underline underline-offset-4"
+          >
+            Terms of Use
           </Link>
           .
         </p>

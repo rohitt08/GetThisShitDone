@@ -19,8 +19,14 @@ export function AppFooter() {
         </div>
 
         <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-4 text-[12.5px] font-medium text-[var(--ink-2)]">
+          <Link href="/about/" prefetch={false} className="no-underline hover:text-[var(--accent-ink)]">
+            About
+          </Link>
           <Link href="/privacy/" prefetch={false} className="no-underline hover:text-[var(--accent-ink)]">
             Privacy Center
+          </Link>
+          <Link href="/terms/" prefetch={false} className="no-underline hover:text-[var(--accent-ink)]">
+            Terms
           </Link>
           <Link href="/contact/" prefetch={false} className="no-underline hover:text-[var(--accent-ink)]">
             Contact

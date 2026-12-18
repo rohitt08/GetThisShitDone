@@ -62,10 +62,10 @@ describe("SEO, Sitemap, llms.txt, Open Graph, JSON-LD & Verification Metadata", 
     for (const cat of CATEGORIES) {
       const catTitle = formatCategorySeoTitle(cat);
       const catDesc = formatCategorySeoDescription(cat);
-      expect(catTitle.length).toBeGreaterThanOrEqual(24);
-      expect(catTitle.length).toBeLessThanOrEqual(65);
-      expect(catDesc.length).toBeGreaterThanOrEqual(80);
-      expect(catDesc.length).toBeLessThanOrEqual(165);
+      expect(catTitle.length, `${cat.id} title`).toBeGreaterThanOrEqual(24);
+      expect(catTitle.length, `${cat.id} title`).toBeLessThanOrEqual(60);
+      expect(catDesc.length, `${cat.id} desc`).toBeGreaterThanOrEqual(120);
+      expect(catDesc.length, `${cat.id} desc`).toBeLessThanOrEqual(160);
       titleSet.add(catTitle);
       descSet.add(catDesc);
     }
@@ -75,9 +75,9 @@ describe("SEO, Sitemap, llms.txt, Open Graph, JSON-LD & Verification Metadata", 
       const title = formatToolSeoTitle(tool);
       const desc = formatToolSeoDescription(tool, cat.name);
       expect(title.length, `${tool.id} title`).toBeGreaterThanOrEqual(22);
-      expect(title.length, `${tool.id} title`).toBeLessThanOrEqual(65);
-      expect(desc.length, `${tool.id} desc`).toBeGreaterThanOrEqual(70);
-      expect(desc.length, `${tool.id} desc`).toBeLessThanOrEqual(165);
+      expect(title.length, `${tool.id} title`).toBeLessThanOrEqual(60);
+      expect(desc.length, `${tool.id} desc`).toBeGreaterThanOrEqual(120);
+      expect(desc.length, `${tool.id} desc`).toBeLessThanOrEqual(160);
       expect(titleSet.has(title), `Duplicate title on ${tool.id}: ${title}`).toBe(false);
       expect(descSet.has(desc), `Duplicate desc on ${tool.id}: ${desc}`).toBe(false);
       titleSet.add(title);
@@ -101,6 +101,15 @@ describe("SEO, Sitemap, llms.txt, Open Graph, JSON-LD & Verification Metadata", 
       isAccessibleForFree: true,
     });
 
+    const aboutLd = buildUtilityPageJsonLd({
+      pageType: "AboutPage",
+      name: "About",
+      description: "About GetThisShitDone",
+      path: "/about/",
+      breadcrumbName: "About",
+    });
+    expect(aboutLd["@graph"][0]).toHaveProperty("@type", "AboutPage");
+
     const contactLd = buildUtilityPageJsonLd({
       pageType: "ContactPage",
       name: "Contact",
@@ -115,10 +124,12 @@ describe("SEO, Sitemap, llms.txt, Open Graph, JSON-LD & Verification Metadata", 
     const entries = sitemap();
     const urls = new Set(entries.map((entry) => entry.url));
 
-    expect(entries).toHaveLength(4 + CATEGORIES.length + TOOL_COUNT);
+    expect(entries).toHaveLength(6 + CATEGORIES.length + TOOL_COUNT);
     expect(urls.has(`${siteConfig.baseUrl}/`)).toBe(true);
     expect(urls.has(`${siteConfig.baseUrl}/career/`)).toBe(true);
+    expect(urls.has(`${siteConfig.baseUrl}/about/`)).toBe(true);
     expect(urls.has(`${siteConfig.baseUrl}/privacy/`)).toBe(true);
+    expect(urls.has(`${siteConfig.baseUrl}/terms/`)).toBe(true);
     expect(urls.has(`${siteConfig.baseUrl}/contact/`)).toBe(true);
     for (const cat of CATEGORIES) {
       expect(urls.has(`${siteConfig.baseUrl}/${cat.id}/`)).toBe(true);
@@ -138,6 +149,8 @@ describe("SEO, Sitemap, llms.txt, Open Graph, JSON-LD & Verification Metadata", 
     expect(summary).toContain(`# ${siteConfig.name}`);
     expect(summary).toContain(`${siteConfig.baseUrl}/sitemap.xml`);
     expect(summary).toContain(`${siteConfig.baseUrl}/llms-full.txt`);
+    expect(summary).toContain(`${siteConfig.baseUrl}/about/`);
+    expect(summary).toContain(`${siteConfig.baseUrl}/terms/`);
     expect(summary).toContain(siteConfig.contactEmail);
     for (const cat of CATEGORIES) {
       expect(summary).toContain(`${siteConfig.baseUrl}/${cat.id}/`);

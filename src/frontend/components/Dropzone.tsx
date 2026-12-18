@@ -106,6 +106,7 @@ export function Dropzone({
         type="file"
         accept={accept}
         multiple={multiple}
+        aria-label={actionLabel || "Choose files"}
         onChange={(e) => {
           handleFiles(e.target.files);
           e.target.value = "";

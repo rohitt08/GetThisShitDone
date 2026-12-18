@@ -240,6 +240,72 @@ export default function HomePage() {
               </Link>
             </div>
           </section>
+
+          {/* Local-First Architecture & Workflow Overview */}
+          <section
+            aria-labelledby="home-architecture-heading"
+            className="mt-10 border-t border-[var(--edge)] pt-8"
+          >
+            <div className="grid gap-6 lg:grid-cols-12">
+              <div className="space-y-3 lg:col-span-5">
+                <h2
+                  id="home-architecture-heading"
+                  className="font-display text-[20px] font-bold tracking-[-0.02em] text-[var(--ink)]"
+                >
+                  Why run file &amp; developer tools locally?
+                </h2>
+                <p className="text-[14px] leading-relaxed text-[var(--ink-2)]">
+                  Traditional online utilities upload your PDFs, screenshots, JSON payloads, or financial spreadsheets to remote servers before returning a download link. {siteConfig.name} reverses that model: every image edit, PDF merge, cryptographic hash, and data transform executes directly inside your browser tab using Web Workers, Canvas 2D, PDF.js, pdf-lib, and Web Crypto.
+                </p>
+                <p className="text-[14px] leading-relaxed text-[var(--ink-2)]">
+                  There are no accounts, no file-size paywalls, and no server upload queues. Once cached by the built-in Service Worker, core hubs and visited tools keep working offline. Read the technical breakdown in our{" "}
+                  <Link href="/privacy/" prefetch={false} className="font-medium text-[var(--accent-ink)] underline underline-offset-4">
+                    Privacy Center
+                  </Link>{" "}
+                  or learn about the studio on{" "}
+                  <Link href="/about/" prefetch={false} className="font-medium text-[var(--accent-ink)] underline underline-offset-4">
+                    About
+                  </Link>
+                  .
+                </p>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
+                <div className="studio-card space-y-1.5 p-4">
+                  <h3 className="font-display text-[15px] font-bold text-[var(--ink)]">
+                    Documents &amp; Images
+                  </h3>
+                  <p className="text-[13px] leading-relaxed text-[var(--ink-2)]">
+                    Merge, split, compress, sign, watermark, or redact PDFs alongside lossless image compression, resizing, cropping, format conversion (PNG, JPG, WebP, AVIF), and EXIF metadata scrubbing.
+                  </p>
+                </div>
+                <div className="studio-card space-y-1.5 p-4">
+                  <h3 className="font-display text-[15px] font-bold text-[var(--ink)]">
+                    Data, Code &amp; Security
+                  </h3>
+                  <p className="text-[13px] leading-relaxed text-[var(--ink-2)]">
+                    Validate and convert JSON, CSV, YAML, XML, and SQL, test regular expressions, inspect binary hex buffers, generate high-entropy passwords, and sign or decode JWT tokens offline.
+                  </p>
+                </div>
+                <div className="studio-card space-y-1.5 p-4">
+                  <h3 className="font-display text-[15px] font-bold text-[var(--ink)]">
+                    Design, Media &amp; Business
+                  </h3>
+                  <p className="text-[13px] leading-relaxed text-[var(--ink-2)]">
+                    Check WCAG color contrast, build CSS gradients and shadows, trim audio or video in browser streams, generate printable PDF invoices, and model loan or CAGR calculations privately.
+                  </p>
+                </div>
+                <div className="studio-card space-y-1.5 p-4">
+                  <h3 className="font-display text-[15px] font-bold text-[var(--ink)]">
+                    Universal Drop Detection
+                  </h3>
+                  <p className="text-[13px] leading-relaxed text-[var(--ink-2)]">
+                    Drop any supported file or paste a code snippet into the universal workbench above—magic-byte and syntax inspection instantly recommends matching local tools without sending a single byte.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
         </div>
       </div>
     </>

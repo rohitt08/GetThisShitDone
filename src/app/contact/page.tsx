@@ -5,7 +5,7 @@ import { buildUtilityPageJsonLd } from "@backend/seo/jsonld";
 import { buildPageMetadata } from "@backend/seo/metadata";
 
 const DESCRIPTION =
-  "Report a bug, request a new offline browser tool, or send feedback directly to the GetThisShitDone team by email.";
+  "Report browser bugs, request new offline file or developer utilities, or email direct product feedback and workflow suggestions.";
 
 export const metadata: Metadata = buildPageMetadata({
   title: `Contact & Feedback — Bug Reports & Ideas | ${siteConfig.name}`,

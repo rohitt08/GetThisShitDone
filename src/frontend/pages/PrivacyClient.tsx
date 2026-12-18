@@ -143,6 +143,8 @@ export function PrivacyClient() {
           <div className="flex flex-wrap items-center gap-2 text-[12px] font-medium text-[var(--ink-3)]">
             <ShieldCheck className="h-4 w-4 text-[var(--accent-ink)]" strokeWidth={1.75} aria-hidden="true" />
             <span className="font-mono uppercase tracking-wider">Zero-upload browser architecture</span>
+            <span aria-hidden="true">·</span>
+            <span className="font-mono">Last updated: December 18, 2026</span>
           </div>
           <h1 className="mt-2 font-display text-[28px] font-bold leading-tight tracking-[-0.025em] text-[var(--ink)] md:text-[34px]">
             Your files stay here.
@@ -184,7 +186,7 @@ export function PrivacyClient() {
               <code className="rounded-[var(--r-xs)] border border-[var(--edge-strong)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--ink)]">
                 /sw.js
               </code>{" "}
-              Service Worker cache for offline routing, and Google AdSense scripts for displaying ads.
+              Service Worker cache for offline routing, and Google AdSense &amp; consent scripts for displaying ads.
             </p>
             <p>
               SVG and Markdown previews sanitize inline scripts and strip untrusted remote content. The sole explicit network exception is the{" "}
@@ -205,7 +207,16 @@ export function PrivacyClient() {
               GetThisShitDone displays advertisements served by third-party vendors, including Google AdSense, to keep all tools free. Tool inputs, uploaded files, and processed outputs remain strictly inside your browser and are never shared with advertising networks.
             </p>
             <p>
-              Google and its partners may use cookies to serve ads based on your prior visits to this site or other websites on the internet. You can opt out of personalized advertising anytime through{" "}
+              Google and its partners may use cookies or local identifiers to serve ads based on your prior visits to this site or other websites on the internet. Review{" "}
+              <a
+                href="https://policies.google.com/technologies/partner-sites"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[var(--accent-ink)] underline underline-offset-4"
+              >
+                how Google uses information from sites that use our services
+              </a>
+              , and opt out of personalized advertising anytime through{" "}
               <a
                 href="https://myadcenter.google.com/"
                 target="_blank"
@@ -223,6 +234,13 @@ export function PrivacyClient() {
               >
                 aboutads.info
               </a>
+              .
+            </p>
+            <p>
+              Where required by regional privacy frameworks (such as the EEA, UK, Switzerland, or US state laws), a consent prompt lets you manage ad personalization preferences before non-essential ad cookies are stored. You can also erase all locally saved preferences and IndexedDB records at any time below, or review our{" "}
+              <Link href="/terms/" prefetch={false} className="font-medium text-[var(--accent-ink)] underline underline-offset-4">
+                Terms of Use
+              </Link>
               .
             </p>
           </div>

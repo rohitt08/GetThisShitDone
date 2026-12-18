@@ -72,11 +72,11 @@ export function ToolLoadingPill() {
   );
 }
 
-export function ToolHost({ toolId }: { toolId: string }) {
-  return <ToolHostInner key={toolId} toolId={toolId} />;
+export function ToolHost({ toolId, guide }: { toolId: string; guide?: ReactNode }) {
+  return <ToolHostInner key={toolId} toolId={toolId} guide={guide} />;
 }
 
-function ToolHostInner({ toolId }: { toolId: string }) {
+function ToolHostInner({ toolId, guide }: { toolId: string; guide?: ReactNode }) {
   const tool = getTool(toolId);
   const [handoff] = useState(() => peekHandoff(toolId));
 
@@ -115,7 +115,7 @@ function ToolHostInner({ toolId }: { toolId: string }) {
   }
 
   return (
-    <ToolShell tool={tool}>
+    <ToolShell tool={tool} guide={guide}>
       <ToolErrorBoundary>
         <Suspense fallback={<ToolLoadingPill />}>
           <LazyEngine

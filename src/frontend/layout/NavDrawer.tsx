@@ -312,12 +312,18 @@ export function DirectoryList({ onNavigate = () => undefined }: DirectoryListPro
       </nav>
 
       <div className="shrink-0 space-y-2 border-t border-[var(--edge)] bg-[var(--surface-2)] px-4 py-3">
-        <div className="flex items-center justify-between text-[12px] font-medium text-[var(--ink-2)]">
-          <Link href="/contact/" prefetch={false} onClick={onNavigate} className="no-underline hover:text-[var(--ink)]">
-            {messages.contact}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[12px] font-medium text-[var(--ink-2)]">
+          <Link href="/about/" prefetch={false} onClick={onNavigate} className="no-underline hover:text-[var(--ink)]">
+            About
           </Link>
           <Link href="/privacy/" prefetch={false} onClick={onNavigate} className="no-underline hover:text-[var(--ink)]">
             {messages.privacy}
+          </Link>
+          <Link href="/terms/" prefetch={false} onClick={onNavigate} className="no-underline hover:text-[var(--ink)]">
+            Terms
+          </Link>
+          <Link href="/contact/" prefetch={false} onClick={onNavigate} className="no-underline hover:text-[var(--ink)]">
+            {messages.contact}
           </Link>
           <Link href="/settings/" prefetch={false} onClick={onNavigate} className="no-underline hover:text-[var(--ink)]">
             {messages.settings}

@@ -5,10 +5,10 @@ import { buildUtilityPageJsonLd } from "@backend/seo/jsonld";
 import { buildPageMetadata } from "@backend/seo/metadata";
 
 const DESCRIPTION =
-  "How GetThisShitDone processes files, code, and encryption keys locally inside your browser using Web Workers, Web Crypto, and IndexedDB with zero server uploads.";
+  "How our browser utilities process files, code, and keys locally using Web Workers, Web Crypto, and IndexedDB—with zero server uploads.";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: `Privacy Center — Zero-Upload Local Architecture | ${siteConfig.name}`,
+  title: `Privacy Center — Local Architecture | ${siteConfig.name}`,
   description: DESCRIPTION,
   path: "/privacy/",
   keywords: ["zero upload browser tools", "local privacy architecture", "client-side execution"],

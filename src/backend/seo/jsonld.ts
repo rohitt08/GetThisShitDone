@@ -2,6 +2,9 @@ import { siteConfig } from "@backend/config/site";
 import { CAREER_PROMO, CATEGORIES, categoryHref } from "@backend/catalog/categories";
 import type { CategoryId, CategoryMetadata, ToolMetadata } from "@backend/catalog/types";
 
+const ORG_ID = `${siteConfig.baseUrl}/#organization`;
+const WEBSITE_ID = `${siteConfig.baseUrl}/#website`;
+
 const SCHEMA_APP_CATEGORY: Record<CategoryId, string> = {
   images: "DesignApplication",
   pdf: "UtilitiesApplication",
@@ -20,6 +23,7 @@ const SCHEMA_APP_CATEGORY: Record<CategoryId, string> = {
 function buildOrganizationNode() {
   return {
     "@type": "Organization",
+    "@id": ORG_ID,
     name: siteConfig.name,
     url: `${siteConfig.baseUrl}/`,
     logo: {
@@ -29,6 +33,11 @@ function buildOrganizationNode() {
       height: 512,
     },
     email: siteConfig.contactEmail,
+    contactPoint: {
+      "@type": "ContactPoint",
+      email: siteConfig.contactEmail,
+      contactType: "customer support",
+    },
     ...(siteConfig.issuesUrl
       ? { sameAs: [siteConfig.issuesUrl.replace(/\/issues\/?$/, "")] }
       : {}),
@@ -41,9 +50,14 @@ export function buildHomeJsonLd(toolCount: number) {
     "@graph": [
       {
         "@type": "WebSite",
+        "@id": WEBSITE_ID,
         name: siteConfig.name,
         url: `${siteConfig.baseUrl}/`,
+        inLanguage: "en-US",
         description: `${siteConfig.description} ${toolCount} client-side browser tools across ${CATEGORIES.length} categories.`,
+        publisher: {
+          "@id": ORG_ID,
+        },
       },
       buildOrganizationNode(),
       {
@@ -82,6 +96,7 @@ export function buildCategoryJsonLd(
         name: category.title,
         description: category.description,
         url: catUrl,
+        isPartOf: { "@id": WEBSITE_ID },
         mainEntity: {
           "@type": "ItemList",
           name: category.title,
@@ -127,6 +142,7 @@ export function buildToolJsonLd(tool: ToolMetadata, category: CategoryMetadata) 
         name: tool.name,
         description: tool.description,
         url: toolUrl,
+        inLanguage: "en-US",
         applicationCategory: SCHEMA_APP_CATEGORY[tool.category] ?? "UtilitiesApplication",
         operatingSystem: "Any",
         browserRequirements: "Requires JavaScript. Works offline in modern browsers.",
@@ -139,6 +155,7 @@ export function buildToolJsonLd(tool: ToolMetadata, category: CategoryMetadata) 
         },
         publisher: {
           "@type": "Organization",
+          "@id": ORG_ID,
           name: siteConfig.name,
           url: `${siteConfig.baseUrl}/`,
         },
@@ -171,7 +188,7 @@ export function buildToolJsonLd(tool: ToolMetadata, category: CategoryMetadata) 
 }
 
 export function buildUtilityPageJsonLd(input: {
-  pageType: "WebPage" | "ContactPage" | "WebApplication";
+  pageType: "WebPage" | "AboutPage" | "ContactPage" | "WebApplication";
   name: string;
   description: string;
   path: string;
@@ -186,6 +203,8 @@ export function buildUtilityPageJsonLd(input: {
         name: input.name,
         description: input.description,
         url,
+        inLanguage: "en-US",
+        isPartOf: { "@id": WEBSITE_ID },
         ...(input.pageType === "WebApplication"
           ? {
               applicationCategory: "BusinessApplication",
@@ -196,9 +215,10 @@ export function buildUtilityPageJsonLd(input: {
                 price: "0",
                 priceCurrency: "USD",
               },
+              publisher: { "@id": ORG_ID },
             }
           : {}),
-        ...(input.pageType === "ContactPage"
+        ...(input.pageType === "ContactPage" || input.pageType === "AboutPage"
           ? { mainEntity: buildOrganizationNode() }
           : {}),
       },

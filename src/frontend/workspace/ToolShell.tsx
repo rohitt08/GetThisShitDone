@@ -38,7 +38,7 @@ function ToolStatusFooter() {
   const isBusy = Boolean(status.busy || tone === "busy");
 
   return (
-    <footer className="hidden h-7 shrink-0 items-center justify-between border-t border-[var(--edge)] bg-[var(--surface)] px-4 text-[11.5px] text-[var(--ink-3)] md:flex">
+    <footer className="flex min-h-7 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-[var(--edge)] bg-[var(--surface)] px-4 py-1.5 text-[11.5px] text-[var(--ink-3)]">
       <div className="flex items-center gap-2" aria-live="polite">
         {isBusy ? (
           <Loader2
@@ -54,16 +54,22 @@ function ToolStatusFooter() {
         )}
         <span>{status.text}</span>
       </div>
-      <div className="flex items-center gap-3 font-mono text-[11px]">
+      <nav aria-label="Tool footer navigation" className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px]">
+        <Link href="/about/" prefetch={false} className="text-[var(--ink-3)] no-underline hover:text-[var(--accent-ink)]">
+          About
+        </Link>
         <Link href="/privacy/" prefetch={false} className="text-[var(--ink-3)] no-underline hover:text-[var(--accent-ink)]">
           Privacy
+        </Link>
+        <Link href="/terms/" prefetch={false} className="text-[var(--ink-3)] no-underline hover:text-[var(--accent-ink)]">
+          Terms
         </Link>
         <Link href="/contact/" prefetch={false} className="text-[var(--ink-3)] no-underline hover:text-[var(--accent-ink)]">
           Contact
         </Link>
-        <span aria-hidden="true">·</span>
-        <span>Runs in this browser · nothing uploaded</span>
-      </div>
+        <span aria-hidden="true" className="max-sm:hidden">·</span>
+        <span className="max-sm:hidden">Runs in this browser · nothing uploaded</span>
+      </nav>
     </footer>
   );
 }
@@ -71,10 +77,11 @@ function ToolStatusFooter() {
 export interface ToolShellProps {
   tool: ToolMetadata;
   children: ReactNode;
+  guide?: ReactNode;
   className?: string;
 }
 
-export function ToolShell({ tool, children, className = "" }: ToolShellProps) {
+export function ToolShell({ tool, children, guide, className = "" }: ToolShellProps) {
   const { isFavorite, toggleFavorite } = useFavorites();
   const [relatedOpen, setRelatedOpen] = useState(false);
   const [hintDismissed, setHintDismissed] = useState(false);
@@ -219,7 +226,7 @@ export function ToolShell({ tool, children, className = "" }: ToolShellProps) {
         ) : null}
 
         {/* Fluid Workspace */}
-        <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+        <div className="flex min-h-[calc(100dvh-var(--header-height)-9.5rem)] flex-1 flex-col">{children}</div>
 
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-[var(--line-soft)] bg-[var(--surface)] px-4 py-2 text-[11.5px] text-[var(--ink-3)] md:px-6">
           <p className="min-w-0">
@@ -242,7 +249,9 @@ export function ToolShell({ tool, children, className = "" }: ToolShellProps) {
           ) : null}
         </div>
 
-        {/* Desktop 28px Status Footer */}
+        {guide}
+
+        {/* Status & Compliance Footer */}
         <ToolStatusFooter />
       </div>
     </ToolShellProvider>

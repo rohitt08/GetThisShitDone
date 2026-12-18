@@ -131,7 +131,9 @@ test.describe("Phase 2 Developer Hub, Registry, Routing & Persistence", () => {
       "/favorites/",
       "/recent/",
       "/settings/",
+      "/about/",
       "/privacy/",
+      "/terms/",
       "/contact/",
       "/sitemap.xml",
     ];

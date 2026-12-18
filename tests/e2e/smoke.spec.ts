@@ -69,6 +69,13 @@ test("Static export smoke route renders cleanly across viewports", async ({ page
   const manifest = await manifestRes.json();
   expect(manifest.short_name).toBe("GetThisShitDone");
 
+  await expect(
+    page.getByRole("contentinfo").getByRole("link", { name: "About" })
+  ).toBeVisible();
+  await expect(
+    page.getByRole("contentinfo").getByRole("link", { name: "Terms" })
+  ).toBeVisible();
+
   // Verify owner copyright notice in global footer and navigation drawer
   await expect(
     page
