@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import Script from "next/script";
 import type { ReactNode } from "react";
 import { AppShell } from "@frontend/layout/AppShell";
 import { siteConfig } from "@backend/config/site";
@@ -106,23 +105,26 @@ export default function RootLayout({
       className={`${plusJakartaSans.variable} ${inter.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
-      <head>
+      <head suppressHydrationWarning>
         <meta
           name="theme-color"
           content={siteConfig.theme.metaColors.light}
           suppressHydrationWarning
         />
-        <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
+        <script
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }}
+        />
         <meta name="google-adsense-account" content="ca-pub-1379875798387265" />
-      </head>
-      <body>
-        <AppShell>{children}</AppShell>
-        <Script
+        <script
           async
-          strategy="afterInteractive"
+          suppressHydrationWarning
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1379875798387265"
           crossOrigin="anonymous"
         />
+      </head>
+      <body>
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );
