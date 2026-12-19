@@ -1,19 +1,24 @@
 import { expect, test } from "@playwright/test";
 
-test("Static export smoke route renders cleanly across viewports", async ({ page }) => {
+test("Static export smoke route renders cleanly across viewports", async ({ page, viewport }) => {
   await page.goto("/");
   await expect(page.locator("h1")).toHaveText("Local tools for files, data & code");
   await expect(page).toHaveTitle(/GetThisShitDone — the local toolbox/);
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
     "content",
-    "https://getthisshitdone.com/"
+    "https://www.getthisshitdone.com/"
   );
   await expect(
-    page.locator('head meta[name="google-adsense-account"][content="ca-pub-4877809356211465"]')
+    page.locator(
+      'head meta[name="google-site-verification"][content="7ylPS0AT_VhpMa9jTB3nU9VPDZfybRjcw87meuFQEo4"]'
+    )
+  ).toHaveCount(1);
+  await expect(
+    page.locator('head meta[name="google-adsense-account"][content="ca-pub-1379875798387265"]')
   ).toHaveCount(1);
   await expect(
     page.locator(
-      'head script[async][crossorigin="anonymous"][src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4877809356211465"]'
+      'script[src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1379875798387265"]'
     )
   ).toHaveCount(1);
 
@@ -21,10 +26,10 @@ test("Static export smoke route renders cleanly across viewports", async ({ page
   await expect(page.locator("h1")).toHaveText("Developer tools");
   await expect(page).toHaveTitle(/Developer tools — GetThisShitDone/);
 
-  // Verify SEO, canonical, OpenGraph & Twitter Card metadata reference GetThisShitDone / getthisshitdone.com
+  // Verify SEO, canonical, OpenGraph & Twitter Card metadata reference GetThisShitDone / www.getthisshitdone.com
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
-    "https://getthisshitdone.com/developer/"
+    "https://www.getthisshitdone.com/developer/"
   );
   await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute(
     "content",
@@ -32,15 +37,15 @@ test("Static export smoke route renders cleanly across viewports", async ({ page
   );
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
     "content",
-    "https://getthisshitdone.com/developer/"
+    "https://www.getthisshitdone.com/developer/"
   );
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     "content",
-    "https://getthisshitdone.com/og.png"
+    "https://www.getthisshitdone.com/og.png"
   );
   await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
     "content",
-    "https://getthisshitdone.com/og.png"
+    "https://www.getthisshitdone.com/og.png"
   );
 
   // Verify brand assets & manifests serve cleanly
@@ -63,24 +68,24 @@ test("Static export smoke route renders cleanly across viewports", async ({ page
   }
 
   const adsTxtRes = await page.request.get("/ads.txt");
-  expect(await adsTxtRes.text()).toContain("pub-4877809356211465");
+  expect(await adsTxtRes.text()).toContain("pub-1379875798387265");
 
   const manifestRes = await page.request.get("/manifest.webmanifest");
   const manifest = await manifestRes.json();
   expect(manifest.short_name).toBe("GetThisShitDone");
 
-  // Verify owner copyright notice in global footer and navigation drawer
+  // Verify owner copyright notice in global footer only
   await expect(
     page
       .getByRole("contentinfo")
       .getByText("© 2026 GetThisShitDone · All Rights Reserved")
   ).toBeVisible();
 
-  await page.getByRole("button", { name: "Browse categories" }).click();
-  await expect(
-    page
-      .getByRole("dialog", { name: "Browse categories" })
-      .getByText("© 2026 GetThisShitDone · All Rights Reserved")
-  ).toBeVisible();
-  await page.keyboard.press("Escape");
+  if (viewport && viewport.width >= 1024) {
+    await expect(page.getByRole("complementary", { name: "Sidebar navigation" })).toBeVisible();
+  } else {
+    await page.getByRole("button", { name: "Browse categories" }).click();
+    await expect(page.getByRole("dialog", { name: "Browse categories" })).toBeVisible();
+    await page.keyboard.press("Escape");
+  }
 });

@@ -92,35 +92,32 @@ test.describe("Phase 1 design tokens and responsive app shell", () => {
     expect(errors).toEqual([]);
   });
 
-  test("persists navigation density toggle across reload and opens desktop directory drawer", async ({
+  test("supports permanent desktop sidebar expand/collapse and recent files toggle in settings", async ({
     page,
     viewport,
   }) => {
-    test.skip(!viewport || viewport.width < 768, "Desktop/tablet header & drawer test only");
+    test.skip(!viewport || viewport.width < 1024, "Desktop sidebar test only");
 
     await page.goto("/developer/");
-    await page.getByRole("button", { name: "Browse categories" }).click();
-    const drawer = page.getByRole("dialog", { name: "Browse categories" });
-    await expect(drawer).toBeVisible();
-    await drawer.getByRole("button", { name: "Expand Career tools" }).click();
-    await expect(drawer.getByRole("link", { name: "ATS Keyword Matcher" })).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(drawer).toBeHidden();
+    const sidebar = page.getByRole("complementary", { name: "Sidebar navigation" });
+    await expect(sidebar).toBeVisible();
+    await sidebar.getByRole("button", { name: "Expand Career tools" }).click();
+    await expect(sidebar.getByRole("link", { name: "ATS Keyword Matcher" })).toBeVisible();
 
     await page.goto("/settings/");
-    const densitySwitch = page.getByRole("switch", {
-      name: "Keep navigation directory comfortable",
+    const recentSwitch = page.getByRole("switch", {
+      name: "Remember recently opened files",
     });
-    await expect(densitySwitch).toHaveAttribute("aria-checked", "true");
-    await densitySwitch.click();
-    await expect(densitySwitch).toHaveAttribute("aria-checked", "false");
+    await expect(recentSwitch).toHaveAttribute("aria-checked", "true");
+    await recentSwitch.click();
+    await expect(recentSwitch).toHaveAttribute("aria-checked", "false");
 
     await page.reload();
     await expect(
-      page.getByRole("switch", { name: "Keep navigation directory comfortable" })
+      page.getByRole("switch", { name: "Remember recently opened files" })
     ).toHaveAttribute("aria-checked", "false");
     await page
-      .getByRole("switch", { name: "Keep navigation directory comfortable" })
+      .getByRole("switch", { name: "Remember recently opened files" })
       .click();
   });
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import Script from "next/script";
 import type { ReactNode } from "react";
 import { AppShell } from "@frontend/layout/AppShell";
 import { siteConfig } from "@backend/config/site";
@@ -112,15 +113,16 @@ export default function RootLayout({
           suppressHydrationWarning
         />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
-        <meta name="google-adsense-account" content="ca-pub-4877809356211465" />
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4877809356211465"
-          crossOrigin="anonymous"
-        />
+        <meta name="google-adsense-account" content="ca-pub-1379875798387265" />
       </head>
       <body>
         <AppShell>{children}</AppShell>
+        <Script
+          async
+          strategy="afterInteractive"
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1379875798387265"
+          crossOrigin="anonymous"
+        />
       </body>
     </html>
   );

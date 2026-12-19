@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CalcLayout, NumField, ResultCard } from "@frontend/workspace";
+import { CalcLayout, NumField, ResultCard, Select } from "@frontend/workspace";
 
 export default function DiscountCalculatorEngine() {
+  const [currency, setCurrency] = useState<"₹" | "$">("₹");
   const [price, setPrice] = useState("120");
   const [discount1, setDiscount1] = useState("25");
   const [extraDiscount, setExtraDiscount] = useState("10");
@@ -20,18 +21,25 @@ export default function DiscountCalculatorEngine() {
     const finalTotal = afterSecond + taxAmt;
     const totalSavings = p - afterSecond;
     return {
-      finalTotal: `$${finalTotal.toFixed(2)}`,
-      beforeTax: `$${afterSecond.toFixed(2)}`,
-      saved: `$${totalSavings.toFixed(2)}`,
+      finalTotal: `${currency}${finalTotal.toFixed(2)}`,
+      beforeTax: `${currency}${afterSecond.toFixed(2)}`,
+      saved: `${currency}${totalSavings.toFixed(2)}`,
       effectivePct: p > 0 ? `${((totalSavings / p) * 100).toFixed(1)}%` : "0%",
     };
-  }, [discount1, extraDiscount, price, taxPct]);
+  }, [currency, discount1, extraDiscount, price, taxPct]);
 
   return (
     <CalcLayout
       inputs={
         <div className="space-y-3">
-          <NumField label="Original Price ($)" value={price} onChange={setPrice} prefix="$" />
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[12px] font-semibold text-[var(--ink-2)]">Currency</span>
+            <Select aria-label="Currency" value={currency} onChange={(e) => setCurrency(e.target.value as "₹" | "$")} className="h-8 w-24 text-[12px]">
+              <option value="₹">INR ₹</option>
+              <option value="$">USD $</option>
+            </Select>
+          </div>
+          <NumField label={`Original Price (${currency})`} value={price} onChange={setPrice} prefix={currency} />
           <NumField label="Primary Discount (%)" value={discount1} onChange={setDiscount1} suffix="%" />
           <NumField label="Extra Coupon Discount (%)" value={extraDiscount} onChange={setExtraDiscount} suffix="%" />
           <NumField label="Sales Tax (%)" value={taxPct} onChange={setTaxPct} suffix="%" />

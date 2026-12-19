@@ -1,15 +1,14 @@
 "use client";
 
-import { Laptop, Moon, Sun, Trash2 } from "lucide-react";
+import { Laptop, Moon, Settings, Sun, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DesktopBreadcrumbBar } from "@frontend/layout/AppShell";
-import { Select } from "@frontend/components/Input";
 import { ConfirmDialog } from "@frontend/components/Popover";
 import { Switch } from "@frontend/components/Toggle";
 import { toast } from "@frontend/components/Toaster";
 import { formatBytes } from "@backend/files/clipboard";
-import { LOCALES, useLocale } from "@frontend/i18n/locales";
+import { useLocale } from "@frontend/i18n/locales";
 import { clearAllLocalData } from "@backend/storage/clear";
 import { clearFavorites } from "@backend/storage/favorites";
 import { getStorageSummary } from "@backend/storage/idb";
@@ -51,9 +50,10 @@ type ClearTarget = "files" | "tools" | "favorites" | "all" | null;
 
 export function SettingsClient() {
   const { choice, setChoice } = useThemeChoice();
-  const { locale, messages, setLocale } = useLocale();
-  const { preferences, setPreferences, toggleSidebarCollapsed } = usePreferences();
+  const { messages } = useLocale();
+  const { preferences, setPreferences } = usePreferences();
   const [confirmTarget, setConfirmTarget] = useState<ClearTarget>(null);
+  const [deviceCacheBytes, setDeviceCacheBytes] = useState<number | null>(null);
   const [summary, setSummary] = useState({
     favoritesCount: 0,
     recentToolsCount: 0,
@@ -65,10 +65,23 @@ export function SettingsClient() {
   const refreshSummary = async () => {
     const next = await getStorageSummary();
     setSummary(next);
+    if (typeof navigator !== "undefined" && navigator.storage?.estimate) {
+      try {
+        const est = await navigator.storage.estimate();
+        setDeviceCacheBytes(est.usage ?? next.totalFileBytes);
+      } catch {
+        setDeviceCacheBytes(next.totalFileBytes);
+      }
+    } else {
+      setDeviceCacheBytes(next.totalFileBytes);
+    }
   };
 
   useEffect(() => {
     void refreshSummary();
+    const onFocus = () => void refreshSummary();
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
   }, []);
 
   const executeClear = async () => {
@@ -83,6 +96,22 @@ export function SettingsClient() {
       toast("Cleared favorites");
     } else if (confirmTarget === "all") {
       await clearAllLocalData();
+      if (typeof window !== "undefined") {
+        try {
+          window.localStorage.clear();
+        } catch {
+          // ignore
+        }
+        if ("caches" in window) {
+          try {
+            const keys = await window.caches.keys();
+            await Promise.all(keys.map((k) => window.caches.delete(k)));
+          } catch {
+            // ignore
+          }
+        }
+      }
+      setDeviceCacheBytes(0);
       toast("Cleared all local data");
     }
     await refreshSummary();
@@ -94,19 +123,17 @@ export function SettingsClient() {
 
       <div className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         <header className="mb-8 border-b border-[var(--edge)] pb-5">
-          <h1 className="font-display text-[28px] font-bold leading-tight tracking-[-0.025em] text-[var(--ink)] md:text-[32px]">
+          <h1 className="inline-flex items-center gap-2.5 font-display text-[28px] font-bold leading-tight tracking-[-0.025em] text-[var(--ink)] md:text-[32px]">
+            <Settings className="h-6 w-6 text-[var(--accent-ink)]" strokeWidth={1.75} aria-hidden="true" />
             {messages.settings}
           </h1>
-          <p className="mt-1.5 max-w-2xl text-[14.5px] text-[var(--ink-2)]">
-            Everything here is stored in this browser only. Nothing is synced or sent anywhere.
-          </p>
         </header>
 
         <div className="divide-y divide-[var(--edge)]">
           {/* 1. Theme */}
           <section
             aria-labelledby="settings-theme-heading"
-            className="grid items-start gap-4 pb-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10"
+            className="grid items-center gap-4 pb-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10"
           >
             <div>
               <h2
@@ -158,41 +185,6 @@ export function SettingsClient() {
             </div>
           </section>
 
-          {/* 2. Shell Language */}
-          <section
-            aria-labelledby="settings-lang-heading"
-            className="grid items-center gap-4 py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10"
-          >
-            <div>
-              <h2
-                id="settings-lang-heading"
-                className="font-display text-[16px] font-bold uppercase tracking-[0.02em] text-[var(--ink)]"
-              >
-                Shell {messages.language}
-              </h2>
-              <p className="mt-1.5 text-[14px] text-[var(--ink-3)]">
-                Translates navigation and core UI chrome locally across 9 languages.
-              </p>
-            </div>
-
-            <div className="flex md:justify-end">
-              <div className="w-full max-w-[240px]">
-                <Select
-                  id="settings-locale"
-                  aria-label="Shell Language"
-                  value={locale.code}
-                  onChange={(e) => setLocale(e.target.value)}
-                >
-                  {LOCALES.map((loc) => (
-                    <option key={loc.code} value={loc.code}>
-                      {loc.nativeName} ({loc.label})
-                    </option>
-                  ))}
-                </Select>
-              </div>
-            </div>
-          </section>
-
           {/* 3. Recent Files */}
           <section
             aria-labelledby="settings-recent-files-heading"
@@ -210,7 +202,7 @@ export function SettingsClient() {
                 <Link
                   href="/recent/"
                   prefetch={false}
-                  className="font-medium text-[var(--accent-ink)] underline underline-offset-4"
+                  className="font-medium text-[var(--accent-ink)] no-underline hover:opacity-80"
                 >
                   Recent
                 </Link>
@@ -225,77 +217,12 @@ export function SettingsClient() {
                 aria-label="Remember recently opened files"
               />
               <span className="font-mono text-[12px] font-medium text-[var(--ink-3)]">
-                {preferences.rememberFiles ? "On" : "Off"} · {summary.recentFilesCount}
+                {preferences.rememberFiles ? "On" : "Off"}
               </span>
-              <button
-                type="button"
-                disabled={summary.recentFilesCount === 0}
-                onClick={() => setConfirmTarget("files")}
-                className="inline-flex h-8 items-center gap-1.5 rounded-[var(--r)] border border-[var(--edge-strong)] bg-[var(--surface)] px-3 text-[12.5px] font-medium text-[var(--ink)] hover:border-[var(--accent)] disabled:opacity-45"
-              >
-                <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                <span>Clear</span>
-              </button>
             </div>
           </section>
 
           {/* 4. Keep Copies */}
-          <section
-            aria-labelledby="settings-copies-heading"
-            className="grid items-center gap-4 py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10"
-          >
-            <div>
-              <h2
-                id="settings-copies-heading"
-                className="font-display text-[16px] font-bold uppercase tracking-[0.02em] text-[var(--ink)]"
-              >
-                Keep copies of recent files
-              </h2>
-              <p className="mt-1.5 text-[14px] text-[var(--ink-3)]">
-                Store small files (up to 25 MB) in IndexedDB for one-click reopening. Off by default.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-3 md:justify-end">
-              <Switch
-                checked={preferences.keepFileCopies}
-                onCheckedChange={(val) => void setPreferences({ keepFileCopies: val })}
-                aria-label="Keep local copies of small files"
-              />
-              <span className="font-mono text-[12px] font-medium text-[var(--ink-3)]">
-                {preferences.keepFileCopies ? "On" : "Off"} ({formatBytes(summary.totalFileBytes)})
-              </span>
-            </div>
-          </section>
-
-          {/* 5. Navigation Directory Density */}
-          <section
-            aria-labelledby="settings-sidebar-heading"
-            className="grid items-center gap-4 py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10"
-          >
-            <div>
-              <h2
-                id="settings-sidebar-heading"
-                className="font-display text-[16px] font-bold uppercase tracking-[0.02em] text-[var(--ink)]"
-              >
-                Navigation density
-              </h2>
-              <p className="mt-1.5 text-[14px] text-[var(--ink-3)]">
-                Switch the category navigation drawer between comfortable and compact row padding.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-3 md:justify-end">
-              <Switch
-                checked={!preferences.sidebarCollapsed}
-                onCheckedChange={() => void toggleSidebarCollapsed()}
-                aria-label="Keep navigation directory comfortable"
-              />
-              <span className="font-mono text-[12px] font-medium text-[var(--ink-3)]">
-                {preferences.sidebarCollapsed ? "Compact" : "Comfortable"}
-              </span>
-            </div>
-          </section>
 
           {/* 6. Recently Used Tools & Favorites */}
           <section
@@ -339,7 +266,7 @@ export function SettingsClient() {
           {/* 7. Local Data Erase */}
           <section
             aria-labelledby="settings-data-heading"
-            className="grid items-start gap-4 pt-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10"
+            className="grid items-center gap-4 pt-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10"
           >
             <div>
               <h2
@@ -349,14 +276,14 @@ export function SettingsClient() {
                 Local data
               </h2>
               <p className="mt-1.5 text-[14px] text-[var(--ink-3)]">
-                {formatBytes(summary.totalFileBytes)} cached file data
+                {formatBytes(deviceCacheBytes ?? summary.totalFileBytes)} cached data on this device
                 {summary.usingMemory ? " (MemoryStore fallback active)" : ""}.{" "}
                 <Link
                   href="/privacy/"
                   prefetch={false}
-                  className="font-medium text-[var(--accent-ink)] underline underline-offset-4"
+                  className="font-medium text-[var(--accent-ink)] no-underline hover:opacity-80"
                 >
-                  How your data is handled →
+                  How your data is handled?
                 </Link>
               </p>
             </div>

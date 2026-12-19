@@ -1,12 +1,12 @@
 "use client";
 
-import { ArrowRight, FileText, Sparkles, Upload, X } from "lucide-react";
+import { ArrowRight, FileText, Inbox, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { Button } from "@frontend/components/Button";
 import { Dropzone } from "@frontend/components/Dropzone";
 import { classifyText, detectFiles, type DetectedFile } from "@backend/files/detect";
-import { TOOL_COUNT, toolsForKind } from "@backend/catalog";
+import { toolsForKind } from "@backend/catalog";
 import { FILE_KIND_LABEL } from "@backend/catalog/categories";
 import type { FileKind, ToolMetadata } from "@backend/catalog/types";
 import { setHandoff } from "@backend/storage/handoff";
@@ -32,15 +32,6 @@ export function HomeDropzone() {
     setDetected([]);
     const match = classifyText(text);
     setPastedText({ text, kind: match.kind, format: match.format });
-  };
-
-  const handleLoadSampleJson = async () => {
-    const sample = new File(
-      [JSON.stringify({ service: "getthisshitdone", local: true, tools: TOOL_COUNT }, null, 2)],
-      "sample.json",
-      { type: "application/json" }
-    );
-    await handleFiles([sample]);
   };
 
   const activeKind: FileKind | null =
@@ -79,28 +70,22 @@ export function HomeDropzone() {
         openPickerRef={openPickerRef}
         onFiles={(files) => void handleFiles(files)}
         onPasteText={handlePasteText}
-        className="min-h-[212px]"
+        className="min-h-[156px] py-4"
       >
         {detected.length === 0 && !pastedText ? (
-          <div className="flex w-full flex-col items-center">
-            <div className="mb-3 flex w-full items-center justify-between gap-2">
-              <span
-                aria-hidden="true"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--r)] border border-[var(--edge-strong)] bg-[var(--paper)] text-[var(--accent-ink)]"
-              >
-                <Upload className="h-5 w-5" strokeWidth={1.75} />
-              </span>
-              <span className="rounded-[var(--r-xs)] border border-[var(--edge-strong)] bg-[var(--paper)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--ink-2)]">
-                Universal drop
-              </span>
-            </div>
-            <p className="font-display text-[16px] font-bold tracking-[-0.02em] text-[var(--ink)]">
-              Drop a file, paste text, or press Ctrl+O
+          <div className="flex w-full flex-col items-center py-2">
+            <button
+              type="button"
+              aria-label="Drop file"
+              onClick={() => openPickerRef.current?.()}
+              className="inline-flex h-12 w-12 cursor-pointer items-center justify-center rounded-[var(--r)] border border-[var(--edge-strong)] bg-[var(--paper)] text-[var(--accent-ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--surface-hover)]"
+            >
+              <Inbox className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
+            </button>
+            <p className="mt-2.5 text-[12.5px] font-medium text-[var(--ink-2)]">
+              Drop any file or paste text to match a tool
             </p>
-            <p className="mt-1 max-w-sm text-[12.5px] text-[var(--ink-3)]">
-              Magic-byte &amp; text detection matches images, PDFs, JSON, SQL, YAML, CSV, SVG, and archives locally.
-            </p>
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+            <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
               {["Image", "PDF", "JSON", "CSV", "SVG", "ZIP", "Code"].map((kind) => (
                 <span
                   key={kind}
@@ -110,21 +95,14 @@ export function HomeDropzone() {
                 </span>
               ))}
             </div>
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <div className="mt-4 flex w-full max-w-[260px] items-center justify-center">
               <Button
-                size="sm"
+                size="md"
                 variant="primary"
                 onClick={() => openPickerRef.current?.()}
+                className="w-full"
               >
-                Choose file
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                leftIcon={<Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />}
-                onClick={() => void handleLoadSampleJson()}
-              >
-                Try sample JSON
+                Drop file
               </Button>
             </div>
           </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Bug, ExternalLink, Lightbulb, Mail, MessageCircle } from "lucide-react";
+import { Bug, ExternalLink, Info, Lightbulb, Mail, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { DesktopBreadcrumbBar } from "@frontend/layout/AppShell";
 import { CopyButton } from "@frontend/components/CopyButton";
@@ -15,13 +15,10 @@ export function ContactClient() {
 
       <div className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         <header className="mb-8 border-b border-[var(--edge)] pb-5">
-          <h1 className="font-display text-[28px] font-bold leading-tight tracking-[-0.025em] text-[var(--ink)] md:text-[32px]">
+          <h1 className="inline-flex items-center gap-2.5 font-display text-[28px] font-bold leading-tight tracking-[-0.025em] text-[var(--ink)] md:text-[32px]">
+            <Mail className="h-6 w-6 text-[var(--accent-ink)]" strokeWidth={1.75} aria-hidden="true" />
             Contact
           </h1>
-          <p className="mt-1.5 max-w-2xl text-[14.5px] leading-relaxed text-[var(--ink-2)]">
-            {siteConfig.name} runs completely locally in your browser without telemetry. Report bugs, suggest new tools, or send feedback by email
-            {hasIssuesTracker ? " or GitHub Issues" : ""}.
-          </p>
         </header>
 
         {/* Primary Action Cards */}
@@ -75,40 +72,44 @@ export function ContactClient() {
         </div>
 
         {/* Three Editorial Guidance Cards */}
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          <section className="studio-card flex flex-col gap-3 p-5">
-            <Bug className="h-5 w-5 text-[var(--accent-ink)]" strokeWidth={1.75} aria-hidden="true" />
-            <h2 className="font-display text-[17px] font-bold tracking-[-0.02em] text-[var(--ink)]">
-              Report a bug
-            </h2>
-            <p className="text-[13.5px] leading-relaxed text-[var(--ink-2)]">
-              Share the tool slug, what you clicked, expected output, and browser/OS. Never attach private files—send a small non-sensitive sample instead.
+        <div className="mt-6 grid items-stretch gap-4 md:grid-cols-3">
+          <section className="studio-card flex h-full flex-col gap-3 p-5">
+            <div className="flex items-center gap-2.5">
+              <Bug className="h-5 w-5 shrink-0 text-[var(--accent-ink)]" strokeWidth={1.75} aria-hidden="true" />
+              <h2 className="font-display text-[17px] font-bold tracking-[-0.02em] text-[var(--ink)]">
+                Report a bug
+              </h2>
+            </div>
+            <p className="text-left text-[13.5px] leading-relaxed text-[var(--ink-2)]">
+              Share the tool URL, what you clicked, expected output, and your browser/OS. Never attach private files; send a small non-sensitive sample instead.
             </p>
             {hasIssuesTracker ? (
               <a
                 href={`${siteConfig.issuesUrl}/new`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-auto inline-flex items-center gap-1 pt-2 text-[13px] font-medium text-[var(--accent-ink)] hover:underline"
+                className="mt-auto inline-flex items-center gap-1 pt-2 text-[13px] font-medium text-[var(--accent-ink)] no-underline hover:opacity-80"
               >
                 <span>Open bug report →</span>
               </a>
             ) : (
               <a
                 href={`mailto:${siteConfig.contactEmail}?subject=GetThisShitDone%20Bug%20Report`}
-                className="mt-auto inline-flex items-center gap-1 pt-2 text-[13px] font-medium text-[var(--accent-ink)] hover:underline"
+                className="mt-auto inline-flex items-center gap-1 pt-2 text-[13px] font-medium text-[var(--accent-ink)] no-underline hover:opacity-80"
               >
                 <span>Email bug report →</span>
               </a>
             )}
           </section>
 
-          <section className="studio-card flex flex-col gap-3 p-5">
-            <Lightbulb className="h-5 w-5 text-[var(--accent-ink)]" strokeWidth={1.75} aria-hidden="true" />
-            <h2 className="font-display text-[17px] font-bold tracking-[-0.02em] text-[var(--ink)]">
-              Request a tool
-            </h2>
-            <p className="text-[13.5px] leading-relaxed text-[var(--ink-2)]">
+          <section className="studio-card flex h-full flex-col gap-3 p-5">
+            <div className="flex items-center gap-2.5">
+              <Lightbulb className="h-5 w-5 shrink-0 text-[var(--accent-ink)]" strokeWidth={1.75} aria-hidden="true" />
+              <h2 className="font-display text-[17px] font-bold tracking-[-0.02em] text-[var(--ink)]">
+                Request a tool
+              </h2>
+            </div>
+            <p className="text-left text-[13.5px] leading-relaxed text-[var(--ink-2)]">
               Missing a formatter, inspector, file converter, or calculator? Describe the workflow and file format to see if it can run cleanly offline in browser APIs.
             </p>
             {hasIssuesTracker ? (
@@ -116,31 +117,33 @@ export function ContactClient() {
                 href={siteConfig.issuesUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-auto inline-flex items-center gap-1 pt-2 text-[13px] font-medium text-[var(--accent-ink)] hover:underline"
+                className="mt-auto inline-flex items-center gap-1 pt-2 text-[13px] font-medium text-[var(--accent-ink)] no-underline hover:opacity-80"
               >
                 <span>Suggest a tool →</span>
               </a>
             ) : (
               <a
                 href={`mailto:${siteConfig.contactEmail}?subject=GetThisShitDone%20Tool%20Request`}
-                className="mt-auto inline-flex items-center gap-1 pt-2 text-[13px] font-medium text-[var(--accent-ink)] hover:underline"
+                className="mt-auto inline-flex items-center gap-1 pt-2 text-[13px] font-medium text-[var(--accent-ink)] no-underline hover:opacity-80"
               >
                 <span>Suggest via email →</span>
               </a>
             )}
           </section>
 
-          <section className="studio-card flex flex-col gap-3 p-5">
-            <MessageCircle className="h-5 w-5 text-[var(--accent-ink)]" strokeWidth={1.75} aria-hidden="true" />
-            <h2 className="font-display text-[17px] font-bold tracking-[-0.02em] text-[var(--ink)]">
-              Say hi
-            </h2>
-            <p className="text-[13.5px] leading-relaxed text-[var(--ink-2)]">
+          <section className="studio-card flex h-full flex-col gap-3 p-5">
+            <div className="flex items-center gap-2.5">
+              <MessageCircle className="h-5 w-5 shrink-0 text-[var(--accent-ink)]" strokeWidth={1.75} aria-hidden="true" />
+              <h2 className="font-display text-[17px] font-bold tracking-[-0.02em] text-[var(--ink)]">
+                Say hi
+              </h2>
+            </div>
+            <p className="text-left text-[13.5px] leading-relaxed text-[var(--ink-2)]">
               Feedback, UI suggestions, performance benchmarks, or workflows where GetThisShitDone saved you time are always welcome.
             </p>
             <a
               href={`mailto:${siteConfig.contactEmail}?subject=GetThisShitDone%20Feedback`}
-              className="mt-auto inline-flex items-center gap-1 pt-2 text-[13px] font-medium text-[var(--accent-ink)] hover:underline"
+              className="mt-auto inline-flex items-center gap-1 pt-2 text-[13px] font-medium text-[var(--accent-ink)] no-underline hover:opacity-80"
             >
               <span>Email me →</span>
             </a>
@@ -165,16 +168,19 @@ export function ContactClient() {
           />
         </div>
 
-        <p className="mt-6 text-[13px] text-[var(--ink-3)]">
-          Read how your files stay strictly on device in the{" "}
-          <Link
-            href="/privacy/"
-            prefetch={false}
-            className="font-medium text-[var(--accent-ink)] underline underline-offset-4"
-          >
-            Privacy Center
-          </Link>
-          .
+        <p className="mt-6 inline-flex items-center gap-2 text-[13px] text-[var(--ink-3)]">
+          <Info className="h-4 w-4 shrink-0 text-[var(--ink-3)]" strokeWidth={1.75} aria-hidden="true" />
+          <span>
+            Read how your files stay strictly on device in the{" "}
+            <Link
+              href="/privacy/"
+              prefetch={false}
+              className="font-medium text-[var(--accent-ink)] no-underline hover:opacity-80"
+            >
+              Privacy Center
+            </Link>
+            .
+          </span>
         </p>
       </div>
     </div>

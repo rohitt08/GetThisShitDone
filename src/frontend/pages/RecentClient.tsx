@@ -43,12 +43,10 @@ export function RecentClient() {
 
       <div className="mx-auto w-full max-w-[1280px] space-y-8 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         <div className="border-b border-[var(--edge)] pb-5">
-          <h1 className="font-display text-[28px] font-bold tracking-[-0.025em] text-[var(--ink)] md:text-[32px]">
+          <h1 className="inline-flex items-center gap-2.5 font-display text-[28px] font-bold tracking-[-0.025em] text-[var(--ink)] md:text-[32px]">
+            <Clock className="h-6 w-6 text-[var(--accent-ink)]" strokeWidth={1.75} aria-hidden="true" />
             Recent
           </h1>
-          <p className="mt-1 text-[14px] text-[var(--ink-3)]">
-            Your last 12 opened tools and 24 files, stored locally in IndexedDB.
-          </p>
         </div>
 
         {/* Recent Tools */}

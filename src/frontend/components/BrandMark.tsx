@@ -34,13 +34,13 @@ export interface WordmarkProps {
 }
 
 export function Wordmark({ size = "md", className = "" }: WordmarkProps) {
-  const markSize = size === "sm" ? 20 : 24;
+  const markSize = size === "sm" ? 24 : 28;
   return (
-    <span className={`inline-flex items-center gap-2 select-none ${className}`.trim()}>
+    <span className={`inline-flex items-center gap-2.5 select-none ${className}`.trim()}>
       <BrandMark size={markSize} />
       <span
-        className={`font-display font-bold tracking-[-0.025em] text-[var(--ink)] ${
-          size === "sm" ? "text-[15px]" : "text-[16.5px]"
+        className={`font-display font-bold leading-none tracking-[-0.025em] text-[var(--ink)] ${
+          size === "sm" ? "text-[16px]" : "text-[18px]"
         }`}
       >
         {siteConfig.wordmark}

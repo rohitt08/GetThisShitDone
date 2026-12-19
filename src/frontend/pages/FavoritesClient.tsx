@@ -28,16 +28,11 @@ export function FavoritesClient() {
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--edge)] pb-5">
           <div className="space-y-1">
             <div className="flex items-center gap-2.5">
-              <h1 className="font-display text-[28px] font-bold tracking-[-0.025em] text-[var(--ink)] md:text-[32px]">
+              <h1 className="inline-flex items-center gap-2.5 font-display text-[28px] font-bold tracking-[-0.025em] text-[var(--ink)] md:text-[32px]">
+                <Star className="h-6 w-6 text-[var(--accent-ink)]" strokeWidth={1.75} aria-hidden="true" />
                 Favorites
               </h1>
-              <span className="rounded-[var(--r-xs)] border border-[var(--edge-strong)] bg-[var(--surface)] px-2 py-0.5 font-mono text-[12px] font-medium text-[var(--ink)]">
-                {tools.length}
-              </span>
             </div>
-            <p className="text-[14px] text-[var(--ink-3)]">
-              Starred tools stay pinned here and inside your navigation directory across sessions.
-            </p>
           </div>
 
           {tools.length > 0 ? (

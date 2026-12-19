@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, Briefcase, Terminal } from "lucide-react";
+import { ArrowRight, Briefcase, Flame, History, LayoutGrid } from "lucide-react";
 import Link from "next/link";
 import { HomeDropzone } from "@frontend/pages/HomeDropzone";
 import { MobileCategoryStrip } from "@frontend/layout/MobileCategoryStrip";
@@ -28,10 +28,10 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 const QUICK_LAUNCH_IDS = [
-  "json-studio",
   "pdf-merge",
+  "image-compress",
+  "json-studio",
   "photo-editor",
-  "regex-tester",
   "word-counter",
   "password-generator",
 ] as const;
@@ -70,21 +70,12 @@ export default function HomePage() {
             className="grid grid-cols-1 items-start gap-6 border-b border-[var(--edge)] pb-8 lg:grid-cols-12"
           >
             <div className="space-y-4 lg:col-span-7">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="local-note font-mono text-[11.5px]">
-                  Runs in your browser · {TOOL_COUNT} tools
-                </span>
-                <span className="rounded-[var(--r-xs)] border border-[var(--edge-strong)] bg-[var(--surface)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--ink-2)]">
-                  Zero uploads
-                </span>
-              </div>
-
               <h1 className="font-display text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-[var(--ink)] sm:text-[38px]">
                 Local tools for files, data &amp; code
               </h1>
 
               <p className="max-w-xl text-[15px] leading-relaxed text-[var(--ink-2)]">
-                Immediate client-side utilities engineered to run entirely inside your browser. Launch a workflow directly or drop a file on the workbench panel.
+                Fast browser utilities that run on your device. Open a tool below or drop a file to start.
               </p>
 
               {/* Immediate Quick-Launch Tool Bar */}
@@ -106,13 +97,6 @@ export default function HomePage() {
                       <span>{tool.name}</span>
                     </Link>
                   ))}
-                  <Link
-                    href="/developer/"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-[var(--r)] border border-transparent px-2.5 text-[12.5px] font-medium text-[var(--accent-ink)] no-underline hover:bg-[var(--surface)]"
-                  >
-                    <Terminal className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                    <span>All 134 Dev Tools →</span>
-                  </Link>
                 </div>
               </div>
             </div>
@@ -127,9 +111,10 @@ export default function HomePage() {
             <div className="mb-4 flex items-center justify-between gap-4">
               <h2
                 id="home-categories-heading"
-                className="font-display text-[20px] font-bold tracking-[-0.02em] text-[var(--ink)]"
+                className="inline-flex items-center gap-2 font-display text-[20px] font-bold tracking-[-0.02em] text-[var(--ink)]"
               >
-                Toolbox categories
+                <LayoutGrid className="h-5 w-5 text-[var(--accent-ink)]" strokeWidth={1.75} aria-hidden="true" />
+                Categories
               </h2>
               <span className="font-mono text-[11.5px] text-[var(--ink-3)]">
                 {CATEGORIES.length} categories · {TOOL_COUNT} tools
@@ -145,7 +130,7 @@ export default function HomePage() {
                     href={categoryHref(cat.id)}
                     prefetch={isDeveloper ? undefined : false}
                     data-cat={cat.id}
-                    className="studio-card-interactive group flex flex-col justify-between gap-3 p-4 no-underline"
+                    className="studio-card-interactive group flex flex-col justify-start gap-3 p-4 no-underline"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
@@ -162,7 +147,7 @@ export default function HomePage() {
                       <h3 className="font-display text-[16px] font-bold tracking-[-0.02em] text-[var(--ink)] group-hover:text-[var(--accent-ink)]">
                         {cat.title}
                       </h3>
-                      <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-[var(--ink-3)]">
+                      <p className="mt-1 line-clamp-2 text-left text-[13px] leading-snug text-[var(--ink-3)]">
                         {cat.description}
                       </p>
                     </div>
@@ -181,16 +166,18 @@ export default function HomePage() {
               <div className="mb-4 flex items-center justify-between gap-4">
                 <h2
                   id="home-popular-heading"
-                  className="font-display text-[20px] font-bold tracking-[-0.02em] text-[var(--ink)]"
+                  className="inline-flex items-center gap-2 font-display text-[20px] font-bold tracking-[-0.02em] text-[var(--ink)]"
                 >
+                  <Flame className="h-5 w-5 text-[var(--accent-ink)]" strokeWidth={1.75} aria-hidden="true" />
                   Most used tools
                 </h2>
                 <Link
                   href="/recent/"
                   prefetch={false}
-                  className="text-[12.5px] font-medium text-[var(--accent-ink)] no-underline hover:underline"
+                  className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--accent-ink)] no-underline hover:opacity-80"
                 >
-                  View history →
+                  <History className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  View history
                 </Link>
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -202,7 +189,8 @@ export default function HomePage() {
 
             <div className="lg:col-span-4">
               <div className="mb-4 flex items-center justify-between gap-4">
-                <h2 className="font-display text-[20px] font-bold tracking-[-0.02em] text-[var(--ink)]">
+                <h2 className="inline-flex items-center gap-2 font-display text-[20px] font-bold tracking-[-0.02em] text-[var(--ink)]">
+                  <Briefcase className="h-5 w-5 text-[var(--accent-ink)]" strokeWidth={1.75} aria-hidden="true" />
                   Career suite
                 </h2>
                 <span className="font-mono text-[11px] text-[var(--ink-3)]">Offline</span>
@@ -212,12 +200,11 @@ export default function HomePage() {
                 href="/career/"
                 prefetch={false}
                 data-cat="career"
-                className="studio-card-interactive flex flex-col justify-between gap-4 overflow-hidden no-underline"
+                className="studio-card-interactive border-transparent hover:border-[var(--edge-strong)] flex flex-col justify-between gap-4 overflow-hidden no-underline"
               >
-                <div aria-hidden="true" className="h-[2px] w-full bg-[var(--accent)]" />
                 <div className="space-y-3 p-4">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--r)] border border-[var(--edge-strong)] bg-[var(--paper)] text-[var(--ink)]">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--r)] border border-green-500/25 bg-green-500/10 text-green-600 dark:text-green-400">
                       <Briefcase className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
                     </span>
                     <span className="rounded-[var(--r-xs)] border border-[var(--edge-strong)] bg-[var(--paper)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--ink-2)]">

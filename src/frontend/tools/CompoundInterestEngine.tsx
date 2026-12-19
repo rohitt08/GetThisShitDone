@@ -5,6 +5,7 @@ import { CalcLayout, InspectorSection, NumField, ResultCard, Select } from "@fro
 import { calculateCompoundInterest } from "@backend/processors/finance";
 
 export default function CompoundInterestEngine() {
+  const [currency, setCurrency] = useState<"₹" | "$">("₹");
   const [principal, setPrincipal] = useState("10000");
   const [monthly, setMonthly] = useState("400");
   const [rate, setRate] = useState("8");
@@ -23,22 +24,28 @@ export default function CompoundInterestEngine() {
     [freq, monthly, principal, rate, years]
   );
 
-  const fmt = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const fmt = (n: number) => `${currency}${n.toLocaleString(currency === "₹" ? "en-IN" : "en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   return (
     <CalcLayout
       controls={
-        <Select aria-label="Compounding frequency" value={freq} onChange={(e) => setFreq(e.target.value)} className="h-8 w-44 text-[12px]">
-          <option value="1">Compounded Annually</option>
-          <option value="4">Compounded Quarterly</option>
-          <option value="12">Compounded Monthly</option>
-          <option value="365">Compounded Daily</option>
-        </Select>
+        <div className="flex flex-wrap items-center gap-2">
+          <Select aria-label="Currency" value={currency} onChange={(e) => setCurrency(e.target.value as "₹" | "$")} className="h-8 w-24 text-[12px]">
+            <option value="₹">INR ₹</option>
+            <option value="$">USD $</option>
+          </Select>
+          <Select aria-label="Compounding frequency" value={freq} onChange={(e) => setFreq(e.target.value)} className="h-8 w-44 text-[12px]">
+            <option value="1">Compounded Annually</option>
+            <option value="4">Compounded Quarterly</option>
+            <option value="12">Compounded Monthly</option>
+            <option value="365">Compounded Daily</option>
+          </Select>
+        </div>
       }
       inputs={
         <div className="space-y-3">
-          <NumField label="Initial Principal" value={principal} onChange={setPrincipal} prefix="$" />
-          <NumField label="Monthly Contribution" value={monthly} onChange={setMonthly} prefix="$" />
+          <NumField label="Initial Principal" value={principal} onChange={setPrincipal} prefix={currency} />
+          <NumField label="Monthly Contribution" value={monthly} onChange={setMonthly} prefix={currency} />
           <NumField label="Annual Interest Rate (%)" value={rate} onChange={setRate} suffix="%" step={0.1} />
           <NumField label="Investment Duration (Years)" value={years} onChange={setYears} suffix="yrs" min={1} />
         </div>

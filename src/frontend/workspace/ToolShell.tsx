@@ -222,7 +222,7 @@ export function ToolShell({ tool, children, className = "" }: ToolShellProps) {
         <div className="flex min-h-0 flex-1 flex-col">{children}</div>
 
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-[var(--line-soft)] bg-[var(--surface)] px-4 py-2 text-[11.5px] text-[var(--ink-3)] md:px-6">
-          <p className="min-w-0">
+          <p className="min-w-0 text-left">
             {tool.description}
           </p>
           {related.length > 0 ? (

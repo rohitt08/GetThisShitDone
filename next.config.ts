@@ -4,6 +4,7 @@ import path from "node:path";
 const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
+  devIndicators: false,
   outputFileTracingRoot: path.join(__dirname),
   images: {
     unoptimized: true,

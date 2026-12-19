@@ -6,11 +6,13 @@ export const siteConfig = {
   description:
     "Tools for files, images, documents, data and code. Nothing leaves your device.",
   copyright: "© 2026 GetThisShitDone · All Rights Reserved",
-  baseUrl: "https://getthisshitdone.com",
-  contactEmail: "hello@getthisshitdone.com",
+  baseUrl: "https://www.getthisshitdone.com",
+  contactEmail: "rohitttworkinfo@gmail.com",
   issuesUrl: (process.env.NEXT_PUBLIC_ISSUES_URL ?? "") as string,
   verification: {
-    google: (process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ?? "") as string,
+    google:
+      process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
+      "7ylPS0AT_VhpMa9jTB3nU9VPDZfybRjcw87meuFQEo4",
     bing: (process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION ?? "") as string,
   },
   routes: {

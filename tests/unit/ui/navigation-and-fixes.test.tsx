@@ -99,19 +99,19 @@ describe("Navigation, Document INR PDF export, CommandPalette & Object URLs", ()
 
   it("renders configured contact email in ContactClient without stale GitHub links", () => {
     render(<ContactClient />);
-    expect(screen.getByText("hello@getthisshitdone.com")).toBeInTheDocument();
+    expect(screen.getByText("rohitttworkinfo@gmail.com")).toBeInTheDocument();
 
     const emailLink = screen.getByRole("link", { name: "Send Email" });
     expect(emailLink).toHaveAttribute(
       "href",
-      "mailto:hello@getthisshitdone.com?subject=GetThisShitDone%20Feedback"
+      "mailto:rohitttworkinfo@gmail.com?subject=GetThisShitDone%20Feedback"
     );
 
     expect(
       screen.getByRole("link", { name: "Email bug report →" })
     ).toHaveAttribute(
       "href",
-      "mailto:hello@getthisshitdone.com?subject=GetThisShitDone%20Bug%20Report"
+      "mailto:rohitttworkinfo@gmail.com?subject=GetThisShitDone%20Bug%20Report"
     );
   });
 
@@ -167,8 +167,7 @@ describe("Navigation, Document INR PDF export, CommandPalette & Object URLs", ()
     expect(screen.getByRole("radio", { name: /LIGHT/i })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: /DARK/i })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: /SYSTEM/i })).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "Shell Language" })).toBeInTheDocument();
-    expect(screen.getByRole("switch", { name: "Keep navigation directory comfortable" })).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "Remember recently opened files" })).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /Erase all local data/i })).toBeInTheDocument();
     });

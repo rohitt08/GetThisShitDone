@@ -137,8 +137,8 @@ export function integerToWords(n: number): string {
   return `${neg ? "minus " : ""}${groups.join(" ")}`;
 }
 
-export function amountToChequeWords(raw: string, currency = "dollars"): ToolResult<string> {
-  const num = Number(raw.replace(/[,$\s]/g, ""));
+export function amountToChequeWords(raw: string, currency = "rupees"): ToolResult<string> {
+  const num = Number(raw.replace(/[,$₹\s]/g, ""));
   if (!Number.isFinite(num) || num < 0 || num > 999999999999.99) {
     return { ok: false, error: { title: "Invalid amount", reason: "Enter a non-negative number up to 999B.", action: "Example: 1245.50" } };
   }
@@ -146,6 +146,7 @@ export function amountToChequeWords(raw: string, currency = "dollars"): ToolResu
   const cents = Math.round((num - whole) * 100);
   const wholeWords = integerToWords(whole);
   const cap = wholeWords[0]!.toUpperCase() + wholeWords.slice(1);
+  const subunit = currency.toLowerCase().includes("rupee") ? "paise" : "cents";
   if (cents === 0) return { ok: true, data: `${cap} ${currency} only` };
-  return { ok: true, data: `${cap} ${currency} and ${integerToWords(cents)} cents` };
+  return { ok: true, data: `${cap} ${currency} and ${integerToWords(cents)} ${subunit}` };
 }

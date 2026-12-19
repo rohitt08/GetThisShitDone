@@ -14,7 +14,6 @@ import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { Wordmark } from "@frontend/components/BrandMark";
 import { Kbd } from "@frontend/components/Kbd";
-import { siteConfig } from "@backend/config/site";
 import { uiActions, useUi } from "@frontend/hooks/useUi";
 import { stripLocale, useLocale } from "@frontend/i18n/locales";
 import { getTool } from "@backend/catalog";
@@ -28,6 +27,7 @@ import type { CategoryId } from "@backend/catalog/types";
 import { useFavorites } from "@backend/storage/favorites";
 import { usePreferences } from "@backend/storage/preferences";
 import type { LucideIcon } from "lucide-react";
+import { CATEGORY_COLORS } from "@frontend/components/ToolIcon";
 
 type ExpandableSectionId = CategoryId | "career";
 
@@ -84,7 +84,9 @@ function DrawerCategoryItem({
             className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] border ${
               active
                 ? "border-[var(--accent-fg)]/20 bg-[var(--paper)] text-[var(--ink)]"
-                : "border-[var(--edge-strong)] bg-[var(--paper)] text-[var(--ink-2)]"
+                : href === "/career/"
+                  ? "border-green-500/25 bg-green-500/10 text-green-600 dark:text-green-400"
+                  : CATEGORY_COLORS[href.replace(/\//g, "") as CategoryId] ?? "border-[var(--edge-strong)] bg-[var(--paper)] text-[var(--ink-2)]"
             }`}
           >
             <Icon className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -110,14 +112,22 @@ function DrawerCategoryItem({
         </button>
       </div>
 
-      {expanded ? (
-        <ul className="mt-1 ml-4 space-y-0.5 border-l border-[var(--edge-strong)] pb-1 pl-2.5 pr-1">
+      <div
+        aria-hidden={!expanded}
+        className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+          expanded
+            ? "grid-rows-[1fr] opacity-100"
+            : "pointer-events-none grid-rows-[0fr] opacity-0"
+        }`}
+      >
+        <ul className={`ml-4 space-y-0.5 overflow-hidden pl-2.5 pr-1 ${expanded ? "py-1" : "py-0"}`}>
           {quickLinks.map((quick) => (
             <li key={quick.href}>
               <Link
                 href={quick.href}
                 prefetch={false}
                 onClick={onNavigate}
+                tabIndex={expanded ? undefined : -1}
                 className="block truncate rounded-[var(--r)] px-2 py-1 text-[12px] font-normal text-[var(--ink-3)] no-underline hover:bg-[var(--surface-2)] hover:text-[var(--ink)]"
               >
                 {quick.name}
@@ -129,13 +139,14 @@ function DrawerCategoryItem({
               href={href}
               prefetch={false}
               onClick={onNavigate}
+              tabIndex={expanded ? undefined : -1}
               className="block rounded-[var(--r)] px-2 py-1 text-[12px] font-semibold text-[var(--accent-ink)] no-underline hover:bg-[var(--surface-2)]"
             >
               All {count} →
             </Link>
           </li>
         </ul>
-      ) : null}
+      </div>
     </li>
   );
 }
@@ -310,21 +321,6 @@ export function DirectoryList({ onNavigate = () => undefined }: DirectoryListPro
           </ul>
         </div>
       </nav>
-
-      <div className="shrink-0 space-y-2 border-t border-[var(--edge)] bg-[var(--surface-2)] px-4 py-3">
-        <div className="flex items-center justify-between text-[12px] font-medium text-[var(--ink-2)]">
-          <Link href="/contact/" prefetch={false} onClick={onNavigate} className="no-underline hover:text-[var(--ink)]">
-            {messages.contact}
-          </Link>
-          <Link href="/privacy/" prefetch={false} onClick={onNavigate} className="no-underline hover:text-[var(--ink)]">
-            {messages.privacy}
-          </Link>
-          <Link href="/settings/" prefetch={false} onClick={onNavigate} className="no-underline hover:text-[var(--ink)]">
-            {messages.settings}
-          </Link>
-        </div>
-        <p className="text-[11px] text-[var(--ink-3)]">{siteConfig.copyright}</p>
-      </div>
     </div>
   );
 }

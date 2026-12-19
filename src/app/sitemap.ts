@@ -1,17 +1,19 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@backend/config/site";
-import { allTools } from "@backend/catalog";
+import { allTools, POPULAR } from "@backend/catalog";
 import { CATEGORIES } from "@backend/catalog/categories";
 
 export const dynamic = "force-static";
 
+const POPULAR_SET = new Set(POPULAR);
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date("2026-12-09");
+  const lastModified = new Date("2026-12-19");
 
   const homeRoute: MetadataRoute.Sitemap = [
     {
       url: `${siteConfig.baseUrl}/`,
-      lastModified: now,
+      lastModified,
       changeFrequency: "daily",
       priority: 1.0,
     },
@@ -20,31 +22,36 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const categoryRoutes: MetadataRoute.Sitemap = [
     ...CATEGORIES.map((c) => ({
       url: `${siteConfig.baseUrl}/${c.id}/`,
-      lastModified: now,
+      lastModified,
       changeFrequency: "weekly" as const,
-      priority: 0.85,
+      priority: 0.9,
     })),
     {
       url: `${siteConfig.baseUrl}/career/`,
-      lastModified: now,
+      lastModified,
       changeFrequency: "weekly" as const,
-      priority: 0.85,
+      priority: 0.9,
     },
   ];
 
   const toolRoutes: MetadataRoute.Sitemap = allTools().map((tool) => ({
     url: `${siteConfig.baseUrl}/tools/${tool.id}/`,
-    lastModified: now,
-    changeFrequency: "monthly",
-    priority: 0.7,
+    lastModified,
+    changeFrequency: "monthly" as const,
+    priority: tool.featured || POPULAR_SET.has(tool.id) ? 0.8 : 0.7,
   }));
 
   const utilityRoutes: MetadataRoute.Sitemap = ["/privacy/", "/contact/"].map((path) => ({
     url: `${siteConfig.baseUrl}${path}`,
-    lastModified: now,
-    changeFrequency: "monthly",
+    lastModified,
+    changeFrequency: "monthly" as const,
     priority: 0.5,
   }));
 
-  return [...homeRoute, ...categoryRoutes, ...toolRoutes, ...utilityRoutes];
+  const seen = new Set<string>();
+  return [...homeRoute, ...categoryRoutes, ...toolRoutes, ...utilityRoutes].filter((entry) => {
+    if (seen.has(entry.url)) return false;
+    seen.add(entry.url);
+    return true;
+  });
 }

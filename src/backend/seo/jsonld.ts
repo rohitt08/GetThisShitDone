@@ -86,7 +86,7 @@ export function buildCategoryJsonLd(
           "@type": "ItemList",
           name: category.title,
           numberOfItems: tools.length,
-          itemListElement: tools.slice(0, 30).map((tool, index) => ({
+          itemListElement: tools.map((tool, index) => ({
             "@type": "ListItem",
             position: index + 1,
             name: tool.name,
@@ -127,11 +127,23 @@ export function buildToolJsonLd(tool: ToolMetadata, category: CategoryMetadata) 
         name: tool.name,
         description: tool.description,
         url: toolUrl,
+        inLanguage: "en",
         applicationCategory: SCHEMA_APP_CATEGORY[tool.category] ?? "UtilitiesApplication",
         operatingSystem: "Any",
         browserRequirements: "Requires JavaScript. Works offline in modern browsers.",
         isAccessibleForFree: true,
         keywords: tool.keywords?.join(", "),
+        featureList: [
+          "Runs 100% locally in your browser with zero uploads",
+          "Works offline after first load",
+          ...(tool.multiple ? ["Supports processing multiple files together"] : []),
+          ...(tool.hint ? [tool.hint] : []),
+        ],
+        isPartOf: {
+          "@type": "CollectionPage",
+          name: category.title,
+          url: catUrl,
+        },
         offers: {
           "@type": "Offer",
           price: "0",

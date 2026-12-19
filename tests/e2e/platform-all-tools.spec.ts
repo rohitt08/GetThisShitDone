@@ -38,8 +38,6 @@ test.describe("Full 548-Tool GetThisShitDone Platform Parity & Smooth UX", () =>
     // 1. Home page should display GetThisShitDone branding + all 12 categories + popular strip + Career card (0 ads)
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page).toHaveTitle(/GetThisShitDone/);
-    await expect(page.getByText(/Runs in your browser · 548 tools/i)).toBeVisible();
-    await expect(page.getByText("Zero uploads", { exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: /Career & Resume Toolkit/i })).toBeVisible();
 
     // 2. Career Toolkit interactive workflow

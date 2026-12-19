@@ -1,7 +1,6 @@
 "use client";
 
-import { Check, ExternalLink, Mail, Minus, ShieldCheck, Trash2 } from "lucide-react";
-import Link from "next/link";
+import { AlertCircle, Check, Cpu, ExternalLink, FileCheck, HardDrive, Mail, Minus, ShieldCheck, Trash2, WifiOff } from "lucide-react";
 import { useEffect, useState } from "react";
 import { DesktopBreadcrumbBar } from "@frontend/layout/AppShell";
 import { ConfirmDialog } from "@frontend/components/Popover";
@@ -130,7 +129,22 @@ export function PrivacyClient() {
 
   const handleEraseAll = async () => {
     await clearAllLocalData();
-    await refreshStorage();
+    if (typeof window !== "undefined") {
+      try {
+        window.localStorage.clear();
+      } catch {
+        // ignore
+      }
+      if ("caches" in window) {
+        try {
+          const keys = await window.caches.keys();
+          await Promise.all(keys.map((k) => window.caches.delete(k)));
+        } catch {
+          // ignore
+        }
+      }
+    }
+    setStorageInfo((prev) => ({ ...prev, usedBytes: 0, totalRecords: 0 }));
     toast("Erased all local browser data");
   };
 
@@ -152,103 +166,43 @@ export function PrivacyClient() {
           </p>
         </header>
 
-        <section className="grid gap-4 border-t border-[var(--edge)] py-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8">
-          <h2 className="font-display text-[16px] font-bold uppercase tracking-[0.02em] text-[var(--ink)]">
+        <section className="grid gap-4 border-t border-[var(--edge)] py-6 md:grid-cols-[260px_minmax(0,1fr)] md:gap-8">
+          <h2 className="inline-flex items-center gap-2 md:whitespace-nowrap font-display text-[15.5px] font-semibold tracking-[-0.01em] text-[var(--ink)]">
+            <FileCheck className="h-4 w-4 shrink-0 text-[var(--accent-ink)]" strokeWidth={1.75} aria-hidden="true" />
             What happens to your files
           </h2>
           <div className="space-y-3 text-[14.5px] leading-relaxed text-[var(--ink-2)]">
             <p>
-              Selected files and pasted snippets are read into browser memory as{" "}
-              <code className="rounded-[var(--r-xs)] border border-[var(--edge-strong)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--ink)]">
-                ArrayBuffer
-              </code>{" "}
-              or{" "}
-              <code className="rounded-[var(--r-xs)] border border-[var(--edge-strong)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--ink)]">
-                Blob
-              </code>{" "}
-              objects and processed in place with TypeScript, Web Workers, Canvas 2D, PDF.js / pdf-lib, and Web Crypto.
+              Your files and text stay right inside your browser — nothing is ever uploaded to a server.
             </p>
             <p>
-              There are no backend upload endpoints, no cloud queues, and no third-party telemetry scripts reading your inputs.
+              Everything runs locally on your device, with no tracking or outside services reading your data.
             </p>
           </div>
         </section>
 
-        <section className="grid gap-4 border-t border-[var(--edge)] py-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8">
-          <h2 className="font-display text-[16px] font-bold uppercase tracking-[0.02em] text-[var(--ink)]">
-            What the network is used for
-          </h2>
-          <div className="space-y-3 text-[14.5px] leading-relaxed text-[var(--ink-2)]">
-            <p>
-              Standard tools never upload or transmit your files or pasted inputs. The browser downloads static HTML, JS, CSS, bundled font assets, the{" "}
-              <code className="rounded-[var(--r-xs)] border border-[var(--edge-strong)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--ink)]">
-                /sw.js
-              </code>{" "}
-              Service Worker cache for offline routing, and Google AdSense scripts for displaying ads.
-            </p>
-            <p>
-              SVG and Markdown previews sanitize inline scripts and strip untrusted remote content. The sole explicit network exception is the{" "}
-              <Link href="/tools/http-client/" prefetch={false} className="font-medium text-[var(--accent-ink)] underline underline-offset-4">
-                HTTP Client
-              </Link>{" "}
-              tool, which sends a direct browser request only when you click Send.
-            </p>
-          </div>
-        </section>
-
-        <section className="grid gap-4 border-t border-[var(--edge)] py-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8">
-          <h2 className="font-display text-[16px] font-bold uppercase tracking-[0.02em] text-[var(--ink)]">
-            Advertising &amp; cookies
-          </h2>
-          <div className="space-y-3 text-[14.5px] leading-relaxed text-[var(--ink-2)]">
-            <p>
-              GetThisShitDone displays advertisements served by third-party vendors, including Google AdSense, to keep all tools free. Tool inputs, uploaded files, and processed outputs remain strictly inside your browser and are never shared with advertising networks.
-            </p>
-            <p>
-              Google and its partners may use cookies to serve ads based on your prior visits to this site or other websites on the internet. You can opt out of personalized advertising anytime through{" "}
-              <a
-                href="https://myadcenter.google.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium text-[var(--accent-ink)] underline underline-offset-4"
-              >
-                Google Ads Settings
-              </a>{" "}
-              or{" "}
-              <a
-                href="https://www.aboutads.info/choices/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium text-[var(--accent-ink)] underline underline-offset-4"
-              >
-                aboutads.info
-              </a>
-              .
-            </p>
-          </div>
-        </section>
-
-        <section className="grid gap-4 border-t border-[var(--edge)] py-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8">
-          <h2 className="font-display text-[16px] font-bold uppercase tracking-[0.02em] text-[var(--ink)]">
+        <section className="grid gap-4 border-t border-[var(--edge)] py-6 md:grid-cols-[260px_minmax(0,1fr)] md:gap-8">
+          <h2 className="inline-flex items-center gap-2 md:whitespace-nowrap font-display text-[15.5px] font-semibold tracking-[-0.01em] text-[var(--ink)]">
+            <HardDrive className="h-4 w-4 shrink-0 text-[var(--accent-ink)]" strokeWidth={1.75} aria-hidden="true" />
             What is stored on this device
           </h2>
           <div className="space-y-4 text-[14.5px] leading-relaxed text-[var(--ink-2)]">
             <ul className="list-disc space-y-1.5 pl-5">
               <li>
-                Theme and shell language choices saved in browser storage (
+                Theme preference saved in browser storage (
                 <code className="rounded-[var(--r-xs)] border border-[var(--edge-strong)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--ink)]">
                   localStorage
                 </code>
                 ).
               </li>
               <li>
-                Favorites, recent tool counts, and preferences stored strictly in{" "}
+                Favorites, recent tools, and settings stored strictly in{" "}
                 <code className="rounded-[var(--r-xs)] border border-[var(--edge-strong)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--ink)]">
                   IndexedDB
                 </code>
                 .
               </li>
-              <li>Recent file metadata (optional file copy storage is disabled by default and capped at 25 MB).</li>
+              <li>Recent file metadata (optional file copy storage is disabled by default).</li>
             </ul>
 
             <div className="studio-card flex flex-wrap items-center justify-between gap-4 p-4">
@@ -275,21 +229,19 @@ export function PrivacyClient() {
           </div>
         </section>
 
-        <section className="grid gap-4 border-t border-[var(--edge)] py-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8">
-          <h2 className="font-display text-[16px] font-bold uppercase tracking-[0.02em] text-[var(--ink)]">
+        <section className="grid gap-4 border-t border-[var(--edge)] py-6 md:grid-cols-[260px_minmax(0,1fr)] md:gap-8">
+          <h2 className="inline-flex items-center gap-2 font-display text-[15.5px] font-semibold tracking-[-0.01em] text-[var(--ink)]">
+            <WifiOff className="h-4 w-4 shrink-0 text-[var(--accent-ink)]" strokeWidth={1.75} aria-hidden="true" />
             Offline support
           </h2>
           <p className="text-[14.5px] leading-relaxed text-[var(--ink-2)]">
-            The Service Worker precaches all 12 category hubs, core utility pages,{" "}
-            <code className="rounded-[var(--r-xs)] border border-[var(--edge-strong)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--ink)]">
-              /offline/
-            </code>
-            , and the PDF worker bundle so previously visited tools continue working offline.
+            Once you visit a tool or category, your browser saves it locally so you can keep using it even without an internet connection.
           </p>
         </section>
 
-        <section className="grid gap-4 border-t border-[var(--edge)] py-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8">
-          <h2 className="font-display text-[16px] font-bold uppercase tracking-[0.02em] text-[var(--ink)]">
+        <section className="grid gap-4 border-t border-[var(--edge)] py-6 md:grid-cols-[260px_minmax(0,1fr)] md:gap-8">
+          <h2 className="inline-flex items-center gap-2 font-display text-[15.5px] font-semibold tracking-[-0.01em] text-[var(--ink)]">
+            <Cpu className="h-4 w-4 shrink-0 text-[var(--accent-ink)]" strokeWidth={1.75} aria-hidden="true" />
             Browser capabilities
           </h2>
           <div className="space-y-3">
@@ -317,13 +269,13 @@ export function PrivacyClient() {
                     )}
                   </span>
                   <div className="min-w-0">
-                    <p className="font-display text-[13.5px] font-semibold text-[var(--ink)]">
+                    <p className="text-left font-display text-[13.5px] font-semibold text-[var(--ink)]">
                       {cap.name}{" "}
                       <span className="font-mono text-[11px] font-medium text-[var(--ink-3)]">
                         ({cap.supported ? "Supported" : "Unavailable"})
                       </span>
                     </p>
-                    <p className="truncate text-[12px] text-[var(--ink-3)]">
+                    <p className="text-left text-[12px] leading-snug text-[var(--ink-3)]">
                       {cap.caption}
                     </p>
                   </div>
@@ -333,26 +285,24 @@ export function PrivacyClient() {
           </div>
         </section>
 
-        <section className="grid gap-4 border-t border-[var(--edge)] py-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8">
-          <h2 className="font-display text-[16px] font-bold uppercase tracking-[0.02em] text-[var(--ink)]">
+        <section className="grid gap-4 border-t border-[var(--edge)] py-6 md:grid-cols-[260px_minmax(0,1fr)] md:gap-8">
+          <h2 className="inline-flex items-center gap-2 font-display text-[15.5px] font-semibold tracking-[-0.01em] text-[var(--ink)]">
+            <AlertCircle className="h-4 w-4 shrink-0 text-[var(--accent-ink)]" strokeWidth={1.75} aria-hidden="true" />
             Limitations
           </h2>
           <div className="space-y-2.5 text-[14.5px] leading-relaxed text-[var(--ink-2)]">
             <p>
-              Processing is bounded by browser tab memory (
-              <code className="rounded-[var(--r-xs)] border border-[var(--edge-strong)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--ink)]">
-                ArrayBuffer
-              </code>{" "}
-              limits vary by device). Very large videos or multi-hundred-megabyte PDFs should be split cleanly before batch raster operations.
+              Because everything runs inside your browser tab, file size is limited by your device&apos;s available memory. For very large videos or huge PDFs, splitting them into smaller parts first works best.
             </p>
             <p>
-              JWT verification checks HMAC secrets locally without fetching remote JWKS endpoints, and encrypted PDF unlocking rasterizes protected pages cleanly rather than stripping PDF encryption dicts on a server.
+              Tools that normally rely on remote servers (like fetching external JWT keys or server-side PDF decryption) are handled locally in your browser instead.
             </p>
           </div>
         </section>
 
-        <section className="grid gap-4 border-t border-[var(--edge)] py-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8">
-          <h2 className="font-display text-[16px] font-bold uppercase tracking-[0.02em] text-[var(--ink)]">
+        <section className="grid gap-4 border-t border-[var(--edge)] py-6 md:grid-cols-[260px_minmax(0,1fr)] md:gap-8">
+          <h2 className="inline-flex items-center gap-2 font-display text-[15.5px] font-semibold tracking-[-0.01em] text-[var(--ink)]">
+            <Mail className="h-4 w-4 shrink-0 text-[var(--accent-ink)]" strokeWidth={1.75} aria-hidden="true" />
             Questions
           </h2>
           <div className="flex flex-wrap items-center gap-3">

@@ -11,7 +11,7 @@ import { stripLocale } from "@frontend/i18n/locales";
 import { applyTheme, getThemeChoice, useThemeChoice } from "@backend/storage/theme";
 import { AppFooter } from "./AppFooter";
 import { CommandPalette } from "./CommandPalette";
-import { NavDrawer } from "./NavDrawer";
+import { DirectoryList, NavDrawer } from "./NavDrawer";
 import { ShortcutsModal } from "./ShortcutsModal";
 import { TopNav } from "./TopNav";
 
@@ -99,14 +99,25 @@ export function AppShell({ children }: AppShellProps) {
 
       <TopNav />
 
-      <main
-        id="main-content"
-        className="min-w-0 flex-1 rtl:[&_:is(h1,h2,h3,p,li)]:[unicode-bidi:plaintext]"
-      >
-        <MainOutlet>{children}</MainOutlet>
-      </main>
+      <div className="flex min-w-0 flex-1">
+        <aside
+          aria-label="Sidebar navigation"
+          className="sticky top-[var(--header-height)] hidden h-[calc(100dvh-var(--header-height))] w-[272px] shrink-0 flex-col border-r border-[var(--edge)] bg-[var(--surface)] lg:flex"
+        >
+          <DirectoryList />
+        </aside>
 
-      {isToolRoute ? null : <AppFooter />}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <main
+            id="main-content"
+            className="min-w-0 flex-1 rtl:[&_:is(h1,h2,h3,p,li)]:[unicode-bidi:plaintext]"
+          >
+            <MainOutlet>{children}</MainOutlet>
+          </main>
+
+          {isToolRoute ? null : <AppFooter />}
+        </div>
+      </div>
 
       <NavDrawer />
       <CommandPalette />

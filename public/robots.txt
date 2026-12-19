@@ -71,6 +71,6 @@ Disallow: /favorites/
 Disallow: /recent/
 Disallow: /offline/
 
-Sitemap: https://getthisshitdone.com/sitemap.xml
-# LLMs: https://getthisshitdone.com/llms.txt
-# LLMs Full: https://getthisshitdone.com/llms-full.txt
+Sitemap: https://www.getthisshitdone.com/sitemap.xml
+# LLMs: https://www.getthisshitdone.com/llms.txt
+# LLMs Full: https://www.getthisshitdone.com/llms-full.txt

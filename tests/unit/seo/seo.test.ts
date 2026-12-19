@@ -19,10 +19,12 @@ import {
 } from "@backend/seo/metadata";
 
 describe("SEO, Sitemap, llms.txt, Open Graph, JSON-LD & Verification Metadata", () => {
-  it("stores optional search engine verification tokens from environment without stale hardcoded IDs", () => {
+  it("emits the configured Google Search Console verification token", () => {
     expect(siteConfig.verification.google).toBe(
-      process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ?? ""
+      process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
+        "7ylPS0AT_VhpMa9jTB3nU9VPDZfybRjcw87meuFQEo4"
     );
+    expect(siteConfig.baseUrl).toBe("https://www.getthisshitdone.com");
   });
 
   it("builds complete canonical, OpenGraph, Twitter, and robots metadata", () => {
@@ -90,8 +92,12 @@ describe("SEO, Sitemap, llms.txt, Open Graph, JSON-LD & Verification Metadata", 
     expect(homeLd["@graph"]).toHaveLength(3);
 
     const devCat = getCategory("developer");
-    const devLd = buildCategoryJsonLd(devCat, toolsInCategory("developer"));
+    const devTools = toolsInCategory("developer");
+    const devLd = buildCategoryJsonLd(devCat, devTools);
     expect(devLd["@graph"]).toHaveLength(2);
+    const devMainEntity = (devLd["@graph"][0] as { mainEntity: { numberOfItems: number; itemListElement: unknown[] } }).mainEntity;
+    expect(devMainEntity.numberOfItems).toBe(devTools.length);
+    expect(devMainEntity.itemListElement).toHaveLength(devTools.length);
 
     const jsonTool = allTools().find((t) => t.id === "json-studio")!;
     const toolLd = buildToolJsonLd(jsonTool, getCategory(jsonTool.category));
@@ -116,6 +122,11 @@ describe("SEO, Sitemap, llms.txt, Open Graph, JSON-LD & Verification Metadata", 
     const urls = new Set(entries.map((entry) => entry.url));
 
     expect(entries).toHaveLength(4 + CATEGORIES.length + TOOL_COUNT);
+    expect(urls.size).toBe(entries.length);
+    for (const url of urls) {
+      expect(url.startsWith("https://www.getthisshitdone.com/")).toBe(true);
+      expect(url.endsWith("/")).toBe(true);
+    }
     expect(urls.has(`${siteConfig.baseUrl}/`)).toBe(true);
     expect(urls.has(`${siteConfig.baseUrl}/career/`)).toBe(true);
     expect(urls.has(`${siteConfig.baseUrl}/privacy/`)).toBe(true);

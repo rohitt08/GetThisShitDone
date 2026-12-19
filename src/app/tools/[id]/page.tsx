@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ToolHost } from "@frontend/workspace/ToolHost";
+import { ToolSeoGuide } from "@frontend/workspace/ToolSeoGuide";
 import { siteConfig } from "@backend/config/site";
 import { allTools, getTool } from "@backend/catalog";
 import { getCategory } from "@backend/catalog/categories";
@@ -56,6 +57,7 @@ export default async function ToolPageRoute({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <ToolHost toolId={tool.id} />
+      <ToolSeoGuide tool={tool} />
     </>
   );
 }

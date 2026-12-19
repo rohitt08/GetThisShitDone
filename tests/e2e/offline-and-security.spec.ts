@@ -244,7 +244,7 @@ test.describe("Phase 4 Parity, Responsive, Zero-Upload & Offline QA", () => {
 
     // 1. Keyboard `/` search filter on /developer/ (after client hydration)
     await page.goto("/developer/", { waitUntil: "networkidle" });
-    await expect(page.getByRole("button", { name: "Browse categories" })).toBeEnabled();
+    await expect(page.locator("#cat-search")).toBeVisible();
     await page.keyboard.press("/");
     const catSearch = page.locator("#cat-search");
     await expect(catSearch).toBeFocused();

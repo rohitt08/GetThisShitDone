@@ -43,7 +43,7 @@ export default function DocumentGeneratorEngine({ preset }: ToolEngineProps) {
   const [docNumber, setDocNumber] = useState("INV-2026-0042");
   const [fromOrg, setFromOrg] = useState("GetThisShitDone Studio LLC\nhello@getthisshitdone.com");
   const [toOrg, setToOrg] = useState("Acme Digital Inc.\naccounts@acme.example");
-  const [currency, setCurrency] = useState("$");
+  const [currency, setCurrency] = useState("₹");
   const [taxRate, setTaxRate] = useState(10);
   const [items, setItems] = useState<LineItem[]>([
     { description: preset?.hourly ? "Frontend Engineering Hours" : "Design System Package", qty: preset?.hourly ? 24 : 1, rate: preset?.hourly ? 140 : 1200 },
@@ -125,10 +125,10 @@ export default function DocumentGeneratorEngine({ preset }: ToolEngineProps) {
           </Select>
           <Input aria-label="Document number" value={docNumber} onChange={(e) => setDocNumber(e.target.value)} className="h-8 w-36 font-mono text-[12px]" />
           <Select aria-label="Currency" value={currency} onChange={(e) => setCurrency(e.target.value)} className="h-8 w-24 text-[12px]">
+            <option value="₹">INR ₹</option>
             <option value="$">USD $</option>
             <option value="€">EUR €</option>
             <option value="£">GBP £</option>
-            <option value="₹">INR ₹</option>
           </Select>
         </div>
         <Button size="sm" variant="primary" onClick={() => void handleExportPdf()}>
