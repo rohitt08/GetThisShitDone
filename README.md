@@ -2,7 +2,7 @@
 
 > Local browser-first toolbox. Tools for files, images, documents, data, and code — nothing leaves your device.
 
-**Production Domain:** [https://getthisshitdone.com](https://getthisshitdone.com/)
+**Production Domain:** [https://www.getthisshitdone.com/](https://www.getthisshitdone.com/)
 
 ## Highlights
 - **Zero-Upload Local Execution:** All tools run directly in the user's browser using pure TypeScript processors, Web Workers, Canvas 2D, Web Audio, PDF engines, and IndexedDB — with zero analytics beacons or external server uploads. (The HTTP Client tool sends direct requests from your browser only when you click Send.)
