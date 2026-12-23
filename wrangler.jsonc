@@ -1,7 +1,9 @@
 {
   "name": "getthisshitdone",
   "compatibility_date": "2026-12-01",
-  "workers_dev": true,
+  "main": "worker.js",
+  "workers_dev": false,
+  "preview_urls": false,
   "observability": {
     "enabled": true,
     "traces": {
@@ -10,6 +12,8 @@
   },
   "assets": {
     "directory": "./out",
+    "binding": "ASSETS",
+    "run_worker_first": true,
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   }
